@@ -2,6 +2,7 @@ import json
 import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -101,6 +102,32 @@ class TesteVisao(unittest.TestCase):
         self.assertIn("JSON válido", r["motivo_rejeicao"])
         self.assertIsNone(r["diagnostico"]["faixa_camera"])
         self.assertIsNone(r["diagnostico"]["faixa_catalogo"])
+
+    def test_calibracao_editor_rejeitada_nunca_e_persistida(self):
+        class Driver:
+            def status(self):
+                return {"cpm_na_frente": True}
+
+        imagem = tela("VINYLS")
+        diagnostico = {
+            "ok": False,
+            "motivo_rejeicao": "Confiança insuficiente: mínimo 0,85.",
+            "diagnostico": {"editor_reconhecido": True, "faixa_camera": [.08, .15, .92, .62],
+                            "faixa_catalogo": [.08, .70, .92, .91],
+                            "confianca_camera": .84, "confianca_catalogo": .99},
+        }
+        with tempfile.TemporaryDirectory() as pasta:
+            destino = Path(pasta) / "cpm-calibracao-editor.json"
+            with patch.object(servico, "pasta_dados", return_value=Path(pasta)), \\
+                 patch.object(servico, "_imagem", return_value=imagem), \\
+                 patch.object(servico.nuvem, "analisar_editor_diagnostico", return_value=diagnostico):
+                resultado = servico._acao(
+                    "calibrar_faixas_editor_auto", {"permitir_nuvem": True}, Driver(), None
+                )
+            self.assertFalse(resultado["ok"])
+            self.assertFalse(resultado["calibracao_salva"])
+            self.assertIn("preview_image", resultado)
+            self.assertFalse(destino.exists())
 
     def test_falhas_e_permissao(self):
         class Sem:
