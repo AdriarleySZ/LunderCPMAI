@@ -122,9 +122,14 @@ function mostrarCapturaEditor(d){
   img.onload=()=>{
     calFoto=img;calCanvas.width=img.naturalWidth;calCanvas.height=img.naturalHeight;
     const diag=d.diagnostico||{};
-    const caixas=d.calibracao||diag;
-    if(caixas.faixa_camera)calCaixas.camera=caixas.faixa_camera.slice();
-    if(caixas.faixa_catalogo)calCaixas.catalogo=caixas.faixa_catalogo.slice();
+    if(d.calibracao){
+      calCaixas.camera=d.calibracao.faixa_camera?.slice()||null;
+      calCaixas.catalogo=d.calibracao.faixa_catalogo?.slice()||null;
+    }else{
+      // Não reaproveita caixas antigas quando a nova captura foi rejeitada.
+      calCaixas.camera=diag.faixa_camera?.slice()||null;
+      calCaixas.catalogo=diag.faixa_catalogo?.slice()||null;
+    }
     calibracaoSalva=!!d.calibracao;editarCalibracao=false;desenharCal();
     const cc=d.confiancas?.camera??diag.confianca_camera??0;
     const cv=d.confiancas?.catalogo??diag.confianca_catalogo??0;
