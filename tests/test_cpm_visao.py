@@ -78,6 +78,23 @@ class TesteVisao(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "não reconheceu"):
             nuvem.editor('{"editor_reconhecido":false}')
 
+    def test_editor_exige_minimo_de_085(self):
+        dados = {"editor_reconhecido": True, "camera_area": [.08, .15, .92, .62],
+                 "camera_confidence": .84, "catalog_area": [.08, .70, .92, .91],
+                 "catalog_confidence": .99}
+        with self.assertRaisesRegex(ValueError, "0,85"):
+            nuvem.editor(json.dumps(dados))
+
+    def test_diagnostico_preserva_caixas_quando_rejeita(self):
+        dados = {"editor_reconhecido": True, "camera_area": [.08, .15, .92, .62],
+                 "camera_confidence": .84, "catalog_area": [.08, .70, .92, .91],
+                 "catalog_confidence": .99}
+        r = nuvem.diagnosticar_editor(json.dumps(dados))
+        self.assertFalse(r["ok"])
+        self.assertEqual(r["diagnostico"]["faixa_camera"], dados["camera_area"])
+        self.assertEqual(r["diagnostico"]["faixa_catalogo"], dados["catalog_area"])
+        self.assertIn("0,85", r["motivo_rejeicao"])
+
     def test_falhas_e_permissao(self):
         class Sem:
             def quadro(self):
