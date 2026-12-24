@@ -86,6 +86,17 @@ class TesteVisao(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "0,85"):
             nuvem.editor(json.dumps(dados))
 
+    def test_editor_recusa_caixas_fora_dos_limites_fisicos(self):
+        dados = {"editor_reconhecido": True, "camera_area": [.08, .15, .92, .85],
+                 "camera_confidence": .99, "catalog_area": [.08, .70, .92, .91],
+                 "catalog_confidence": .99}
+        with self.assertRaisesRegex(ValueError, "área central"):
+            nuvem.editor(json.dumps(dados))
+        diagnostico = nuvem.diagnosticar_editor(json.dumps(dados))
+        self.assertFalse(diagnostico["ok"])
+        self.assertIn("área central", diagnostico["motivo_rejeicao"])
+        self.assertEqual(diagnostico["diagnostico"]["faixa_camera"], dados["camera_area"])
+
     def test_diagnostico_preserva_caixas_quando_rejeita(self):
         dados = {"editor_reconhecido": True, "camera_area": [.08, .15, .92, .62],
                  "camera_confidence": .84, "catalog_area": [.08, .70, .92, .91],
