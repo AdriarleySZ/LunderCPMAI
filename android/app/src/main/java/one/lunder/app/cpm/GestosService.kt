@@ -24,11 +24,10 @@ class GestosService : AccessibilityService() {
     }
 
     private data class Janela(
+        val ordem: Int,
         val pacote: String,
         val tipo: Int,
-        val limites: Rect,
-        val ativa: Boolean,
-        val focada: Boolean
+        val limites: Rect
     )
 
     private val principal = Handler(Looper.getMainLooper())
@@ -59,12 +58,13 @@ class GestosService : AccessibilityService() {
 
     private fun janelasVisiveis(): List<Janela> {
         return try {
-            windows.mapNotNull { w ->
+            // AccessibilityService.windows vem ordenado do topo para o fundo (Z-order).
+            windows.mapIndexedNotNull { ordem, w ->
                 val limites = Rect()
                 w.getBoundsInScreen(limites)
-                if (limites.isEmpty) return@mapNotNull null
+                if (limites.isEmpty) return@mapIndexedNotNull null
                 val pacote = try { w.root?.packageName?.toString().orEmpty() } catch (_: Exception) { "" }
-                Janela(pacote, w.type, limites, w.isActive, w.isFocused)
+                Janela(ordem, pacote, w.type, limites)
             }
         } catch (_: Exception) {
             emptyList()
@@ -72,32 +72,33 @@ class GestosService : AccessibilityService() {
     }
 
     /**
-     * Só considera o CPM em primeiro plano quando a janela de aplicação do jogo
-     * está presente e nenhuma outra aplicação ocupa a camada de aplicação acima.
-     * A janela flutuante do próprio LunderCode é permitida, mas não mascara outra app.
+     * A janela de aplicação do CPM precisa ser a primeira janela de aplicação.
+     * O overlay de acessibilidade do próprio LunderCode pode ficar acima dela;
+     * overlays de terceiros/identidade desconhecida que a cubram são rejeitados.
      */
     fun pacoteNaFrente(): String {
         val lista = janelasVisiveis()
         if (lista.isEmpty()) return ""
-        val apps = lista.filter { it.tipo == AccessibilityWindowInfo.TYPE_APPLICATION }
-        if (apps.isEmpty()) return ""
-        val topoApp = apps.first()
-        if (topoApp.pacote.isNotBlank() && topoApp.pacote != PonteCpm.PACOTE_CPM) return topoApp.pacote
-        // Alguns jogos expõem uma janela sem nó raiz (SurfaceView). Nesse caso,
-        // o evento de estado da janela confirma o pacote, mas a janela ainda precisa existir.
-        if (topoApp.pacote.isBlank() && ultimoPacoteDeJanela != PonteCpm.PACOTE_CPM) return ""
-        val cpm = apps.firstOrNull { it.pacote == PonteCpm.PACOTE_CPM } ?: topoApp
-        if (cpm.pacote.isNotBlank() && cpm.pacote != PonteCpm.PACOTE_CPM) return ""
+        val cpm = lista.firstOrNull {
+            it.tipo == AccessibilityWindowInfo.TYPE_APPLICATION &&
+                (it.pacote == PonteCpm.PACOTE_CPM ||
+                    (it.pacote.isBlank() && ultimoPacoteDeJanela == PonteCpm.PACOTE_CPM))
+        } ?: return ""
 
-        val janelaCpm = cpm.limites
-        val overlayEstranho = lista.any { w ->
-            w.tipo != AccessibilityWindowInfo.TYPE_APPLICATION &&
-                w.pacote.isNotBlank() &&
+        val primeiraApp = lista.firstOrNull {
+            it.tipo == AccessibilityWindowInfo.TYPE_APPLICATION
+        } ?: return ""
+        if (primeiraApp.ordem != cpm.ordem) return primeiraApp.pacote
+
+        val pacotesSistema = setOf("android", "com.android.systemui")
+        val sobreposicaoDeTerceiro = lista.any { w ->
+            w.ordem < cpm.ordem &&
+                w.tipo != AccessibilityWindowInfo.TYPE_APPLICATION &&
+                Rect.intersects(w.limites, cpm.limites) &&
                 w.pacote != packageName &&
-                w.limites.width() > 0 && w.limites.height() > 0 &&
-                Rect.intersects(w.limites, janelaCpm)
+                !(w.tipo == AccessibilityWindowInfo.TYPE_SYSTEM && w.pacote in pacotesSistema)
         }
-        if (overlayEstranho) return ""
+        if (sobreposicaoDeTerceiro) return ""
         return PonteCpm.PACOTE_CPM
     }
 
@@ -124,16 +125,22 @@ class GestosService : AccessibilityService() {
     private fun caminhoBloqueado(pontos: List<FloatArray>): Boolean {
         val lista = janelasVisiveis()
         val cpm = lista.firstOrNull {
-            it.tipo == AccessibilityWindowInfo.TYPE_APPLICATION && it.pacote == PonteCpm.PACOTE_CPM
-        } ?: return true
-        // Qualquer janela que não seja a própria janela do jogo bloqueia o traço
-        // quando o segmento cruza seus limites (inclui o botão flutuante do LunderCode).
-        val outras = lista.filterNot {
             it.tipo == AccessibilityWindowInfo.TYPE_APPLICATION &&
-                it.pacote == PonteCpm.PACOTE_CPM && it.limites == cpm.limites
-        }
+                (it.pacote == PonteCpm.PACOTE_CPM ||
+                    (it.pacote.isBlank() && ultimoPacoteDeJanela == PonteCpm.PACOTE_CPM))
+        } ?: return true
+
+        // Nunca permita que o traço saia da janela do CPM.
+        if (pontos.any { p ->
+                !cpm.limites.contains(p[0].toInt(), p[1].toInt()) ||
+                    !cpm.limites.contains(p[2].toInt(), p[3].toInt())
+            }) return true
+
+        // Só janelas acima do CPM podem interceptar o gesto. Inclui o botão
+        // flutuante do LunderCode: sua presença é permitida, atravessá-lo não.
+        val acima = lista.filter { it.ordem < cpm.ordem }
         return pontos.any { p ->
-            outras.any { w -> cruzaRetangulo(p[0], p[1], p[2], p[3], w.limites) }
+            acima.any { w -> cruzaRetangulo(p[0], p[1], p[2], p[3], w.limites) }
         }
     }
 
