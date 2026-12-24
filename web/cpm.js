@@ -27,6 +27,26 @@ function mostrarPlot(p){
     el.append(titulo,detalhe);camadasEl.append(el);
   }
 }
+function mostrarPreviewLado(d){
+  const canvas=document.getElementById('preview-lado');
+  if(!canvas)return;
+  const img=new Image();
+  img.onload=()=>{
+    canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+    const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);
+    const camadas=(d.referencia.elements||[]).filter(x=>String(x.id).endsWith('_lado_oposto'));
+    ctx.lineWidth=Math.max(2,canvas.width/500);
+    ctx.font='bold '+Math.max(12,canvas.width/75)+'px system-ui';
+    for(const x of camadas){
+      const p=x.position,s=x.size;
+      const w=s.w*canvas.width,h=s.h*canvas.height;
+      const px=(p.x*canvas.width)-w/2,py=(p.y*canvas.height)-h/2;
+      ctx.strokeStyle='#c084fc';ctx.strokeRect(px,py,w,h);
+      ctx.fillStyle='#c084fc';ctx.fillText(x.id,px,Math.max(14,py-4));
+    }
+  };
+  img.src='data:image/jpeg;base64,'+d.preview_image;
+}
 async function api(corpo){
   try{
     const r=await fetch('/api/cpm',{method:corpo?'POST':'GET',body:corpo&&JSON.stringify(corpo),
@@ -34,6 +54,7 @@ async function api(corpo){
     const d=await r.json();ultimoResultado=d;
     saida.textContent=JSON.stringify(d,null,2);
     if(d.plot)mostrarPlot(d.plot);
+  if(d.preview_image&&d.referencia)mostrarPreviewLado(d);
     if(d.estado)statusEl.textContent=JSON.stringify(d,null,2);
     if(d.erro)plotStatus.textContent='Atenção: '+d.erro;
     return d;
