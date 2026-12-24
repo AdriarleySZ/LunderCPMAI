@@ -96,7 +96,7 @@ class MotorPlotagem:
                 "pintura_base": self.referencia.get("paint_color"),
                 "escopo": ["pintura", "vinyls"], "lados": self.referencia.get("bilateral"),
                 "execucao_habilitada": False,
-                "aviso": "Plano bilateral preparado; execução aguarda calibração dos controles e validação da câmera."}
+                "aviso": "Plano preparado. A execução autônoma permanece bloqueada até a validação real de todos os controles do editor."}
 
     def iniciar(self):
         with self._lock:
@@ -106,7 +106,7 @@ class MotorPlotagem:
                 self.estado = "concluido"
                 return self.status()
             self.estado = "bloqueado"
-            self.historico.append({"evento": "execucao_bloqueada", "motivo": "calibracao_editor_ausente"})
+            self.historico.append({"evento": "execucao_bloqueada", "motivo": "controles_editor_ainda_nao_validados"})
             return self.status()
 
     def pausar(self):
