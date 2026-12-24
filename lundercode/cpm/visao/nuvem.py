@@ -99,7 +99,7 @@ def referencia(texto):
             if e["type"] not in TIPOS or not isinstance(e["color"], str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", e["color"]):
                 raise ValueError
             regiao = e.get("region")
-            if regiao not in REGIOES:
+            if regiao is not None and regiao not in REGIOES:
                 raise ValueError
             itens.append({
                 "type": e["type"], "content": str(e.get("content", ""))[:200],
