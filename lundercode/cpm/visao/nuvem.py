@@ -201,16 +201,14 @@ def analisar_carroceria(gemini, img):
     return carroceria(consultar(gemini, img, PEDIDO_CARRO))
 
 
-def analisar_editor(gemini, img):
-    """Localiza áreas do editor na captura atual; não reutiliza coordenadas de imagens externas."""
-    d = extrair(consultar(gemini, img, PEDIDO_EDITOR))
+def editor(texto):
+    """Valida caixas detectadas para câmera e catálogo; rejeita tela/caixas incertas."""
+    d = extrair(texto)
     if d.get("editor_reconhecido") is not True:
         raise ValueError("O Gemini não reconheceu com segurança a tela do editor de Vinyls. Abra o editor e tente novamente.")
-    camera = d.get("camera_area")
-    catalogo = d.get("catalog_area")
     try:
-        camera = _caixa_regiao({"caixa": camera})
-        catalogo = _caixa_regiao({"caixa": catalogo})
+        camera = _caixa_regiao({"caixa": d.get("camera_area")})
+        catalogo = _caixa_regiao({"caixa": d.get("catalog_area")})
         confianca_camera = _01(d.get("camera_confidence", 0))
         confianca_catalogo = _01(d.get("catalog_confidence", 0))
     except (TypeError, ValueError):
@@ -219,3 +217,8 @@ def analisar_editor(gemini, img):
         raise ValueError("Confiança insuficiente para marcar câmera e catálogo automaticamente. Nenhuma calibração foi salva.")
     return {"faixa_camera": camera, "faixa_catalogo": catalogo,
             "confianca_camera": confianca_camera, "confianca_catalogo": confianca_catalogo}
+
+
+def analisar_editor(gemini, img):
+    """Analisa a captura real atual do editor com visão Gemini."""
+    return editor(consultar(gemini, img, PEDIDO_EDITOR))
