@@ -55,3 +55,19 @@ def test_prompt_aceita_carro_de_perfil_pequeno_na_imagem():
     assert "não exija zoom" in prompt
     assert "ocupe uma parte pequena" in prompt
     assert "parcial apenas porque o carro está distante" in prompt
+
+
+def test_carroceria_aceita_aliases_e_caixa_em_percentual():
+    dado = {"view": "left_side", "regions": [{"name": "left_side", "partial": False,
+            "bbox": [10, 20, 90, 80], "confidence": 0.91}]}
+    r = nuvem.carroceria(json.dumps(dado))
+    assert r["vista"] == "lateral_esquerda"
+    assert r["regioes"][0]["caixa"] == [0.1, 0.2, 0.9, 0.8]
+
+
+def test_carroceria_descarta_caixa_invertida_e_minuscula():
+    dado = {"vista": "lateral_direita", "regioes": [
+        {"nome": "lateral_direita", "caixa": [0.9, 0.2, 0.1, 0.8], "confianca": 0.9},
+        {"nome": "lateral_direita", "caixa": [0.2, 0.2, 0.201, 0.21], "confianca": 0.9}]}
+    r = nuvem.carroceria(json.dumps(dado))
+    assert r["regioes"] == []
