@@ -40,12 +40,25 @@ async function api(corpo){
   }catch(e){saida.textContent='Falha de comunicação: '+e;plotStatus.textContent='Não foi possível falar com o servidor.';return null;}
 }
 document.querySelectorAll('button[data-a]').forEach(b=>b.addEventListener('click',()=>api({acao:b.dataset.a})));
+const rotulos=['menu_principal','garagem','veiculo_selecionado','editor','adesivos','cores','tamanho','rotacao','posicao','confirmacao'];
+const seletor=document.getElementById('rotulo');
+for(const r of rotulos)seletor.add(new Option(r,r));
 document.querySelectorAll('button[data-v]').forEach(b=>b.addEventListener('click',async()=>{
   const corpo={acao:b.dataset.v};
-  if(b.dataset.v==='preparar_plot'){
+  const acao=b.dataset.v;
+  if(['preparar_plot','calibrar_icone','analisar','calibrar','carroceria','referencia'].includes(acao)){
+    corpo.imagem=await lerImagem();
+    corpo.rotulo=seletor.value;
+    corpo.nome=document.getElementById('nome').value;
+  }
+  if(acao==='preparar_plot'||acao==='carroceria'||acao==='referencia'){
     if(!document.getElementById('nuvem').checked){plotStatus.textContent='Autorize o envio da imagem ao Gemini antes de analisar.';return;}
-    corpo.permitir_nuvem=true;corpo.imagem=await lerImagem();
-    if(!corpo.imagem){plotStatus.textContent='Escolha uma imagem de referência primeiro.';return;}
+    corpo.permitir_nuvem=true;
+  }
+  if(acao==='preparar_plot'&&!corpo.imagem){plotStatus.textContent='Escolha uma imagem de referência primeiro.';return;}
+  if(acao==='calibrar_icone'){
+    if(!corpo.imagem||!caixa||!corpo.nome){plotStatus.textContent='Escolha uma imagem, marque um retângulo sobre o ícone e informe o nome.';return;}
+    corpo.caixa=caixa;
   }
   await api(corpo);
 }));
