@@ -2,7 +2,7 @@ import pytest
 
 from lundercode.cpm.zoom import ErroZoom, gesto_zoom, ajustar_enquadramento
 
-FAIXA = [0.1, 0.1, 0.9, 0.7]
+FAIXA = [0.1, 0.15, 0.9, 0.7]
 
 
 class Driver:
