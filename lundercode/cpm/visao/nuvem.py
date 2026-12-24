@@ -3,6 +3,7 @@ import json
 import re
 
 from .base import b64, cores, selo
+from ..calibracao import validar_faixas
 
 TETO = 0.8
 REGIOES = ("lateral_esquerda", "lateral_direita", "capo", "teto", "porta_malas",
@@ -215,8 +216,10 @@ def editor(texto):
         raise ValueError("O Gemini não conseguiu localizar as duas áreas do editor.") from None
     if confianca_camera < 0.85 or confianca_catalogo < 0.85:
         raise ValueError("Confiança insuficiente: câmera e catálogo precisam atingir confiança mínima de 0,85. Nenhuma calibração foi salva.")
-    return {"faixa_camera": camera, "faixa_catalogo": catalogo,
-            "confianca_camera": confianca_camera, "confianca_catalogo": confianca_catalogo}
+    # Aplica também os limites físicos das regiões antes de autorizar a persistência.
+    faixas = validar_faixas(camera, catalogo)
+    return {**faixas, "confianca_camera": confianca_camera,
+            "confianca_catalogo": confianca_catalogo}
 
 
 
