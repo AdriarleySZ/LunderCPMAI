@@ -55,7 +55,7 @@ async function api(corpo){
     saida.textContent=JSON.stringify(d,null,2);
     if(d.plot)mostrarPlot(d.plot);
   if(d.preview_image&&!d.calibracao)mostrarPreviewLado(d);
-  if(d.preview_image&&d.calibracao)mostrarCapturaEditor(d);
+  if(d.preview_image&&(d.calibracao||d.diagnostico))mostrarCapturaEditor(d);
     if(d.estado)statusEl.textContent=JSON.stringify(d,null,2);
     if(d.erro){plotStatus.textContent='Atenção: '+d.erro;if(calStatus)calStatus.textContent=d.erro;}
     const visual=d.validacao_visual||d.movimento?.validacao_visual||d.ajuste_zoom?.historico?.at(-1)?.gesto?.validacao_visual;
@@ -121,10 +121,16 @@ function mostrarCapturaEditor(d){
   const img=new Image();
   img.onload=()=>{
     calFoto=img;calCanvas.width=img.naturalWidth;calCanvas.height=img.naturalHeight;
-    if(d.calibracao?.faixa_camera)calCaixas.camera=d.calibracao.faixa_camera.slice();
-    if(d.calibracao?.faixa_catalogo)calCaixas.catalogo=d.calibracao.faixa_catalogo.slice();
-    calibracaoSalva=true;editarCalibracao=false;desenharCal();
-    calStatus.textContent='Captura automática ('+img.naturalWidth+'×'+img.naturalHeight+'). Câmera: '+Math.round((d.confiancas?.camera||0)*100)+'%; catálogo: '+Math.round((d.confiancas?.catalogo||0)*100)+'%. Teste os dois gestos antes de plotar.';
+    const diag=d.diagnostico||{};
+    const caixas=d.calibracao||diag;
+    if(caixas.faixa_camera)calCaixas.camera=caixas.faixa_camera.slice();
+    if(caixas.faixa_catalogo)calCaixas.catalogo=caixas.faixa_catalogo.slice();
+    calibracaoSalva=!!d.calibracao;editarCalibracao=false;desenharCal();
+    const cc=d.confiancas?.camera??diag.confianca_camera??0;
+    const cv=d.confiancas?.catalogo??diag.confianca_catalogo??0;
+    const motivo=d.motivo_rejeicao||'';
+    calStatus.textContent='Captura automática ('+img.naturalWidth+'×'+img.naturalHeight+'). Câmera (azul): '+Math.round(cc*100)+'%; Vinyls (roxo): '+Math.round(cv*100)+'%.'+
+      (motivo?' REJEITADO: '+motivo:' Áreas validadas. Teste os dois gestos antes de plotar.');
   };
   img.src='data:image/jpeg;base64,'+d.preview_image;
 }
