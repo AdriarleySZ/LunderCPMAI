@@ -20,7 +20,7 @@ def test_referencia_preserva_lado_regiao_pintura_e_camadas():
     assert r["descartados"] == 0
 
 
-def test_referencia_descarta_elemento_sem_regiao():
+def test_referencia_preserva_elemento_sem_regiao_para_compatibilidade():
     dado = {
         "vehicle_side": "left",
         "elements": [{
@@ -30,9 +30,10 @@ def test_referencia_descarta_elemento_sem_regiao():
         }],
     }
     r = nuvem.referencia(json.dumps(dado))
-    assert r["elements"] == []
-    assert r["descartados"] == 1
-    assert r["confianca"] == 0
+    assert len(r["elements"]) == 1
+    assert r["elements"][0]["region"] is None
+    assert r["descartados"] == 0
+    assert r["confianca"] == 0.8
 
 
 def test_carroceria_reconhece_lateral_e_caixa_visivel():
