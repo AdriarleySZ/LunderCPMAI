@@ -40,6 +40,24 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#b8c9e8;font-size:12px}.la
 <p class="muted">A análise identifica textos, logotipos, formas, cores, dimensões e sobreposições. Elementos de baixa confiança ou inválidos exigem revisão.</p>
 </section>
 
+
+<section class="panel">
+<h2>Calibração real do editor CPM</h2>
+<p class="muted">Envie uma captura de tela do editor com o carro e a faixa inferior Vinyls visíveis. Marque uma área por vez no quadro abaixo. A captura define as coordenadas normalizadas para seu aparelho.</p>
+<label>Captura real do editor <input type="file" id="img-calibracao" accept="image/*"></label>
+<label>Área que será marcada <select id="cal-modo"><option value="camera">Área de movimento da câmera (carro)</option><option value="catalogo">Faixa inferior do catálogo Vinyls</option></select></label>
+<canvas id="cal-canvas"></canvas>
+<p class="muted" id="cal-status">Envie a captura e marque a área central do carro e, depois, a faixa inferior Vinyls.</p>
+<button data-cal="limpar">Limpar marcação selecionada</button>
+<label><input type="checkbox" id="cal-confirmo"> Confirmo que marquei as duas áreas corretas na captura do editor.</label>
+<button class="primary" data-cal="salvar">SALVAR CALIBRAÇÃO</button>
+<button data-cal="status">Ver estado da calibração</button>
+<label>Lateral mostrada antes de girar <select id="lado-atual"><option value="left">Esquerda</option><option value="right">Direita</option></select></label>
+<button data-cal="camera">Testar giro + reconhecer a outra lateral</button>
+<button data-cal="vinyls">Testar deslize no catálogo Vinyls</button>
+<p class="muted">Salvar a calibração não libera o plot sozinho. Os testes precisam confirmar que a câmera girou e que a outra lateral foi reconhecida.</p>
+</section>
+
 <section class="panel">
 <h2>Ferramentas de calibração e diagnóstico</h2>
 <label>Tela para calibrar <select id="rotulo"></select></label>
