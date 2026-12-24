@@ -34,6 +34,8 @@ def test_ajusta_clone_com_caixa_da_nova_perspectiva():
     assert original["position"] == {"x": 0.2, "y": 0.4}
     assert clone["position"] == {"x": 0.74, "y": 0.44}
     assert clone["size"] == {"w": 0.16, "h": 0.06}
+    assert clone["position_confidence"] == 0.8
+    assert clone["position_method"] == "region_box_projection"
     assert ajustado["bilateral"]["second_side_capture"]["adjusted_layers"] == 1
 
 
