@@ -114,6 +114,20 @@ tela.addEventListener('pointercancel',()=>{inicio=null;});
 api();
 
 
+
+function mostrarCapturaEditor(d){
+  if(!d.preview_image||!calCanvas||!calCtx)return;
+  const img=new Image();
+  img.onload=()=>{
+    calFoto=img;calCanvas.width=img.naturalWidth;calCanvas.height=img.naturalHeight;
+    if(d.calibracao?.faixa_camera)calCaixas.camera=d.calibracao.faixa_camera.slice();
+    if(d.calibracao?.faixa_catalogo)calCaixas.catalogo=d.calibracao.faixa_catalogo.slice();
+    calibracaoSalva=true;editarCalibracao=false;desenharCal();
+    calStatus.textContent='Captura automática ('+img.naturalWidth+'×'+img.naturalHeight+'). Câmera: '+Math.round((d.confiancas?.camera||0)*100)+'%; catálogo: '+Math.round((d.confiancas?.catalogo||0)*100)+'%. Teste os dois gestos antes de plotar.';
+  };
+  img.src='data:image/jpeg;base64,'+d.preview_image;
+}
+
 // Calibração geométrica baseada em captura real do editor.
 const calCanvas=document.getElementById('cal-canvas');
 const calCtx=calCanvas?.getContext('2d');
@@ -164,6 +178,12 @@ calCanvas?.addEventListener('pointerup',()=>{
 calCanvas?.addEventListener('pointercancel',()=>{calInicio=null;calCaixa=null;});
 document.querySelectorAll('button[data-cal]').forEach(b=>b.addEventListener('click',async()=>{
   const acao=b.dataset.cal;
+  if(acao==='auto'){
+    if(!document.getElementById('cal-auto-nuvem').checked){calStatus.textContent='Autorize o envio da captura atual ao Gemini.';return;}
+    if(!confirm('Confirma que o editor de Vinyls está aberto no Car Parking? O aplicativo fará uma captura automática e analisará as áreas, sem precisar enviar print.'))return;
+    await api({acao:'calibrar_faixas_editor_auto',permitir_nuvem:true});
+    return;
+  }
   if(acao==='editar'){
     editarCalibracao=true;calibracaoSalva=false;
     calStatus.textContent='Modo de recalibração ativado. Selecione cada área que deseja substituir.';return;
