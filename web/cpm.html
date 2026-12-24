@@ -43,8 +43,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#b8c9e8;font-size:12px}.la
 
 <section class="panel">
 <h2>Calibração real do editor CPM</h2>
-<p class="muted">Envie uma captura de tela do editor com o carro e a faixa inferior Vinyls visíveis. Marque uma área por vez no quadro abaixo. A captura define as coordenadas normalizadas para seu aparelho.</p>
-<label>Captura real do editor <input type="file" id="img-calibracao" accept="image/*"></label>
+<p class="muted">Abra o editor de Vinyls no CPM. O aplicativo captura a tela automaticamente e o Gemini localiza a área do carro e o catálogo inferior; não é necessário enviar print.</p>
+<button class="primary" data-cal="auto">CAPTURAR E DETECTAR ÁREAS AUTOMATICAMENTE</button><label class="muted"><input type="checkbox" id="cal-auto-nuvem"> Permito enviar a captura atual do editor ao Gemini para localizar os controles.</label><label class="muted">A captura será obtida diretamente do CPM no aparelho. O modo manual antigo continua disponível como alternativa.</label><label>Captura manual (opcional) <input type="file" id="img-calibracao" accept="image/*"></label>
 <label>Área que será marcada <select id="cal-modo"><option value="camera">Área de movimento da câmera (carro)</option><option value="catalogo">Faixa inferior do catálogo Vinyls</option></select></label>
 <canvas id="cal-canvas"></canvas>
 <p class="muted" id="cal-status">Envie a captura e marque a área central do carro e, depois, a faixa inferior Vinyls.</p>
