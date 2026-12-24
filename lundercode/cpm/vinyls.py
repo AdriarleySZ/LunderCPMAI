@@ -1,6 +1,6 @@
 """Navegação horizontal segura pelo catálogo inferior de Vinyls do CPM."""
 
-class ErroVinyls(ValueError):
+from .diagnostico_gestos import capturar_assinatura, validar_mudanca_visual\n\n\nclass ErroVinyls(ValueError):
     pass
 
 
