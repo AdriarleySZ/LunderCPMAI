@@ -56,7 +56,8 @@ async function api(corpo){
     if(d.plot)mostrarPlot(d.plot);
   if(d.preview_image)mostrarPreviewLado(d);
     if(d.estado)statusEl.textContent=JSON.stringify(d,null,2);
-    if(d.erro)plotStatus.textContent='Atenção: '+d.erro;
+    if(d.erro){plotStatus.textContent='Atenção: '+d.erro;if(calStatus)calStatus.textContent=d.erro;}
+    if(d.validacao_visual&&calStatus){const v=d.validacao_visual;calStatus.textContent=(v.mudou?'Movimento confirmado visualmente. ':'Nenhuma mudança visual detectada. ')+(v.motivo||'Diferença média: '+v.diferenca);}
     return d;
   }catch(e){saida.textContent='Falha de comunicação: '+e;plotStatus.textContent='Não foi possível falar com o servidor.';return null;}
 }
