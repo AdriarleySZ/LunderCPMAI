@@ -1,5 +1,8 @@
 """Movimento horizontal calibrado da câmera do CPM, separado dos Vinyls."""
-from .diagnostico_gestos import capturar_assinatura, validar_mudanca_visual\n\n\nclass ErroCamera(ValueError):
+from .diagnostico_gestos import capturar_assinatura, validar_mudanca_visual
+
+
+class ErroCamera(ValueError):
     pass
 
 
