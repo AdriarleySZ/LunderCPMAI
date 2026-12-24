@@ -106,7 +106,7 @@ class MotorPlotagem:
                 self.estado = "concluido"
                 return self.status()
             self.estado = "bloqueado"
-            self.historico.append({"evento": "execucao_bloqueada", "motivo": "controles_editor_ainda_nao_validados"})
+            self.historico.append({"evento": "execucao_bloqueada", "motivo": "calibracao_editor_ausente", "detalhe": "controles_editor_ainda_nao_validados"})
             return self.status()
 
     def pausar(self):
