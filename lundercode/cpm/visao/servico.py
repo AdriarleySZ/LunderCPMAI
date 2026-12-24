@@ -9,11 +9,13 @@ from .base import abrir, jpg, ocr, selo
 from .telas import PALAVRAS, Reconhecedor, assinatura, semelhanca
 from .templates import Templates
 from ..motor import MotorPlotagem
+from ..veiculos import adaptar_plot as adaptar_veiculo_plot
 
 ultimo = {}
 ocupado = threading.Lock()   # uma análise por vez
 vista_anterior = {}
 motor_plotagem = None
+ultima_referencia_plot = None
 trava_plotagem = threading.RLock()
 
 
@@ -89,16 +91,39 @@ def _acao(nome, corpo, driver, gemini):
         Reconhecedor(pasta_dados() / "cpm-telas.json").calibrar(corpo.get("rotulo"), img, ocr(jpg(img), driver))
         return {"ok": True, "calibrado": corpo.get("rotulo")}
     if nome == "preparar_plot":
-        global motor_plotagem
+        global motor_plotagem, ultima_referencia_plot
         if corpo.get("permitir_nuvem") is not True:
             raise ValueError("Marque a permissão para enviar a imagem ao Gemini.")
         if not corpo.get("imagem"):
             raise ValueError("Escolha a imagem de referência do plot.")
         referencia = nuvem.analisar_referencia(gemini, _imagem(corpo, driver))
         with trava_plotagem:
+            ultima_referencia_plot = referencia
             motor_plotagem = MotorPlotagem(referencia)
             estado = motor_plotagem.status()
         return {"referencia": referencia, "plot": estado}
+    if nome == "adaptar_plot":
+        global motor_plotagem, ultima_referencia_plot
+        if corpo.get("permitir_nuvem") is not True:
+            raise ValueError("Marque a permissão para enviar a imagem do veículo ao Gemini.")
+        if not corpo.get("imagem_destino"):
+            raise ValueError("Envie uma imagem do veículo de destino.")
+        with trava_plotagem:
+            referencia = ultima_referencia_plot
+        if referencia is None:
+            raise ValueError("Analise primeiro a imagem do plot de origem.")
+        imagem_destino = _imagem({"imagem": corpo["imagem_destino"]}, driver)
+        carroceria = nuvem.analisar_carroceria(gemini, imagem_destino)
+        adaptada = adaptar_veiculo_plot(
+            referencia, carroceria,
+            corpo.get("veiculo_origem", "nissan_gtr_r35"),
+            corpo.get("veiculo_destino", "nissan_silvia_s12"),
+        )
+        with trava_plotagem:
+            ultima_referencia_plot = adaptada
+            motor_plotagem = MotorPlotagem(adaptada)
+            estado = motor_plotagem.status()
+        return {"referencia": adaptada, "carroceria_destino": carroceria, "plot": estado}
     if nome in ("status_plot", "comecar_plot", "pausar_plot", "cancelar_plot"):
         with trava_plotagem:
             if motor_plotagem is None:
