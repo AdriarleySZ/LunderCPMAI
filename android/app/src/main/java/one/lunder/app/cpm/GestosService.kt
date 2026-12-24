@@ -1,6 +1,7 @@
 package one.lunder.app.cpm
 
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.accessibilityservice.GestureDescription
 import android.graphics.Color
 import android.graphics.Path
@@ -22,51 +23,119 @@ class GestosService : AccessibilityService() {
         @Volatile var instancia: GestosService? = null
     }
 
+    private data class Janela(
+        val pacote: String,
+        val tipo: Int,
+        val limites: Rect,
+        val ativa: Boolean,
+        val focada: Boolean
+    )
+
     private val principal = Handler(Looper.getMainLooper())
     private var botao: Button? = null
     @Volatile private var ultimoPacoteDeJanela: String = ""
 
-    override fun onServiceConnected() { instancia = this }
+    override fun onServiceConnected() {
+        instancia = this
+        serviceInfo = serviceInfo.apply {
+            flags = flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+            eventTypes = eventTypes or AccessibilityEvent.TYPE_WINDOWS_CHANGED or
+                AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
+        }
+    }
+
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        // Jogos com SurfaceView podem não expor rootInActiveWindow.
-        // O evento de mudança de janela continua identificando o app em foco.
         val pacote = event?.packageName?.toString().orEmpty()
         if (pacote.isNotBlank()) ultimoPacoteDeJanela = pacote
     }
+
     override fun onInterrupt() { PonteCpm.parar() }
+
     override fun onDestroy() {
         PonteCpm.parar()
         instancia = null
         super.onDestroy()
     }
 
-    fun pacoteNaFrente(): String {
-        // Prioriza a janela ativa do tipo APPLICATION. A janela flutuante de
-        // acessibilidade do próprio LunderCode não pode mascarar o jogo.
-        try {
-            val janelaAplicativoAtiva = windows.firstOrNull {
-                it.isActive && it.type == AccessibilityWindowInfo.TYPE_APPLICATION
+    private fun janelasVisiveis(): List<Janela> {
+        return try {
+            windows.mapNotNull { w ->
+                val limites = Rect()
+                w.getBoundsInScreen(limites)
+                if (limites.isEmpty) return@mapNotNull null
+                val pacote = try { w.root?.packageName?.toString().orEmpty() } catch (_: Exception) { "" }
+                Janela(pacote, w.type, limites, w.isActive, w.isFocused)
             }
-            janelaAplicativoAtiva?.root?.packageName?.toString()
-                ?.takeIf { it.isNotBlank() }?.let { return it }
         } catch (_: Exception) {
-            // Alguns fabricantes restringem a enumeração de janelas.
+            emptyList()
         }
-
-        // Alguns jogos com SurfaceView não fornecem uma raiz de janela ativa.
-        // Só retorna o pacote se a raiz realmente o identificar.
-        rootInActiveWindow?.packageName?.toString()
-            ?.takeIf { it.isNotBlank() }?.let { return it }
-
-        // Último recurso: evento mais recente, que também é atualizado quando
-        // o usuário volta para a janela do LunderCode.
-        return ultimoPacoteDeJanela
     }
 
-    /** Botão flutuante: mostra que o controle está ativo e interrompe tudo. */
+    /**
+     * Só considera o CPM em primeiro plano quando a janela de aplicação do jogo
+     * está presente e nenhuma outra aplicação ocupa a camada de aplicação acima.
+     * A janela flutuante do próprio LunderCode é permitida, mas não mascara outra app.
+     */
+    fun pacoteNaFrente(): String {
+        val lista = janelasVisiveis()
+        if (lista.isEmpty()) return ""
+        val apps = lista.filter { it.tipo == AccessibilityWindowInfo.TYPE_APPLICATION }
+        val cpm = apps.firstOrNull { it.pacote == PonteCpm.PACOTE_CPM } ?: return ""
+        val topoApp = apps.firstOrNull()
+        if (topoApp != null && topoApp.pacote != PonteCpm.PACOTE_CPM) return topoApp.pacote
+
+        val janelaCpm = cpm.limites
+        val overlayEstranho = lista.any { w ->
+            w.tipo != AccessibilityWindowInfo.TYPE_APPLICATION &&
+                w.pacote.isNotBlank() &&
+                w.pacote != packageName &&
+                w.limites.width() > 0 && w.limites.height() > 0 &&
+                Rect.intersects(w.limites, janelaCpm)
+        }
+        if (overlayEstranho) return ""
+        return PonteCpm.PACOTE_CPM
+    }
+
+    private fun cruzaRetangulo(x1: Float, y1: Float, x2: Float, y2: Float, r: Rect): Boolean {
+        // Liang-Barsky: verifica o segmento inteiro, não apenas seus extremos.
+        val dx = x2 - x1
+        val dy = y2 - y1
+        var t0 = 0f
+        var t1 = 1f
+        val p = floatArrayOf(-dx, dx, -dy, dy)
+        val q = floatArrayOf(x1 - r.left, r.right - x1, y1 - r.top, r.bottom - y1)
+        for (i in 0..3) {
+            if (p[i] == 0f) {
+                if (q[i] < 0f) return false
+            } else {
+                val t = q[i] / p[i]
+                if (p[i] < 0f) t0 = maxOf(t0, t) else t1 = minOf(t1, t)
+                if (t0 > t1) return false
+            }
+        }
+        return true
+    }
+
+    private fun caminhoBloqueado(pontos: List<FloatArray>): Boolean {
+        val lista = janelasVisiveis()
+        val cpm = lista.firstOrNull {
+            it.tipo == AccessibilityWindowInfo.TYPE_APPLICATION && it.pacote == PonteCpm.PACOTE_CPM
+        } ?: return true
+        // Qualquer janela que não seja a própria janela do jogo bloqueia o traço
+        // quando o segmento cruza seus limites (inclui o botão flutuante do LunderCode).
+        val outras = lista.filterNot {
+            it.tipo == AccessibilityWindowInfo.TYPE_APPLICATION &&
+                it.pacote == PonteCpm.PACOTE_CPM && it.limites == cpm.limites
+        }
+        return pontos.any { p ->
+            outras.any { w -> cruzaRetangulo(p[0], p[1], p[2], p[3], w.limites) }
+        }
+    }
+
+    /** Botão flutuante de parada. Sua presença não tira o CPM da condição de primeiro plano. */
     fun mostrarBotao(visivel: Boolean) = principal.post {
         val wm = getSystemService(WindowManager::class.java)
-        botao?.let { wm.removeView(it) }
+        botao?.let { try { wm.removeView(it) } catch (_: Exception) { } }
         botao = null
         if (!visivel) return@post
         val b = Button(this).apply {
@@ -85,14 +154,6 @@ class GestosService : AccessibilityService() {
         botao = b
     }
 
-    private fun areaDoBotao(): Rect? = botao?.let {
-        val xy = IntArray(2)
-        it.getLocationOnScreen(xy)
-        Rect(xy[0], xy[1], xy[0] + it.width, xy[1] + it.height)
-    }
-
-    /** Coordenadas 0..1. Bloqueia até o Android concluir; não chamar na thread principal. */
-
     /** Pinça multitouch simultânea. Coordenadas normalizadas 0..1. */
     fun pinch(
         ax1: Double, ay1: Double, bx1: Double, by1: Double,
@@ -100,7 +161,8 @@ class GestosService : AccessibilityService() {
         ms: Long
     ): Boolean {
         if (!PonteCpm.armado || pacoteNaFrente() != PonteCpm.PACOTE_CPM) return false
-        if (listOf(ax1, ay1, bx1, by1, ax2, ay2, bx2, by2).any { it !in 0.0..1.0 }) return false
+        val valores = listOf(ax1, ay1, bx1, by1, ax2, ay2, bx2, by2)
+        if (valores.any { !it.isFinite() || it !in 0.0..1.0 } || ms <= 0) return false
         val t = Point()
         @Suppress("DEPRECATION")
         getSystemService(WindowManager::class.java).defaultDisplay.getRealSize(t)
@@ -109,45 +171,39 @@ class GestosService : AccessibilityService() {
             floatArrayOf(px(ax1,t.x),px(ay1,t.y),px(bx1,t.x),px(by1,t.y)),
             floatArrayOf(px(ax2,t.x),px(ay2,t.y),px(bx2,t.x),px(by2,t.y))
         )
-        val area = areaDoBotao()
-        if (area != null && pontos.any { area.contains(it[0].toInt(),it[1].toInt()) || area.contains(it[2].toInt(),it[3].toInt()) }) return false
+        if (caminhoBloqueado(pontos)) return false
         val builder = GestureDescription.Builder()
         for (p in pontos) {
             val caminho = Path().apply { moveTo(p[0],p[1]); lineTo(p[2],p[3]) }
             builder.addStroke(GestureDescription.StrokeDescription(caminho, 0, ms))
         }
-        val gesto = builder.build()
-        val fim = CountDownLatch(1)
-        var ok = false
-        principal.post {
-            val aceito = PonteCpm.armado && dispatchGesture(gesto, object : GestureResultCallback() {
-                override fun onCompleted(d: GestureDescription?) { ok = true; fim.countDown() }
-                override fun onCancelled(d: GestureDescription?) { fim.countDown() }
-            }, null)
-            if (!aceito) fim.countDown()
-        }
-        return fim.await(ms + 2000, TimeUnit.MILLISECONDS) && ok
+        return despachar(builder.build(), ms)
     }
 
     fun gesto(x1: Double, y1: Double, x2: Double, y2: Double, ms: Long): Boolean {
         if (!PonteCpm.armado || pacoteNaFrente() != PonteCpm.PACOTE_CPM) return false
+        if (listOf(x1,y1,x2,y2).any { !it.isFinite() || it !in 0.0..1.0 } || ms <= 0) return false
         val t = Point()
         @Suppress("DEPRECATION")
         getSystemService(WindowManager::class.java).defaultDisplay.getRealSize(t)
         fun px(v: Double, max: Int) = (v * (max - 1)).toFloat()
-        val ax = px(x1, t.x); val ay = px(y1, t.y); val bx = px(x2, t.x); val by = px(y2, t.y)
-        val area = areaDoBotao()
-        if (area != null && (area.contains(ax.toInt(), ay.toInt()) || area.contains(bx.toInt(), by.toInt()))) return false
+        val ax = px(x1,t.x); val ay = px(y1,t.y); val bx = px(x2,t.x); val by = px(y2,t.y)
+        if (caminhoBloqueado(listOf(floatArrayOf(ax, ay, bx, by)))) return false
         val caminho = Path().apply { moveTo(ax, ay); if (ax != bx || ay != by) lineTo(bx, by) }
         val g = GestureDescription.Builder()
             .addStroke(GestureDescription.StrokeDescription(caminho, 0, ms)).build()
+        return despachar(g, ms)
+    }
+
+    private fun despachar(gesto: GestureDescription, ms: Long): Boolean {
         val fim = CountDownLatch(1)
         var ok = false
         principal.post {
-            val aceito = PonteCpm.armado && dispatchGesture(g, object : GestureResultCallback() {
-                override fun onCompleted(d: GestureDescription?) { ok = true; fim.countDown() }
-                override fun onCancelled(d: GestureDescription?) { fim.countDown() }
-            }, null)
+            val aceito = PonteCpm.armado && pacoteNaFrente() == PonteCpm.PACOTE_CPM &&
+                dispatchGesture(gesto, object : GestureResultCallback() {
+                    override fun onCompleted(d: GestureDescription?) { ok = true; fim.countDown() }
+                    override fun onCancelled(d: GestureDescription?) { fim.countDown() }
+                }, null)
             if (!aceito) fim.countDown()
         }
         return fim.await(ms + 2000, TimeUnit.MILLISECONDS) && ok
