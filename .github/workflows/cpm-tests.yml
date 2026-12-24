@@ -20,5 +20,7 @@ jobs:
           python -m pip install pytest Pillow
       - name: Verificar sintaxe dos módulos CPM
         run: python -m compileall -q lundercode/cpm
+      - name: Executar descoberta unittest solicitada
+        run: python -m unittest discover -s tests
       - name: Testar motor, visão, bilateralidade e calibração CPM
         run: python -m pytest -q tests/test_cpm*.py
