@@ -2,7 +2,10 @@
 import time
 
 
-from .diagnostico_gestos import capturar_assinatura, validar_mudanca_visual\n\n\nclass ErroZoom(ValueError):
+from .diagnostico_gestos import capturar_assinatura, validar_mudanca_visual
+
+
+class ErroZoom(ValueError):
     pass
 
 
