@@ -179,6 +179,12 @@ document.querySelectorAll('button[data-cal]').forEach(b=>b.addEventListener('cli
     await api({acao:'girar_camera_e_reconhecer',confirmar_tela_editor:true,permitir_nuvem:true,lado_atual:document.getElementById('lado-atual').value,direcao:'esquerda',duracao_ms:650});
     return;
   }
+  if(acao==='zoom'){
+    if(!document.getElementById('nuvem').checked){calStatus.textContent='Autorize o envio da captura ao Gemini.';return;}
+    if(!confirm('Confirma que o editor está aberto e que posso ampliar/reduzir a câmera do carro para ajustar o enquadramento?'))return;
+    await api({acao:'ajustar_zoom_enquadramento',confirmar_tela_editor:true,permitir_nuvem:true,max_ajustes:4});
+    return;
+  }
   if(acao==='vinyls'){
     if(!confirm('Confirma que a tela Vinyls está aberta? Será feito um deslize horizontal de teste no catálogo.'))return;
     await api({acao:'deslizar_catalogo_vinyls',confirmar_tela_vinyls:true,direcao:'esquerda',duracao_ms:420});
@@ -186,6 +192,7 @@ document.querySelectorAll('button[data-cal]').forEach(b=>b.addEventListener('cli
   }
   if(acao==='validar'){
     if(!document.getElementById('nuvem').checked){calStatus.textContent='Autorize o envio da captura ao Gemini.';return;}
-    await api({acao:'validar_lado_oposto',permitir_nuvem:true});
+    if(!confirm('Confirma que a câmera já está mostrando a lateral oposta e que posso ajustar o zoom automaticamente?'))return;
+    await api({acao:'validar_lado_oposto',confirmar_tela_editor:true,permitir_nuvem:true});
   }
 }));
