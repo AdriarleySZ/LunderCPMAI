@@ -221,11 +221,15 @@ def editor(texto):
 
 
 def diagnosticar_editor(texto):
-    """Retorna caixas candidatas para diagnóstico, mesmo quando a confiança reprova."""
-    d = extrair(texto)
-    diagnostico = {"editor_reconhecido": d.get("editor_reconhecido") is True,
+    """Retorna diagnóstico mesmo quando o Gemini falha ou a confiança reprova."""
+    diagnostico = {"editor_reconhecido": False,
                    "faixa_camera": None, "faixa_catalogo": None,
                    "confianca_camera": 0.0, "confianca_catalogo": 0.0}
+    try:
+        d = extrair(texto)
+    except ValueError as exc:
+        return {"ok": False, "motivo_rejeicao": str(exc), "diagnostico": diagnostico}
+    diagnostico["editor_reconhecido"] = d.get("editor_reconhecido") is True
     for chave, caixa, confianca in (
         ("faixa_camera", "camera_area", "camera_confidence"),
         ("faixa_catalogo", "catalog_area", "catalog_confidence"),
