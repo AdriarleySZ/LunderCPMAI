@@ -3,13 +3,14 @@ from lundercode.cpm.camera import ErroCamera, mover_camera_lateral
 
 FAIXA=[0.08,0.18,0.92,0.70]
 class Driver:
-    def __init__(self,front=True,ok=True): self.front,self.ok,self.calls=front,ok,[]
+    def __init__(self,front=True,ok=True): self.front,self.ok,self.calls,self.frame=front,ok,[],0
+    def assinatura_quadro(self,faixa): return [self.frame] * (48*27)
     def status(self): return {"cpm_na_frente":self.front}
-    def gesto(self,*args): self.calls.append(args); return self.ok
+    def gesto(self,*args): self.calls.append(args); self.frame += 8; return self.ok
 
 def test_camera_gira_com_gesto_horizontal_na_area_central():
     d=Driver(); r=mover_camera_lateral(d,FAIXA,"esquerda")
-    assert r["ok"] and r["requer_confirmacao_visual"]
+    assert r["ok"] and r["validacao_visual"]["mudou"]
     x1,y1,x2,y2,_=d.calls[0]
     assert y1==y2 and x1>x2
     assert 0.08<=x1<=0.92 and 0.08<=x2<=0.92
