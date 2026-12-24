@@ -115,7 +115,17 @@ def _acao(nome, corpo, driver, gemini):
         if not driver.status().get("cpm_na_frente"):
             raise ValueError("Abra o Car Parking Multiplayer e deixe o editor de Vinyls visível.")
         img = _imagem({}, driver)
-        faixas = nuvem.analisar_editor(gemini, img)
+        preview = base64.b64encode(jpg(img)).decode("ascii")
+        resultado = nuvem.analisar_editor_diagnostico(gemini, img)
+        diagnostico = resultado.get("diagnostico") or {}
+        if not resultado.get("ok"):
+            return {"ok": False,
+                    "motivo_rejeicao": resultado.get("motivo_rejeicao", "Áreas não validadas."),
+                    "diagnostico": diagnostico,
+                    "preview_image": preview,
+                    "calibracao_salva": False}
+        faixas = resultado
+        # Só persiste depois de validar editor, geometria e confiança >= 0,85 nas duas áreas.
         dados = salvar_calibracao(
             pasta_dados() / "cpm-calibracao-editor.json",
             faixas["faixa_camera"], faixas["faixa_catalogo"],
@@ -123,8 +133,9 @@ def _acao(nome, corpo, driver, gemini):
         )
         return {"ok": True, "calibracao": dados,
                 "confiancas": {"camera": faixas["confianca_camera"], "catalogo": faixas["confianca_catalogo"]},
-                "preview_image": base64.b64encode(jpg(img)).decode("ascii"),
-                "aviso": "Captura automática analisada. As áreas foram salvas, mas os gestos ainda precisam ser testados no CPM real."}
+                "diagnostico": diagnostico,
+                "preview_image": preview,
+                "aviso": "Captura analisada. As áreas foram salvas; os gestos continuam bloqueados até os testes visuais reais."}
     if nome == "status_calibracao_editor":
         dados = carregar_calibracao(pasta_dados() / "cpm-calibracao-editor.json")
         testes = (dados or {}).get("testes") or {}
