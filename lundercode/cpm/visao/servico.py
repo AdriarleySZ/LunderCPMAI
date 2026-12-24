@@ -172,7 +172,9 @@ def _acao(nome, corpo, driver, gemini):
             motor_plotagem = MotorPlotagem(ajustada)
             estado = motor_plotagem.status()
         return {"referencia": ajustada, "carroceria_lado_oposto": carroceria,
-                "plot": estado, "execucao_habilitada": False}
+                "preview_image": base64.b64encode(jpg(img)).decode("ascii"),
+                "plot": estado, "execucao_habilitada": False,
+                "revisao_visual_obrigatoria": True}
     if nome == "adaptar_plot":
         if corpo.get("permitir_nuvem") is not True:
             raise ValueError("Marque a permissão para enviar a imagem do veículo ao Gemini.")
