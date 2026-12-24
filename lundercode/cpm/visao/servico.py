@@ -2,6 +2,7 @@
 import base64
 import binascii
 import threading
+import time
 
 from ...config import pasta_dados
 from . import nuvem
@@ -12,7 +13,8 @@ from ..motor import MotorPlotagem
 from ..veiculos import adaptar_plot as adaptar_veiculo_plot
 from ..vinyls import deslizar_catalogo
 from ..camera import mover_camera_lateral
-from ..bilateral import criar_plano_dois_lados
+from ..bilateral import criar_plano_dois_lados, ajustar_lado_oposto
+from ..calibracao import salvar_calibracao, carregar_calibracao
 
 
 ultimo = {}
@@ -75,6 +77,7 @@ def acao(nome, corpo, driver, gemini):
 
 
 def _acao(nome, corpo, driver, gemini):
+    global motor_plotagem, ultima_referencia_plot
     if nome == "calibrar_icone":
         if not corpo.get("imagem"):
             raise ValueError("Escolha a captura usada para marcar o ícone.")
@@ -94,20 +97,54 @@ def _acao(nome, corpo, driver, gemini):
         img = _imagem(corpo, driver)
         Reconhecedor(pasta_dados() / "cpm-telas.json").calibrar(corpo.get("rotulo"), img, ocr(jpg(img), driver))
         return {"ok": True, "calibrado": corpo.get("rotulo")}
+    if nome == "calibrar_faixas_editor":
+        if not corpo.get("imagem"):
+            raise ValueError("Envie uma captura de tela real do editor CPM.")
+        img = _imagem(corpo, driver)
+        dados = salvar_calibracao(
+            pasta_dados() / "cpm-calibracao-editor.json",
+            corpo.get("faixa_camera"), corpo.get("faixa_catalogo"),
+            img.width, img.height, corpo.get("confirmar_calibracao") is True,
+        )
+        return {"ok": True, "calibracao": dados,
+                "aviso": "Áreas salvas; ainda falta testar os gestos no CPM real."}
+    if nome == "status_calibracao_editor":
+        dados = carregar_calibracao(pasta_dados() / "cpm-calibracao-editor.json")
+        return {"calibrada": bool(dados), "calibracao": dados,
+                "gestos_liberados": False}
     if nome == "mover_camera_lateral":
         if corpo.get("confirmar_tela_editor") is not True:
             raise ValueError("Confirme que o editor do carro está aberto antes de mover a câmera.")
-        return mover_camera_lateral(driver, corpo.get("faixa_camera"),
-                                    corpo.get("direcao", "esquerda"),
+        calibracao = carregar_calibracao(pasta_dados() / "cpm-calibracao-editor.json")
+        faixa = corpo.get("faixa_camera") or (calibracao or {}).get("faixa_camera")
+        return mover_camera_lateral(driver, faixa, corpo.get("direcao", "esquerda"),
                                     corpo.get("duracao_ms", 650))
+    if nome == "girar_camera_e_reconhecer":
+        if corpo.get("confirmar_tela_editor") is not True or corpo.get("permitir_nuvem") is not True:
+            raise ValueError("Confirme o editor aberto e autorize a análise da captura pelo Gemini.")
+        lado_atual = corpo.get("lado_atual")
+        if lado_atual not in ("left", "right"):
+            raise ValueError("Informe se a câmera mostra atualmente a lateral esquerda ou direita.")
+        calibracao = carregar_calibracao(pasta_dados() / "cpm-calibracao-editor.json")
+        faixa = corpo.get("faixa_camera") or (calibracao or {}).get("faixa_camera")
+        movimento = mover_camera_lateral(driver, faixa, corpo.get("direcao", "esquerda"),
+                                         corpo.get("duracao_ms", 650))
+        time.sleep(1.0)
+        img = _imagem({}, driver)
+        vista = nuvem.analisar_carroceria(gemini, img)
+        esperada = "lateral_direita" if lado_atual == "left" else "lateral_esquerda"
+        reconhecida = vista.get("vista") == esperada and vista.get("confianca", 0) >= 0.75
+        return {"ok": reconhecida, "movimento": movimento, "carroceria": vista,
+                "lado_esperado": esperada,
+                "aviso": None if reconhecida else "A nova lateral não foi reconhecida com confiança suficiente. Não prossiga com os adesivos."}
     if nome == "deslizar_catalogo_vinyls":
         if corpo.get("confirmar_tela_vinyls") is not True:
             raise ValueError("Confirme que o editor Vinyls está aberto antes de deslizar.")
-        return deslizar_catalogo(driver, corpo.get("faixa_catalogo"),
-                                 corpo.get("direcao", "esquerda"),
+        calibracao = carregar_calibracao(pasta_dados() / "cpm-calibracao-editor.json")
+        faixa = corpo.get("faixa_catalogo") or (calibracao or {}).get("faixa_catalogo")
+        return deslizar_catalogo(driver, faixa, corpo.get("direcao", "esquerda"),
                                  corpo.get("duracao_ms", 420))
     if nome == "preparar_plot":
-        global motor_plotagem, ultima_referencia_plot
         if corpo.get("permitir_nuvem") is not True:
             raise ValueError("Marque a permissão para enviar a imagem ao Gemini.")
         if not corpo.get("imagem"):
@@ -120,6 +157,22 @@ def _acao(nome, corpo, driver, gemini):
             motor_plotagem = MotorPlotagem(referencia)
             estado = motor_plotagem.status()
         return {"referencia": referencia, "plot": estado}
+    if nome == "validar_lado_oposto":
+        if corpo.get("permitir_nuvem") is not True:
+            raise ValueError("Autorize o envio da captura da lateral oposta ao Gemini.")
+        with trava_plotagem:
+            referencia = ultima_referencia_plot
+        if referencia is None:
+            raise ValueError("Prepare primeiro o plot bilateral.")
+        img = _imagem(corpo, driver)
+        carroceria = nuvem.analisar_carroceria(gemini, img)
+        ajustada = ajustar_lado_oposto(referencia, carroceria)
+        with trava_plotagem:
+            ultima_referencia_plot = ajustada
+            motor_plotagem = MotorPlotagem(ajustada)
+            estado = motor_plotagem.status()
+        return {"referencia": ajustada, "carroceria_lado_oposto": carroceria,
+                "plot": estado, "execucao_habilitada": False}
     if nome == "adaptar_plot":
         global motor_plotagem, ultima_referencia_plot
         if corpo.get("permitir_nuvem") is not True:
