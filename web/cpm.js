@@ -16,7 +16,7 @@ async function lerImagem(){
 function mostrarPlot(p){
   if(!p)return;
   const pct=p.total?Math.round((p.concluidas/p.total)*100):0;
-  plotStatus.textContent='Estado: '+p.estado+' · '+p.concluidas+'/'+p.total+' camadas concluídas'+(p.aviso?' · '+p.aviso:'');
+  plotStatus.textContent='Pintura base: '+(p.pintura_base||'não identificada')+' · Estado: '+p.estado+' · '+p.concluidas+'/'+p.total+' camadas Vinyls'+(p.aviso?' · '+p.aviso:'');
   progresso.style.width=pct+'%';
   camadasEl.replaceChildren();
   for(const c of (p.camadas||[])){
