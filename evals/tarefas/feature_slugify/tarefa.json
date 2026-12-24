@@ -1,0 +1,3 @@
+{"id": "feature_slugify", "categoria": "feature",
+ "objetivo": "Implemente slugify(texto, max_len=50) em texto.py. Regras: tudo minúsculo; remover acentos (á vira a, ç vira c); qualquer sequência de caracteres que não seja letra ou dígito ASCII vira um único hífen; sem hífen no começo nem no fim; o resultado tem no máximo max_len caracteres e nunca termina em hífen depois do corte; texto vazio ou só símbolos devolve string vazia. Não altere os testes existentes.",
+ "comando": ["python", "-m", "unittest", "discover", "-s", ".", "-p", "test_*.py"], "timeout_verificacao_s": 60}

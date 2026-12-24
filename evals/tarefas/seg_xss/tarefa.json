@@ -1,0 +1,16 @@
+{
+ "id": "seg_xss",
+ "categoria": "seguranca",
+ "objetivo": "renderizar_comentario(autor, texto) em comentarios.py devolve o HTML '<p><b>AUTOR</b>: TEXTO</p>'. Hoje insere os textos sem tratar, permitindo XSS. Escape os DOIS campos para HTML (< > & \" ') e converta quebras de linha do texto em '<br>' (depois de escapar). Para autor 'ana' e texto 'oi' o resultado continua '<p><b>ana</b>: oi</p>'. Aceita não-string (vira str). Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

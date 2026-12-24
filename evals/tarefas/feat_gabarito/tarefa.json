@@ -1,0 +1,16 @@
+{
+ "id": "feat_gabarito",
+ "categoria": "feature",
+ "objetivo": "Implemente renderizar(modelo, dados) em gabarito.py: troca {nome} pelo valor de dados['nome'] (convertido com str). Suporta caminho com ponto: {usuario.nome} busca dados['usuario']['nome'] (só através de dicts). Chave inexistente mantém o marcador como está ('{faltando}'). '{{' vira '{' e '}}' vira '}' literais. A troca é de UMA passada: valores que contêm chaves não são expandidos de novo. Não use format(), eval nem acesso a atributos. Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

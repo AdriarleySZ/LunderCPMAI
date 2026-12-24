@@ -1,0 +1,16 @@
+{
+ "id": "feat_agrupar",
+ "categoria": "feature",
+ "objetivo": "Implemente agrupar_por(itens, chave) em agrupar.py: devolve um dict {valor_da_chave: [itens]}. `chave` pode ser uma função (recebe o item) ou um texto (usa item[chave] de itens dict; item sem essa chave cai no grupo None). As chaves do dict seguem a ordem em que apareceram pela primeira vez e cada lista mantém a ordem original dos itens. Aceita qualquer iterável e lista vazia devolve {}. Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

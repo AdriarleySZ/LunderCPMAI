@@ -1,0 +1,16 @@
+{
+ "id": "bug_percentil",
+ "categoria": "bugfix",
+ "objetivo": "percentil(valores, p) em estat.py deve calcular o percentil `p` (0 a 100) com interpolação linear entre os vizinhos, como o padrão do numpy: percentil([1,2,3,4], 50) é 2.5 e percentil([1,2,3,4], 25) é 1.75. p=0 devolve o mínimo e p=100 o máximo (hoje p=100 dá IndexError). Lista vazia ou p fora de 0..100 levantam ValueError. Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

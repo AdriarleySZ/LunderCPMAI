@@ -1,0 +1,16 @@
+{
+ "id": "feat_duracao_parse",
+ "categoria": "feature",
+ "objetivo": "Implemente parse_duracao(texto) em duracoes.py: converte '1h30m', '90s', '2d', '1d 2h 3m 4s' em segundos. Unidades: d, h, m, s (maiúsculas ou minúsculas; espaços entre as partes são permitidos). Aceita decimais ('1.5h' = 5400) e um número sem unidade conta como segundos ('45' = 45). Devolve int quando o total é inteiro, senão float. Texto vazio, unidade desconhecida ('5x') ou lixo ('abc', '1h-3m', 'h') levantam ValueError. Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

@@ -1,0 +1,871 @@
+/* Brain: memória persistente por projeto. Usa os tokens de tema-one.css. */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+#pag-brain {
+  --brain-cat-contexto: var(--ciano);
+  --brain-cat-arquitetura: #BAC3CA;
+  --brain-cat-preferencias: var(--verde);
+  --brain-cat-decisoes: var(--laranja);
+  --brain-cat-tarefas: #AAB6C2;
+  --brain-cat-erros: var(--vermelho);
+  --brain-cat-referencias: #A5B2C0;
+}
+
+#pag-brain .brain-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+#pag-brain .olho {
+  margin: 0;
+  font: 600 11px Inter, "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ciano) 80%, var(--suave));
+}
+
+#pag-brain .brain-topo h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 6px;
+}
+
+#pag-brain .brain-topo .nota {
+  margin: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+#pag-brain .brain-acoes {
+  align-items: center;
+}
+
+/* ---------- resumo ---------- */
+
+#pag-brain .brain-resumo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+#pag-brain .brain-stat {
+  flex: 1 1 118px;
+  min-width: 108px;
+  padding: 12px 16px;
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--texto) 4%, transparent);
+  display: grid;
+  gap: 2px;
+}
+
+#pag-brain .brain-stat strong {
+  font-size: 22px;
+  line-height: 1.1;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--texto);
+}
+
+#pag-brain .brain-stat span {
+  font-size: 12px;
+  color: var(--suave);
+}
+
+#pag-brain .brain-stat.fato strong { color: var(--verde); }
+#pag-brain .brain-stat.inferencia strong { color: var(--laranja); }
+#pag-brain .brain-stat.fixado strong { color: var(--ciano); }
+#pag-brain .brain-stat.revisar strong { color: var(--vermelho); }
+
+#pag-brain .brain-obs {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 12px;
+  color: var(--suave);
+}
+
+#pag-brain .brain-limpar {
+  align-self: center;
+  margin-left: auto;
+  color: var(--vermelho);
+  border-color: color-mix(in srgb, var(--vermelho) 45%, var(--borda));
+}
+
+#pag-brain .brain-limpar:hover {
+  border-color: var(--vermelho);
+  background: color-mix(in srgb, var(--vermelho) 12%, transparent);
+}
+
+#pag-brain .brain-confirmar {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid color-mix(in srgb, var(--vermelho) 45%, var(--borda));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--vermelho) 8%, transparent);
+}
+
+#pag-brain .brain-confirmar p {
+  flex: 1 1 240px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--texto);
+}
+
+#pag-brain .brain-confirmar input {
+  flex: 0 1 140px;
+  min-width: 110px;
+  padding: 7px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 600 13px "Cascadia Mono", Consolas, monospace;
+  letter-spacing: 1px;
+}
+
+#pag-brain .brain-confirmar input:focus-visible {
+  outline: 2px solid var(--vermelho);
+  outline-offset: 1px;
+}
+
+/* ---------- barra de busca ---------- */
+
+#pag-brain .brain-privacidade {
+  margin: -4px 0 14px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+#pag-brain .brain-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+#pag-brain .brain-busca {
+  flex: 1 1 260px;
+  min-width: 200px;
+}
+
+#pag-brain .brain-busca input {
+  width: 100%;
+  padding: 9px 14px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--texto) 4%, transparent);
+  color: var(--texto);
+  font: 400 14px Inter, "Segoe UI", system-ui, sans-serif;
+}
+
+#pag-brain .brain-busca input::placeholder {
+  color: color-mix(in srgb, var(--suave) 78%, transparent);
+}
+
+#pag-brain .brain-busca input:focus-visible,
+#pag-brain select:focus-visible,
+#pag-brain input:focus-visible,
+#pag-brain textarea:focus-visible,
+#pag-brain button:focus-visible,
+#pag-brain summary:focus-visible,
+#pag-brain .brain-no:focus-visible {
+  outline: 2px solid var(--ciano);
+  outline-offset: 2px;
+}
+
+#pag-brain .brain-barra select {
+  padding: 9px 12px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--texto) 4%, transparent);
+  color: var(--texto);
+  font: 400 13px Inter, "Segoe UI", system-ui, sans-serif;
+}
+
+#pag-brain .brain-vista {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  margin-left: auto;
+  border: 1px solid var(--borda);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--texto) 3%, transparent);
+}
+
+#pag-brain .brain-vista .hud {
+  border: 0;
+  border-radius: 8px;
+  padding: 6px 14px;
+  color: var(--suave);
+}
+
+#pag-brain .brain-vista .hud.ativa {
+  background: color-mix(in srgb, var(--ciano) 18%, transparent);
+  color: var(--texto);
+}
+
+/* ---------- estrutura ---------- */
+
+#pag-brain .brain-conteudo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+  gap: 18px;
+  align-items: start;
+}
+
+#pag-brain .brain-visual {
+  min-width: 0;
+}
+
+#pag-brain .brain-grafo {
+  position: relative;
+  border: 1px solid var(--borda);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--ciano) 7%, transparent), transparent 62%),
+    color-mix(in srgb, var(--texto) 2.5%, transparent);
+  overflow: hidden;
+}
+
+#pag-brain .brain-grafo svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(66vh, 640px);
+}
+
+#pag-brain .brain-dica {
+  margin: 0;
+  padding: 10px 16px 12px;
+  font-size: 12px;
+  color: var(--suave);
+  border-top: 1px solid color-mix(in srgb, var(--borda) 70%, transparent);
+}
+
+/* ---------- grafo ---------- */
+
+#pag-brain .brain-grupo-area {
+  fill: color-mix(in srgb, var(--ciano) 5%, transparent);
+  stroke: color-mix(in srgb, var(--ciano) 16%, transparent);
+  stroke-dasharray: 4 8;
+  vector-effect: non-scaling-stroke;
+}
+
+#pag-brain .brain-grupo-nome {
+  fill: color-mix(in srgb, var(--suave) 85%, transparent);
+  font: 600 12.5px Inter, "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+#pag-brain .brain-aresta {
+  stroke: color-mix(in srgb, var(--ciano) 34%, transparent);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+#pag-brain .brain-no {
+  cursor: pointer;
+  --cor: var(--ciano);
+  outline: none;
+}
+
+#pag-brain .brain-no.cat-contexto { --cor: var(--brain-cat-contexto); }
+#pag-brain .brain-no.cat-arquitetura { --cor: var(--brain-cat-arquitetura); }
+#pag-brain .brain-no.cat-preferencias { --cor: var(--brain-cat-preferencias); }
+#pag-brain .brain-no.cat-decisoes { --cor: var(--brain-cat-decisoes); }
+#pag-brain .brain-no.cat-tarefas { --cor: var(--brain-cat-tarefas); }
+#pag-brain .brain-no.cat-erros { --cor: var(--brain-cat-erros); }
+#pag-brain .brain-no.cat-referencias { --cor: var(--brain-cat-referencias); }
+
+#pag-brain .brain-no-circulo {
+  fill: color-mix(in srgb, var(--cor) 20%, hsl(226 40% 8%));
+  stroke: var(--cor);
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+  transition: fill .16s ease, stroke-width .16s ease;
+}
+
+#pag-brain .brain-no:hover .brain-no-circulo {
+  fill: color-mix(in srgb, var(--cor) 34%, hsl(226 40% 8%));
+}
+
+#pag-brain .brain-no.sel .brain-no-circulo {
+  fill: color-mix(in srgb, var(--cor) 52%, hsl(226 40% 8%));
+  stroke-width: 2.8;
+  filter: drop-shadow(0 0 8px var(--cor));
+}
+
+#pag-brain .brain-no:focus-visible .brain-no-circulo {
+  stroke: #fff;
+  stroke-width: 2.6;
+}
+
+#pag-brain .brain-no.revisar .brain-no-circulo {
+  stroke-dasharray: 3 3;
+}
+
+#pag-brain .brain-no.fixado .brain-no-circulo {
+  stroke-width: 2.4;
+}
+
+#pag-brain .brain-no-pino {
+  fill: #08121C;
+  font-size: 18px;
+  pointer-events: none;
+}
+
+#pag-brain .brain-no-rotulo {
+  fill: color-mix(in srgb, var(--texto) 90%, transparent);
+  font: 500 15px Inter, "Segoe UI", system-ui, sans-serif;
+  paint-order: stroke;
+  stroke: hsl(226 45% 7%);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* ---------- lista acessível ---------- */
+
+#pag-brain .brain-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  max-height: min(70vh, 680px);
+  overflow: auto;
+}
+
+#pag-brain .brain-item {
+  width: 100%;
+  display: grid;
+  gap: 5px;
+  text-align: left;
+  padding: 12px 15px;
+  border: 1px solid var(--borda);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--texto) 3%, transparent);
+  color: var(--texto);
+  font: 400 14px Inter, "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease;
+}
+
+#pag-brain .brain-item:hover {
+  border-color: color-mix(in srgb, var(--ciano) 45%, var(--borda));
+  background: color-mix(in srgb, var(--ciano) 7%, transparent);
+}
+
+#pag-brain .brain-item.sel {
+  border-color: var(--ciano);
+  background: color-mix(in srgb, var(--ciano) 12%, transparent);
+}
+
+#pag-brain .brain-item-topo {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+#pag-brain .brain-item-topo strong {
+  font-weight: 600;
+  font-size: 14.5px;
+}
+
+#pag-brain .brain-pino {
+  color: var(--ciano);
+  font-size: 12px;
+}
+
+#pag-brain .brain-item-meta,
+#pag-brain .brain-mini {
+  font-size: 12px;
+  color: var(--suave);
+  overflow-wrap: anywhere;
+}
+
+#pag-brain .brain-alerta {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  color: var(--laranja);
+  background: color-mix(in srgb, var(--laranja) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--laranja) 32%, transparent);
+}
+
+#pag-brain .brain-alerta.detalhe {
+  margin: 0 0 14px;
+}
+
+/* ---------- detalhe ---------- */
+
+#pag-brain .brain-detalhe {
+  position: sticky;
+  top: 14px;
+  min-height: 240px;
+  max-height: calc(100vh - 120px);
+  overflow: auto;
+  padding: 18px;
+  border: 1px solid var(--borda);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--texto) 3.5%, transparent);
+  scrollbar-gutter: stable;
+}
+
+#pag-brain .brain-detalhe-vazio {
+  display: grid;
+  gap: 6px;
+  align-content: center;
+  min-height: 200px;
+  text-align: center;
+}
+
+#pag-brain .brain-detalhe-vazio h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+#pag-brain .brain-detalhe-vazio .nota {
+  margin: 0 auto;
+  max-width: 260px;
+  font-size: 13px;
+}
+
+#pag-brain .brain-det-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+#pag-brain .brain-det-topo h3 {
+  margin: 2px 0 8px;
+  font-size: 17px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+#pag-brain .brain-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#pag-brain .brain-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  border: 1px solid var(--borda);
+  font-size: 11.5px;
+  color: var(--suave);
+  white-space: nowrap;
+}
+
+#pag-brain .brain-badge.fato {
+  color: var(--verde);
+  border-color: color-mix(in srgb, var(--verde) 40%, transparent);
+}
+
+#pag-brain .brain-badge.inferencia {
+  color: var(--laranja);
+  border-color: color-mix(in srgb, var(--laranja) 40%, transparent);
+}
+
+#pag-brain .brain-badge.desatualizado,
+#pag-brain .brain-badge.revisar {
+  color: var(--vermelho);
+  border-color: color-mix(in srgb, var(--vermelho) 40%, transparent);
+}
+
+#pag-brain .brain-badge.fixado {
+  color: var(--ciano);
+  border-color: color-mix(in srgb, var(--ciano) 40%, transparent);
+}
+
+#pag-brain .brain-conteudo-texto {
+  margin-bottom: 16px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--texto);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#pag-brain .brain-secao {
+  margin-bottom: 16px;
+  padding-top: 13px;
+  border-top: 1px solid color-mix(in srgb, var(--borda) 75%, transparent);
+}
+
+#pag-brain .brain-secao h4 {
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--suave);
+}
+
+#pag-brain .brain-secao p {
+  margin: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+#pag-brain .brain-arquivos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+
+#pag-brain .brain-arquivos code {
+  font: 12px "Cascadia Mono", Consolas, monospace;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--texto) 6%, transparent);
+  overflow-wrap: anywhere;
+}
+
+#pag-brain .brain-arquivos code.ausente {
+  color: var(--vermelho);
+  text-decoration: line-through;
+}
+
+#pag-brain .brain-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#pag-brain .brain-tag {
+  padding: 2px 9px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  color: var(--suave);
+  background: color-mix(in srgb, var(--texto) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--borda) 80%, transparent);
+}
+
+#pag-brain .brain-relacoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#pag-brain .brain-relacao {
+  padding: 4px 11px;
+  border-radius: 99px;
+  border: 1px solid color-mix(in srgb, var(--ciano) 35%, var(--borda));
+  background: color-mix(in srgb, var(--ciano) 8%, transparent);
+  color: var(--texto);
+  font: 500 12px Inter, "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+#pag-brain .brain-relacao:hover {
+  border-color: var(--ciano);
+  background: color-mix(in srgb, var(--ciano) 16%, transparent);
+}
+
+#pag-brain .brain-datas {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  margin: 0 0 16px;
+  font-size: 12px;
+}
+
+#pag-brain .brain-datas dt {
+  color: var(--suave);
+}
+
+#pag-brain .brain-datas dd {
+  margin: 0;
+  color: var(--texto);
+  font-variant-numeric: tabular-nums;
+}
+
+#pag-brain .brain-det-acoes,
+#pag-brain .brain-form-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid color-mix(in srgb, var(--borda) 75%, transparent);
+}
+
+#pag-brain .brain-det-acoes .hud.perigo,
+#pag-brain .brain-form-acoes .hud.perigo {
+  margin-left: auto;
+  color: var(--vermelho);
+  border-color: color-mix(in srgb, var(--vermelho) 40%, var(--borda));
+}
+
+#pag-brain .brain-det-acoes .hud.perigo:hover,
+#pag-brain .brain-form-acoes .hud.perigo:hover {
+  border-color: var(--vermelho);
+  background: color-mix(in srgb, var(--vermelho) 12%, transparent);
+}
+
+#pag-brain .brain-historico {
+  margin-top: 16px;
+  border-top: 1px solid color-mix(in srgb, var(--borda) 75%, transparent);
+  padding-top: 12px;
+}
+
+#pag-brain .brain-historico summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  color: var(--suave);
+  list-style: none;
+}
+
+#pag-brain .brain-historico summary::-webkit-details-marker {
+  display: none;
+}
+
+#pag-brain .brain-historico summary::before {
+  content: "▸ ";
+  color: var(--ciano);
+}
+
+#pag-brain .brain-historico[open] summary::before {
+  content: "▾ ";
+}
+
+#pag-brain .brain-hist-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  font-size: 12px;
+  color: var(--suave);
+  border-bottom: 1px solid color-mix(in srgb, var(--borda) 55%, transparent);
+}
+
+#pag-brain .brain-hist-linha:last-child {
+  border-bottom: 0;
+}
+
+#pag-brain .brain-hist-linha .hud {
+  flex: none;
+  padding: 3px 10px;
+  font-size: 11.5px;
+}
+
+/* ---------- formulário ---------- */
+
+#pag-brain .brain-form {
+  display: grid;
+  gap: 12px;
+}
+
+#pag-brain .brain-campo {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--suave);
+}
+
+#pag-brain .brain-campo input,
+#pag-brain .brain-campo select,
+#pag-brain .brain-campo textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--texto) 4%, transparent);
+  color: var(--texto);
+  font: 400 14px Inter, "Segoe UI", system-ui, sans-serif;
+  resize: vertical;
+}
+
+#pag-brain .brain-form textarea {
+  min-height: 90px;
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#pag-brain .brain-rel-editor {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px dashed color-mix(in srgb, var(--borda) 90%, transparent);
+  border-radius: 12px;
+}
+
+#pag-brain .brain-rel-editor h4 {
+  margin: 0;
+  font-size: 11.5px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--suave);
+}
+
+#pag-brain .brain-rel-editor .linha {
+  display: flex;
+  gap: 8px;
+}
+
+#pag-brain .brain-rel-editor select {
+  flex: 1;
+  min-width: 0;
+}
+
+#pag-brain .brain-fixar {
+  align-items: center;
+}
+
+#pag-brain .brain-form-acoes {
+  position: sticky;
+  bottom: 0;
+  padding-bottom: 2px;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--fundo) 88%, transparent) 35%);
+}
+
+/* ---------- vazio ---------- */
+
+#pag-brain .brain-vazio {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  align-content: center;
+  min-height: 320px;
+  padding: 32px clamp(18px, 5vw, 44px);
+  border: 1px dashed var(--borda);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--texto) 2%, transparent);
+}
+
+#pag-brain .brain-vazio h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+#pag-brain .brain-vazio .nota {
+  margin: 0;
+  max-width: 520px;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+#pag-brain .brain-vazio .linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* Chips de memória usados no chat (Brain) */
+.memoria-usada {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.memoria-rotulo {
+  font: 600 10.5px Inter, "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--suave);
+}
+
+.memoria-chip {
+  padding: 3px 10px;
+  border-radius: 99px;
+  border: 1px solid color-mix(in srgb, var(--ciano) 35%, var(--borda));
+  background: color-mix(in srgb, var(--ciano) 8%, transparent);
+  color: var(--texto);
+  font: 500 12px Inter, "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.memoria-chip:hover {
+  border-color: var(--ciano);
+  background: color-mix(in srgb, var(--ciano) 16%, transparent);
+}
+
+.memoria-chip:focus-visible {
+  outline: 2px solid var(--ciano);
+  outline-offset: 2px;
+}
+
+
+@media (max-width: 1100px) {
+  #pag-brain .brain-conteudo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #pag-brain .brain-detalhe {
+    position: static;
+    max-height: none;
+  }
+}
+
+@media (max-width: 640px) {
+  #pag-brain .brain-topo {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  #pag-brain .brain-vista {
+    margin-left: 0;
+  }
+
+  #pag-brain .brain-barra select {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+
+  #pag-brain .brain-limpar {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #pag-brain .brain-no-circulo,
+  #pag-brain .brain-item {
+    transition: none;
+  }
+}

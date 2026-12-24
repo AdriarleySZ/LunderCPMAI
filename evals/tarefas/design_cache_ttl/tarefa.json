@@ -1,0 +1,16 @@
+{
+ "id": "design_cache_ttl",
+ "categoria": "design",
+ "objetivo": "Implemente a classe CacheTTL(ttl, relogio=time.monotonic, max_itens=None) em cache_ttl.py. set(chave, valor, ttl=None) guarda o valor (ttl opcional por item); get(chave, padrao=None) devolve o valor ou o padrão; delete(chave) devolve True se removeu algo; len(cache) e `chave in cache` consideram só itens NÃO expirados. Um item expira quando relogio() >= momento_do_set + ttl. Guardar o valor None é diferente de não ter a chave (get devolve None, não o padrão). Regravar uma chave renova o prazo. Com max_itens, ao inserir uma chave NOVA em cache cheio descarte primeiro os expirados e, se ainda estiver cheio, o item gravado há mais tempo. ttl <= 0 ou max_itens < 1 levantam ValueError. Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

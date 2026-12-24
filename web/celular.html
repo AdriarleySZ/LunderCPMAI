@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#041326">
+  <title>LunderCode · Celular</title>
+  <link rel="stylesheet" href="/celular.css">
+</head>
+<body>
+  <header class="topo">
+    <div>
+      <small>LUNDERCODE</small>
+      <h1>Segunda tela</h1>
+    </div>
+    <span id="selo" class="selo">não pareado</span>
+  </header>
+
+  <main>
+    <section id="tela-parear" class="cartao">
+      <h2>Parear com o PC</h2>
+      <p>Digite o código de 6 dígitos que aparece no Modo Holográfico do PC. O código expira em poucos minutos.</p>
+      <form id="form-parear" autocomplete="off">
+        <label for="codigo">Código temporário</label>
+        <input id="codigo" name="codigo" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
+        <label for="dispositivo">Nome deste celular (opcional)</label>
+        <input id="dispositivo" name="dispositivo" maxlength="60" placeholder="Celular antigo">
+        <button class="forte" type="submit">Parear</button>
+      </form>
+      <p id="aviso-parear" class="aviso" role="status"></p>
+      <p class="nota">A câmera só é liberada depois que você autorizar no navegador. O vídeo fica no celular; o PC recebe apenas a posição da mão e a pinça.</p>
+    </section>
+
+    <section id="tela-app" hidden>
+      <div class="cartao status-caixa">
+        <div class="status-linha">
+          <span id="status-conexao" class="selo ok">conectado</span>
+          <span id="status-camera" class="selo apagado">câmera parada</span>
+          <span id="status-mao" class="selo apagado">sem mão</span>
+        </div>
+        <p id="aviso-app" class="aviso" role="status"></p>
+      </div>
+
+      <div class="cartao">
+        <h2>Living Core</h2>
+        <p>Use o celular como presença visual do LunderCode: núcleo animado, conversa por voz e acompanhamento das tarefas do PC. Não precisa de câmera nem de gestos.</p>
+        <a class="link-living" href="/living-core">Abrir Living Core</a>
+      </div>
+
+      <div class="cartao">
+        <h2>Mão</h2>
+        <div id="camera-caixa" class="camera-caixa">
+          <video id="video" playsinline muted autoplay></video>
+          <canvas id="canvas" aria-hidden="true"></canvas>
+          <div id="camera-vazio" class="camera-vazio">A câmera está parada.<br><small>Ative para rastrear a mão.</small></div>
+          <div id="calib-overlay" class="calib-overlay" hidden>
+            <p>Mostre a mão pelos <strong>4 cantos</strong> da câmera, bem devagar, até o tempo acabar.</p>
+            <div class="calib-canto calib-tl" aria-hidden="true"></div>
+            <div class="calib-canto calib-tr" aria-hidden="true"></div>
+            <div class="calib-canto calib-bl" aria-hidden="true"></div>
+            <div class="calib-canto calib-br" aria-hidden="true"></div>
+            <div id="calib-ponto" class="calib-ponto" hidden aria-hidden="true"></div>
+            <div id="calib-tempo" class="calib-tempo">6</div>
+          </div>
+        </div>
+        <div class="linha">
+          <button id="btn-camera" class="forte" type="button">Ativar câmera</button>
+          <button id="btn-parar" type="button">Parar câmera</button>
+        </div>
+        <label class="check"><input id="inverter" type="checkbox"> Espelhar (câmera frontal — desligue se o movimento parecer ao contrário)</label>
+        <p class="nota">A detecção usa MediaPipe no próprio celular. Se o modelo não carregar, o controle por toque continua disponível.</p>
+        <div class="linha">
+          <button id="btn-calibrar" type="button">Calibrar mão</button>
+        </div>
+        <p id="calib-status" class="nota" role="status"></p>
+      </div>
+
+      <div class="cartao">
+        <h2>Controle por toque</h2>
+        <p class="nota">Alternativa real para quando a câmera não estiver disponível. Arraste na área e segure o botão de pinça.</p>
+        <div id="toque-palco" class="toque-palco" role="application" aria-label="Área de controle por toque">
+          <div id="toque-ponto" class="toque-ponto"></div>
+          <span>arraste aqui</span>
+        </div>
+        <button id="btn-pinca" class="forte pinca" type="button">Segurar pinça</button>
+      </div>
+
+      <div class="cartao">
+        <div class="titulo-linha">
+          <h2>Objetos recebidos</h2>
+          <span class="nota">do PC</span>
+        </div>
+        <div id="objetos" class="objetos">Nenhum objeto recebido.</div>
+      </div>
+
+      <div class="cartao">
+        <h2>Como usar</h2>
+        <ol class="passos">
+          <li>Mova a mão para a esquerda ou direita para destacar um painel no PC.</li>
+          <li>Faça pinça com o polegar e o indicador e segure até o anel completar.</li>
+          <li>Palma aberta (ou o botão Cancelar no PC) interrompe a seleção.</li>
+          <li>Se a mão sair da câmera, o PC pausa as ações em vez de adivinhar.</li>
+        </ol>
+        <button id="btn-desconectar" class="perigo" type="button">Desconectar este celular</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>LunderCode · rede local</span>
+    <span id="rodape-https">—</span>
+  </footer>
+
+  <script src="/gestos.js"></script>
+  <script type="module" src="/celular.js"></script>
+</body>
+</html>

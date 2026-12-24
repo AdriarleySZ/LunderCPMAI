@@ -1,0 +1,23 @@
+# Só o Windows precisa de algo extra: o pywinpty dá o terminal de verdade (ConPTY) para o Freebuff e o shell.
+pywinpty>=2.0.13; sys_platform == "win32"
+
+# A janela própria da LunderCode (o app, sem navegador). Usa o WebView2 que já vem no Windows 10/11.
+# Se não instalar, a LunderCode abre o Edge/Chrome em modo "aplicativo" (também sem abas nem barra de endereço).
+pywebview>=5.0; sys_platform == "win32"
+
+# Opcional: dá os números reais de CPU, memória e bateria para o HUD (sem ele, a LunderCode usa o que o sistema permite).
+psutil>=5.9
+
+# Opcional (Windows): ícone da LunderCode na bandeja do sistema.
+pystray>=0.19; sys_platform == "win32"
+Pillow>=10; sys_platform == "win32"
+
+# Voz natural (vozes neurais da Microsoft). Sem ele a LunderCode usa a voz do navegador.
+edge-tts>=6.1
+
+# Opcional: anexar documentos em PDF no pedido do agente (sem ele, use .txt ou .md).
+pypdf>=4.0
+
+# Modo Holográfico: gera o certificado HTTPS local que libera a câmera no celular.
+# Sem ela, a ponte abre em HTTP e a câmera fica bloqueada pelo navegador; o toque continua funcionando.
+cryptography>=42

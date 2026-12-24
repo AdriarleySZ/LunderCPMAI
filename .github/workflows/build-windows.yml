@@ -1,0 +1,65 @@
+name: LunderCode (testes e .exe do Windows)
+
+on:
+  push:
+    branches: ["**"]          # testes a cada push
+    tags: ["v*"]              # tag v* também empacota e publica o .exe
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Instalar dependências declaradas pelo projeto
+        run: python -m pip install -r requirements.txt
+      - name: Verificar sintaxe Python
+        run: python -m compileall -q lundercode lundercode_app.py
+      - name: Testes Python
+        run: python -W ignore -m unittest discover -s tests -v
+      - name: Testes JavaScript
+        run: |
+          for f in tests/teste_*.js; do
+            echo "== $f"
+            node "$f"
+          done
+
+  exe:
+    needs: testes
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: windows-latest
+    permissions:
+      contents: write   # para publicar a versão (release) quando o push for de uma tag v*
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependências do aplicativo e empacotador
+        run: python -m pip install -r requirements.txt pyinstaller
+      - name: Verificar sintaxe Python
+        run: python -m compileall -q lundercode lundercode_app.py
+      - name: Baixar o xterm.js para dentro do programa
+        run: python -c "from pathlib import Path; from lundercode import vendor; vendor.garantir(Path('web'))"
+      - name: Empacotar o aplicativo (LunderCode.exe, janela própria, sem janela preta)
+        run: >
+          pyinstaller --noconfirm --onefile --noconsole --name LunderCode --icon assets/lundercode.ico
+          --add-data "web;web" --add-data "assets;assets"
+          --collect-all winpty --collect-all edge_tts --collect-all webview --collect-all clr_loader --collect-all pythonnet
+          --hidden-import pystray._win32 lundercode_app.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LunderCode-Windows
+          path: dist/LunderCode.exe
+      - name: Publicar a versão (só em tags v*) — é daqui que a LunderCode lê o aviso de versão nova
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/LunderCode.exe

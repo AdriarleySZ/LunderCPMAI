@@ -1,0 +1,8 @@
+{
+  "name": "LunderCode virtual",
+  "build": { "dockerfile": "../pc_virtual/Dockerfile", "context": ".." },
+  "overrideCommand": false,
+  "forwardPorts": [6080],
+  "portsAttributes": { "6080": { "label": "PC virtual (abra /vnc.html)", "visibility": "private", "onAutoForward": "openBrowser" } },
+  "remoteUser": "lundercode"
+}

@@ -1,0 +1,16 @@
+{
+ "id": "design_maquina",
+ "categoria": "design",
+ "objetivo": "Implemente a classe Maquina(transicoes, inicial) em maquina.py, uma máquina de estados. `transicoes` é um dict {estado: [estados_permitidos_a_partir_dele]}. Atributos: estado (atual) e historico (lista de tuplas (de, para)). Métodos: pode(novo) diz se a transição é permitida; ir(novo) faz a transição ou levanta TransicaoInvalida (classe do módulo) sem alterar nada; a propriedade terminal é True quando o estado atual não tem saídas. Levante ValueError se `inicial` não for um estado conhecido ou se alguma transição apontar para um estado que não é chave de `transicoes`. Mudar o dict original depois de criar a máquina não pode afetá-la. Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

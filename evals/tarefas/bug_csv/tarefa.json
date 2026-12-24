@@ -1,0 +1,16 @@
+{
+ "id": "bug_csv",
+ "categoria": "bugfix",
+ "objetivo": "dividir_csv(linha) em csv_simples.py separa uma linha CSV em campos, mas hoje só faz split(','). Deve respeitar campos entre aspas duplas (a vírgula dentro das aspas não separa), tratar aspas duplicadas dentro de um campo entre aspas como uma aspas literal, tirar espaços das pontas de campos SEM aspas e preservar os espaços dentro de campos entre aspas. Linha vazia devolve [''] e vírgula no final gera um último campo vazio. Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

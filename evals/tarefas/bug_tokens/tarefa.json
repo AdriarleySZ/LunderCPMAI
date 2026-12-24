@@ -1,0 +1,16 @@
+{
+ "id": "bug_tokens",
+ "categoria": "bugfix",
+ "objetivo": "tokens(texto) em busca.py quebra um texto em palavras para busca, mas hoje só pega letras minúsculas ASCII. Deve: remover acentos, separar camelCase e snake_case ('carregarConfigUsuario' vira carregar, config, usuario), separar siglas coladas em palavras ('HTTPServer' vira http, server), manter números como tokens próprios ('v2beta' vira v, 2, beta) e devolver tudo em minúsculas. Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

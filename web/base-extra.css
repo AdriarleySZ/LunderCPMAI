@@ -1,0 +1,107 @@
+/* LunderCode — base: tema, fonte Inter, modo economia, avisos e acabamento. (Antes: cards.css; o carrossel 3D e o planeta de vídeo foram removidos.) */
+
+/* ---------- tema: preto com o roxo do planeta ---------- */
+:root {
+  --fundo: #060C14; --fundo-2: #070F18;
+  --painel: rgba(11, 24, 37, .84); --painel2: rgba(19, 32, 50, .82); --painel3: rgba(29, 41, 62, .72);
+  --borda: color-mix(in srgb, var(--acc) 16%, transparent); --borda-forte: color-mix(in srgb, var(--acc) 38%, transparent);
+  --texto: #EFF0EC; --branco: #FFFFFF; --suave: #C1C8CD; --fraco: #8295AE;
+  --acc: #748AA7; --acc2: #4A627F; --ciano: var(--acc); --ciano2: var(--acc2); --accent: var(--acc); --accent-2: var(--acc2);
+  --accent-soft: color-mix(in srgb, var(--acc) 14%, transparent); --accent-line: color-mix(in srgb, var(--acc) 34%, transparent); --glow: color-mix(in srgb, var(--acc2) 30%, transparent);
+  --display: "Inter Display", Inter, "Segoe UI", system-ui, sans-serif;
+  --orb: "Inter Display", Inter, "Segoe UI", system-ui, sans-serif;
+  --corpo: Inter, "Segoe UI", system-ui, sans-serif;
+}
+html, body { background: #060C14 !important; }
+body { font-family: var(--corpo); font-feature-settings: "cv11", "calt"; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+h1, h2, h3, h4, .titulo, [class*="titulo"] { font-family: var(--display); letter-spacing: -.02em; }
+button, input, textarea, select { font-family: inherit; }
+#hud h1, .home h1, .saudacao { font-family: var(--display); font-weight: 600; letter-spacing: -.035em; }
+
+/* ---------- topo sem logo ---------- */
+#topo .marca { display: none !important; }
+#menu .dock-cabeca .marca { display: none !important; }
+#menu .dock-cabeca { justify-content: flex-end; border-bottom: 0; padding-bottom: 0; }
+
+#hud { position: relative; z-index: 1; }
+.orbe-area { height: clamp(40px, 9vh, 90px) !important; }
+.orbe-area > *, .orbe-area::before, .orbe-area::after { display: none !important; }
+
+
+
+.so-mob { display: none; }
+@media (hover: none) { .so-desk { display: none; } .so-mob { display: inline; } }
+
+/* ---------- branco #E8E8F2 em destaques ---------- */
+#topo .topo-relogio b { color: #EAEBE7; }
+#hud h1, .home h1, .saudacao { color: #EAEBE7; }
+::selection { background: color-mix(in srgb, var(--acc2) 42%, transparent); color: #EAEBE7; }
+* { scrollbar-color: color-mix(in srgb, var(--acc) 35%, transparent) transparent; }
+
+/* ---------- desempenho / fluidez ---------- */
+*, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }   /* blur em tempo real sobre vídeo é o que mais pesa */
+html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+body { overscroll-behavior: none; }
+#menu { will-change: transform; contain: layout style; }
+.pag:not(.ativa) { content-visibility: hidden; }
+html.oculto *, html.oculto *::before, html.oculto *::after { animation-play-state: paused !important; }
+button, .chip, a { transition-duration: .16s; }
+
+/* ---------- temas de acento (botão de tema) ---------- */
+html[data-tema="ciano"] { --acc: #a9fdff; --acc2: #4ae7ff; }
+html[data-tema="verde"] { --acc: #a9ffbc; --acc2: #4aff87; }
+html[data-tema="ambar"] { --acc: #ffd6a9; --acc2: #ffbd4a; }
+html[data-tema="rubi"] { --acc: #ffa9ba; --acc2: #ff4a59; }
+html[data-tema="rosa"] { --acc: #D1D5D6; --acc2: #92A3B6; }
+html[data-tema="violeta"] { --acc: #D1D5D6; --acc2: #92A3B6; }
+
+/* ---------- modo economia ---------- */
+.dock-eco { margin: 6px 0 2px; align-self: center; height: 28px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--borda-forte); background: transparent; color: var(--texto); font: 500 11px var(--corpo); cursor: pointer; }
+.dock-eco[aria-pressed="true"] { background: color-mix(in srgb, var(--acc2) 28%, transparent); border-color: var(--acc); }
+html.eco *, html.eco *::before, html.eco *::after { animation: none !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+
+/* ---------- aviso de conexão + esqueleto ---------- */
+.aviso-rede { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 24px); opacity: 0; z-index: 9000; display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px; border-radius: 14px; background: #0A1521; border: 1px solid var(--borda-forte); box-shadow: 0 16px 40px #000c; color: #EAEBE7; font: 500 13px var(--corpo); transition: transform .3s cubic-bezier(.22, .8, .2, 1), opacity .3s; }
+.aviso-rede.ativo { transform: translate(-50%, 0); opacity: 1; }
+.aviso-rede[hidden] { display: none; }
+.aviso-rede button { border: 1px solid var(--borda-forte); background: color-mix(in srgb, var(--acc2) 26%, transparent); color: #EAEBE7; border-radius: 999px; padding: 6px 12px; font: 600 12px var(--corpo); cursor: pointer; }
+.aviso-rede button:disabled { opacity: .6; cursor: default; }
+.aviso-rede .ar-fechar { padding: 4px 9px; background: transparent; font-size: 16px; line-height: 1; }
+.aviso-rede.treme { animation: tremer .35s; }
+@keyframes tremer { 20%, 60% { transform: translate(calc(-50% - 6px), 0); } 40%, 80% { transform: translate(calc(-50% + 6px), 0); } }
+.esqueleto, .esqueleto-txt { position: relative; color: transparent !important; border-radius: 8px; background: linear-gradient(100deg, rgba(195, 202, 207, .06) 30%, rgba(195, 202, 207, .2) 50%, rgba(195, 202, 207, .06) 70%) 0 0 / 220% 100%; animation: brilhoEsq 1.3s linear infinite; user-select: none; }
+@keyframes brilhoEsq { to { background-position: -220% 0; } }
+
+/* ---------- acessibilidade ---------- */
+:focus-visible { outline: 2px solid #EAEBE7; outline-offset: 2px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc2) 55%, transparent); }
+
+/* ---------- celular: áreas seguras (notch / barra de gestos) ---------- */
+#menu { padding-left: env(safe-area-inset-left, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+#topo { padding-top: env(safe-area-inset-top, 0px); }
+@media (pointer: coarse) { #menu nav button { min-height: 42px; } .dock-eco { height: 36px; } }
+
+/* ---------- indicador "Mão" no tema ---------- */
+#hg-toggle { border-color: var(--borda-forte) !important; background: rgba(9, 19, 29, .9) !important; color: #EAEBE7 !important; }
+#hg-toggle i { background: var(--acc) !important; box-shadow: 0 0 8px var(--acc) !important; }
+#hg-toggle.off i { background: #576F8B !important; box-shadow: none !important; }
+
+
+/* ---------- atualização mobile: azul jeans + preto + roxo do planeta ---------- */
+:root {
+  --acc: #7C91AB;
+  --acc2: #516985;
+  --borda: rgba(124, 145, 171, .22);
+  --borda-forte: rgba(124, 145, 171, .48);
+  --suave: #C3C9CE;
+  --fraco: #8295AE;
+}
+#menu {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(124, 145, 171,.35) transparent;
+  background: linear-gradient(165deg, #1B263B 0%, #0A1520 58%, #070E17 100%) !important;
+  border-right-color: rgba(124, 145, 171,.28) !important;
+}
+.dock-eco { border-color: rgba(124, 145, 171,.48); color: #ECEDEA; }

@@ -1,0 +1,24 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="token" content="__TOKEN__"><title>CPM AI</title>
+<style>body{margin:0;padding:24px;background:#050508;color:#fff;font:16px system-ui}h1{color:#a78bfa}button,a{display:block;width:100%;box-sizing:border-box;margin:10px 0;padding:14px;border:1px solid #3b5b8c;border-radius:12px;background:#152238;color:#fff;font:inherit;text-align:center;text-decoration:none}pre{white-space:pre-wrap;color:#9fb8dd}</style></head><body>
+<a href="/">← LunderCode</a><h1>CPM AI · teste de controle</h1>
+<button data-a="acessibilidade">1. Ativar acessibilidade</button>
+<button data-a="captura">2. Autorizar captura de tela</button>
+<button data-a="iniciar">3. Autorizo e inicio o controle</button>
+<button data-a="teste">4. Toque de teste no centro em 8 s (abra o CPM)</button>
+<button data-a="pausar">Pausar</button><button data-a="retomar">Retomar</button><button data-a="cancelar">Cancelar</button>
+<h2>Visão</h2>
+<label>Imagem (vazio = última captura)<input type="file" id="img" accept="image/*"></label>
+<label>Tela para calibrar<select id="rotulo"></select></label>
+<label><input type="checkbox" id="nuvem"> Permito enviar a imagem ao Gemini</label>
+<label>Nome do ícone<input id="nome" placeholder="ex.: camadas"></label>
+<p>Para calibrar um ícone, escolha a captura e arraste um retângulo sobre ele.</p>
+<canvas id="c" style="width:100%;touch-action:none"></canvas>
+<button data-v="calibrar_icone">Calibrar ícone marcado</button>
+<button data-v="analisar">Analisar tela / imagem</button>
+<button data-v="analisar_em_8s">Analisar o CPM em 8 s</button>
+<button data-v="calibrar">Calibrar com esta imagem</button>
+<button data-v="resultado">Ver último resultado</button>
+<button data-v="carroceria">Identificar carroceria (Gemini)</button>
+<button data-v="referencia">Analisar referência do plot (Gemini)</button>
+<pre id="s"></pre><script src="cpm.js"></script></body></html>

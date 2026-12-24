@@ -1,0 +1,256 @@
+/* LunderCode — visual "limpo" (padrão): conversa no centro, sem painéis soltos, sem brilho nem desfoque.
+   Liga/desliga em Gerenciar HUD → Visual. Tudo aqui vale só com html.limpo; o "HUD completo" continua igual. */
+html.limpo { --raio: 14px; }
+html.limpo body { background: var(--fundo); font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif; }
+html.limpo #galaxia { display: none; }
+html.limpo *, html.limpo *::before, html.limpo *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* ---- barra lateral ---- */
+html.limpo #menu { width: 204px; padding: 18px 12px 14px; background: var(--painel); border-right: 1px solid var(--borda); }
+html.limpo #menu::before { display: none; }
+html.limpo .logo { font-size: 0; background: none; -webkit-text-fill-color: initial; color: var(--texto); border: 0; padding: 4px 10px 18px; margin: 0; text-align: left; }
+html.limpo .logo::after { content: "LunderCode"; position: static; display: block; width: auto; height: auto; margin: 0; border: 0; border-radius: 0; animation: none; box-shadow: none; background: none; font: 650 20px/1 Inter, "Segoe UI", system-ui, sans-serif; letter-spacing: -.4px; }
+html.limpo nav { gap: 2px; }
+html.limpo nav button { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 9px 12px; border-radius: 10px; border: 0; text-transform: none; letter-spacing: 0;
+  font: 500 14px Inter, "Segoe UI", system-ui, sans-serif !important; color: var(--suave); background: none; box-shadow: none; transform: none; }
+html.limpo nav button::before, html.limpo nav button::after { display: none !important; }
+html.limpo nav button svg { width: 18px !important; height: 18px !important; flex: none; filter: none; }
+html.limpo nav button:hover { background-color: color-mix(in srgb, var(--texto) 7%, transparent); color: var(--texto); transform: none; }
+html.limpo nav button.ativa { background-color: color-mix(in srgb, var(--ciano) 16%, transparent); color: var(--texto); }
+html.limpo .rodape-menu { padding: 0 6px; }
+html.limpo #btn-tema { width: auto; height: auto; background: none; border-radius: 10px; padding: 7px 12px; font-size: 0; text-align: left; }
+html.limpo #btn-tema::after { content: "Trocar cor do tema"; font: 500 13px Inter, "Segoe UI", system-ui, sans-serif; color: var(--suave); }
+html.limpo #btn-tema:hover { transform: none; }
+html.limpo .rodape-menu small { opacity: .6; }
+html.limpo .chip { background: none; border-radius: 8px; font-family: inherit; }
+
+/* ---- páginas comuns: cartões planos e títulos simples ---- */
+html.limpo .pag:not(#pag-chat) { padding: 28px clamp(20px, 5vw, 56px); }
+html.limpo h2 { font-size: 22px; font-weight: 650; letter-spacing: -.2px; background: none; -webkit-text-fill-color: initial; color: var(--texto); margin: 0 0 18px; display: flex; align-items: center; gap: 10px; }
+html.limpo h3 { font-size: 13.5px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--texto); display: flex; align-items: center; gap: 8px; }
+html.limpo .cartao { background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio); box-shadow: none; padding: 18px 20px; margin-bottom: 14px; max-width: 980px; }
+html.limpo .cartao:hover { border-color: var(--borda); }
+html.limpo .nota, html.limpo .cartao small { color: var(--suave); }
+html.limpo button.hud, html.limpo .hud { font: 500 13px Inter, "Segoe UI", system-ui, sans-serif; letter-spacing: 0; text-transform: none; border-radius: 10px; padding: 7px 14px; background: none; border: 1px solid var(--borda); color: var(--texto); box-shadow: none; }
+html.limpo button.hud:hover { background: color-mix(in srgb, var(--texto) 8%, transparent); border-color: color-mix(in srgb, var(--texto) 28%, var(--borda)); box-shadow: none; transform: none; }
+html.limpo button.hud.forte { background: var(--ciano); border-color: var(--ciano); color: #06121c; font-weight: 600; box-shadow: none; }
+html.limpo button.hud.forte:hover { filter: brightness(1.08); }
+html.limpo button.hud.sec { color: var(--suave); }
+html.limpo select, html.limpo input[type=text], html.limpo input[type=password], html.limpo input[type=number], html.limpo textarea { border-radius: 10px; background: color-mix(in srgb, var(--texto) 5%, transparent); border: 1px solid var(--borda); }
+html.limpo select:focus, html.limpo input:focus, html.limpo textarea:focus { border-color: var(--ciano); box-shadow: none; }
+html.limpo .pag.ativa { animation: none; }
+
+/* ---- Ajustes em seções que abrem e fecham ---- */
+html.limpo details.sec-aj { border: 1px solid var(--borda); border-radius: 12px; margin: 0 0 10px; background: color-mix(in srgb, var(--texto) 2.5%, transparent); }
+html.limpo details.sec-aj > summary { list-style: none; cursor: pointer; padding: 13px 16px; display: flex; align-items: center; gap: 8px; user-select: none; }
+html.limpo details.sec-aj > summary::-webkit-details-marker { display: none; }
+html.limpo details.sec-aj > summary::after { content: "›"; margin-left: auto; font-size: 20px; line-height: 1; color: var(--suave); transition: transform .15s; }
+html.limpo details.sec-aj[open] > summary::after { transform: rotate(90deg); }
+html.limpo details.sec-aj > summary h3 { margin: 0; }
+html.limpo details.sec-aj > .sec-corpo { padding: 2px 16px 14px; display: grid; gap: 12px; }
+html.limpo #form-ajustes.cartao { background: none; border: 0; padding: 0; }
+html.limpo #form-ajustes > .linha:last-child { position: sticky; bottom: 0; padding: 12px 0; background: linear-gradient(transparent, var(--fundo) 40%); }
+
+/* ---- chat: uma coluna central, como uma conversa de verdade ---- */
+html.limpo .hud-raiz { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: auto minmax(0, 1fr) auto; padding: 8px 22px 18px; }
+html.limpo .hud-centro, html.limpo .orbe-caixa, html.limpo #buraco, html.limpo .hud-raiz::before, html.limpo .hud-raiz::after, html.limpo .logo::before, html.limpo .hud-grade, html.limpo .hud-canto, html.limpo .hud-aurora, html.limpo .hud-col, html.limpo .legenda,
+html.limpo .hud-status .onda, html.limpo #btn-conversa, html.limpo #gaveta-x, html.limpo #painel-resp, html.limpo .atalho-dica { display: none !important; }
+html.limpo .hud-topo { grid-template-columns: auto 1fr auto; align-items: center; min-height: 46px; }
+html.limpo .hc { font: 500 12px Inter, "Segoe UI", system-ui, sans-serif; letter-spacing: 0; text-transform: none; padding: 4px 11px; background: none; color: var(--suave); }
+html.limpo .hc.ok { color: #7ddca0; border-color: color-mix(in srgb, #7ddca0 40%, transparent); }
+html.limpo button.hc.botao { color: var(--suave); } html.limpo button.hc.botao:hover { background: color-mix(in srgb, var(--texto) 8%, transparent); box-shadow: none; }
+html.limpo .hud-status { text-align: left; }
+html.limpo .estado-orbe { font: 500 12px Inter, "Segoe UI", system-ui, sans-serif !important; letter-spacing: .4px !important; padding: 0 !important; text-transform: none; text-shadow: none; color: var(--suave); }
+html.limpo .hud-centro { position: absolute; top: 4px; left: 14px; width: 52px; height: 52px; z-index: 5; opacity: 1 !important; grid-column: auto; grid-row: auto; }
+html.limpo #orbe { min-height: 0; height: 52px; flex: none; mix-blend-mode: screen; }
+
+html.limpo .gaveta { position: relative !important; display: flex !important; inset: auto !important; grid-column: 1; grid-row: 2; width: min(800px, 100%); margin: 0 auto; min-height: 0;
+  background: none; border: 0; border-radius: 0; box-shadow: none; animation: none; overflow: visible; }
+html.limpo .gaveta .barra-chat { padding: 4px 0 10px; gap: 8px; border: 0; background: none; }
+html.limpo .gaveta .barra-chat select { max-width: 220px; padding: 5px 10px; font-size: 12.5px; }
+html.limpo .gaveta .barra-chat .hud { padding: 5px 12px; font-size: 12.5px; }
+html.limpo #msgs { padding: 8px 4px 28px; gap: 24px; }
+html.limpo .msg { max-width: 100%; animation: none; box-shadow: none; font-size: 15.5px; line-height: 1.7; }
+html.limpo .msg.assistant { width: 100%; background: none !important; border: 0 !important; padding: 2px 0; border-radius: 0; }
+html.limpo .msg.user { align-self: flex-end; max-width: 82%; padding: 10px 16px; border-radius: 18px; background: color-mix(in srgb, var(--ciano) 13%, var(--painel)) !important; border: 1px solid var(--borda); color: var(--texto); }
+html.limpo .msg.user, html.limpo .msg.user * { color: var(--texto); }
+html.limpo .msg pre { border-radius: 10px; }
+html.limpo .msg .origem { opacity: .55; font-family: inherit; letter-spacing: 0; }
+
+html.limpo .hud-base { grid-column: 1; width: min(800px, 100%); margin: 0 auto; align-items: stretch; gap: 8px; }
+html.limpo #sugestoes { justify-content: flex-start; }
+html.limpo #sugestoes button, html.limpo #sugestoes .sug { border-radius: 99px; font-size: 13px; }
+html.limpo .mic-linha { justify-content: flex-end; gap: 12px; }
+html.limpo .mic-linha .chk { flex: none; font: 500 12px Inter, "Segoe UI", system-ui, sans-serif; letter-spacing: 0; text-transform: none; }
+html.limpo .mic { width: 38px; height: 38px; background: none; border: 1px solid var(--borda); box-shadow: none; }
+html.limpo .mic svg { width: 20px; height: 20px; stroke: var(--suave); filter: none; stroke-width: 2.2; }
+html.limpo .mic:hover { transform: none; background: color-mix(in srgb, var(--texto) 8%, transparent); }
+html.limpo .mic.ligado { border-color: #7ddca0; animation: none; box-shadow: none; } html.limpo .mic.ligado svg { stroke: #7ddca0; filter: none; }
+html.limpo .hud-base .entrada { width: 100%; border-radius: 16px; padding: 8px 10px; background: color-mix(in srgb, var(--texto) 5%, var(--painel)); border: 1px solid var(--borda); box-shadow: none; }
+html.limpo .hud-base .entrada:focus-within { border-color: color-mix(in srgb, var(--ciano) 60%, var(--borda)); box-shadow: none; }
+html.limpo .hud-base .entrada textarea { height: 40px; max-height: 40px; font: 400 15px Inter, "Segoe UI", system-ui, sans-serif; }
+html.limpo .hud-base .entrada .hud { border-radius: 10px; }
+html.limpo .pop-hud { top: 52px; left: 22px; border-radius: 14px; background: var(--painel); box-shadow: 0 12px 40px rgba(0,0,0,.45); border: 1px solid var(--borda); }
+html.limpo .pop-hud h4 { font: 600 13px Inter, "Segoe UI", system-ui, sans-serif; letter-spacing: 0; color: var(--texto); }
+
+@media (max-width: 1119px) {
+  #btn-pc { display: none !important; }
+}
+@media (max-width: 820px) {
+  html.limpo #menu { width: 64px; padding: 14px 8px; }
+  html.limpo .logo::after { content: "L"; font-size: 20px; }
+  html.limpo nav button { justify-content: center; font-size: 0 !important; }
+  html.limpo .rodape-menu { display: none; }
+  html.limpo .hud-raiz { padding: 6px 12px 12px; }
+}
+
+html.limpo .msg a { color: var(--ciano); text-decoration: underline; text-underline-offset: 2px; }
+html.limpo #form-ajustes { display: block; max-width: 820px; }
+html.limpo h2 { text-transform: none; font-family: inherit; }
+html.limpo h2::after, html.limpo h2::before { display: none; }
+html.limpo #btn-tema { box-shadow: none; border: 1px solid var(--borda); }
+html.limpo label { color: var(--suave); }
+html.limpo label.chk { color: var(--texto); }
+html.limpo .cartao::before, html.limpo .cartao::after { display: none !important; }
+
+/* ---- lateral direita: uso do computador ---- */
+.lateral { display: none; }
+@media (min-width: 1120px) {
+  html.limpo .hud-raiz.pc-aberto { grid-template-columns: minmax(0, 1fr) 292px !important; column-gap: 22px; }
+  html.limpo .hud-topo { grid-column: 1 / -1; }
+  html.limpo .lateral:not(.recolhida) { display: flex; flex-direction: column; gap: 10px; grid-column: 2; grid-row: 2 / 4; min-height: 0; overflow-y: auto; padding: 0 2px 4px 0; scrollbar-width: thin; }
+}
+.lat-topo { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 2px; }
+.lat-titulo { font: 600 13px Inter, "Segoe UI", system-ui, sans-serif; color: var(--texto); }
+.lat-acoes { display: inline-flex; align-items: center; gap: 8px; }
+#lat-fechar { width: 24px; height: 24px; border-radius: 8px; border: 1px solid var(--borda); background: none; color: var(--suave); cursor: pointer; font: 400 16px/1 Inter, sans-serif; display: grid; place-items: center; }
+#lat-fechar:hover { color: var(--texto); background: color-mix(in srgb, var(--texto) 8%, transparent); }
+.lat-vivo { width: 8px; height: 8px; border-radius: 50%; background: var(--suave); opacity: .5; }
+.lat-vivo.on { background: #5fd68a; opacity: 1; }
+.lat-card { background: var(--painel); border: 1px solid var(--borda); border-radius: 14px; padding: 12px 14px; }
+.lat-linha { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.lat-rotulo { font: 500 12px Inter, "Segoe UI", system-ui, sans-serif; color: var(--suave); display: block; }
+.lat-num { font: 650 22px/1.1 Inter, "Segoe UI", system-ui, sans-serif; color: var(--texto); font-variant-numeric: tabular-nums; letter-spacing: -.3px; }
+.lat-sub { font: 400 12px Inter, "Segoe UI", system-ui, sans-serif; color: var(--suave); margin-top: 6px; min-height: 1em; font-variant-numeric: tabular-nums; }
+.lat-graf { width: 100%; height: 56px; display: block; margin-top: 8px; --cor: var(--ciano); }
+.lat-graf .linha { fill: none; stroke: var(--cor); stroke-width: 1.8; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.lat-graf .area { fill: color-mix(in srgb, var(--cor) 16%, transparent); stroke: none; }
+#lat-cpu[data-n="medio"] .lat-graf { --cor: #f0b95a; } #lat-cpu[data-n="alto"] .lat-graf { --cor: #ee6d6d; }
+#lat-cpu[data-n="medio"] .lat-num { color: #f0b95a; } #lat-cpu[data-n="alto"] .lat-num { color: #ee6d6d; }
+.lat-barra { height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--texto) 10%, transparent); margin-top: 10px; overflow: hidden; }
+.lat-barra i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--ciano); transition: width .6s ease; }
+.lat-barra i[data-n="medio"] { background: #f0b95a; } .lat-barra i[data-n="alto"] { background: #ee6d6d; }
+.lat-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+.lat-duo > div[hidden] { display: none; }
+.lat-duo b { display: block; font: 600 15px Inter, "Segoe UI", system-ui, sans-serif; color: var(--texto); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.lat-ia, .lat-top { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.lat-item { display: flex; justify-content: space-between; gap: 10px; font: 400 12.5px Inter, "Segoe UI", system-ui, sans-serif; }
+.lat-item .n { color: var(--texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.lat-item .v { color: var(--suave); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lat-mini { height: 3px; border-radius: 99px; background: color-mix(in srgb, var(--texto) 8%, transparent); margin: -2px 0 2px; overflow: hidden; }
+.lat-mini i { display: block; height: 100%; background: color-mix(in srgb, var(--ciano) 70%, transparent); border-radius: 99px; }
+.lat-rodape { font: 400 12px Inter, "Segoe UI", system-ui, sans-serif; color: var(--suave); text-align: center; padding: 2px 0 6px; }
+
+.gen-img-caixa { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.gen-img { max-width: min(100%, 520px); border-radius: 14px; border: 1px solid var(--borda); display: block; }
+.gen-img-baixar { font: 500 12.5px Inter, "Segoe UI", system-ui, sans-serif; color: var(--ciano); }
+
+/* ================= acabamento (v1.11) ================= */
+html.limpo body { background: radial-gradient(1000px 520px at 56% -12%, color-mix(in srgb, var(--ciano) 8%, transparent), transparent 70%), var(--fundo); }
+html.limpo * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--texto) 18%, transparent) transparent; }
+html.limpo ::selection { background: color-mix(in srgb, var(--ciano) 35%, transparent); }
+
+/* barra lateral */
+html.limpo #menu { background: linear-gradient(180deg, color-mix(in srgb, var(--painel) 92%, var(--ciano)), var(--painel)); }
+html.limpo .logo::after { background: linear-gradient(90deg, var(--texto), var(--ciano)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+html.limpo nav button { position: relative; transition: background .15s, color .15s; }
+html.limpo nav button.ativa::before { content: "" !important; display: block !important; position: absolute; left: -12px; top: 22%; bottom: 22%; width: 3px; border-radius: 0 3px 3px 0; background: var(--ciano); }
+html.limpo nav button.ativa svg { color: var(--ciano); }
+html.limpo .badge { border-radius: 99px; font-size: 11px; padding: 1px 7px; }
+
+/* topo */
+html.limpo .hud-topo { padding-bottom: 6px; border-bottom: 1px solid color-mix(in srgb, var(--borda) 70%, transparent); margin-bottom: 4px; }
+html.limpo .hc { transition: background .15s, color .15s; border-color: color-mix(in srgb, var(--borda) 85%, transparent); }
+html.limpo .estado-orbe::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #5fd68a; margin-right: 8px; vertical-align: 1px; }
+html.limpo .hud-raiz[data-estado="PENSANDO"] .estado-orbe::before { background: #f0b95a; animation: pulsa 1.2s ease-in-out infinite; }
+html.limpo .hud-raiz[data-estado="FALANDO"] .estado-orbe::before, html.limpo .hud-raiz[data-estado="OUVINDO"] .estado-orbe::before { background: var(--ciano); animation: pulsa 1s ease-in-out infinite; }
+@keyframes pulsa { 50% { opacity: .35; transform: scale(.8); } }
+
+/* mensagens: avatar da LunderCode e respiro */
+html.limpo .msg.assistant { position: relative; padding-left: 42px; }
+html.limpo .msg.assistant::before { content: "L"; position: absolute; left: 0; top: 3px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  font: 700 13px Inter, "Segoe UI", system-ui, sans-serif; color: #06121c; background: linear-gradient(135deg, color-mix(in srgb, var(--ciano) 65%, #fff), var(--ciano)); }
+html.limpo .msg.assistant.erro { background: color-mix(in srgb, #ee6d6d 8%, transparent) !important; border: 1px solid color-mix(in srgb, #ee6d6d 35%, transparent) !important; border-radius: 12px; padding: 10px 14px 10px 46px; }
+html.limpo .msg.assistant.erro::before { left: 10px; top: 11px; background: #ee6d6d; }
+html.limpo .msg h1, html.limpo .msg h2, html.limpo .msg h3 { background: none; -webkit-text-fill-color: initial; color: var(--texto); letter-spacing: 0; text-transform: none; font-family: inherit; margin: 18px 0 8px; }
+html.limpo .msg h2 { font-size: 19px; } html.limpo .msg h3 { font-size: 16px; }
+html.limpo .msg code { background: color-mix(in srgb, var(--texto) 9%, transparent); border-radius: 6px; padding: 1px 6px; }
+html.limpo .msg pre code { background: none; padding: 0; }
+html.limpo .msg .bloco, html.limpo .msg .codigo { border-radius: 12px; overflow: hidden; }
+html.limpo .msg ul, html.limpo .msg ol { padding-left: 22px; }
+html.limpo .msg.user { box-shadow: 0 1px 0 color-mix(in srgb, var(--texto) 5%, transparent); }
+
+/* sugestões e campo de texto */
+html.limpo #sugestoes button, html.limpo #sugestoes .sug { background: color-mix(in srgb, var(--texto) 4%, transparent); border: 1px solid var(--borda); color: var(--suave); padding: 7px 14px; transition: background .15s, color .15s, transform .15s; }
+html.limpo #sugestoes button:hover, html.limpo #sugestoes .sug:hover { background: color-mix(in srgb, var(--ciano) 12%, transparent); color: var(--texto); transform: translateY(-1px); }
+html.limpo .hud-base .entrada { box-shadow: 0 8px 30px rgba(0, 0, 0, .28); transition: border-color .15s, box-shadow .15s; }
+html.limpo .hud-base .entrada:focus-within { box-shadow: 0 8px 30px rgba(0, 0, 0, .28), 0 0 0 3px color-mix(in srgb, var(--ciano) 18%, transparent); }
+html.limpo #btn-enviar { min-width: 84px; letter-spacing: .2px; }
+html.limpo #btn-anexar { border-radius: 10px; }
+html.limpo .gaveta .barra-chat select, html.limpo .gaveta .barra-chat .hud { background: color-mix(in srgb, var(--texto) 4%, transparent); }
+html.limpo .gaveta .barra-chat select:disabled { opacity: .5; }
+
+/* cartões da lateral e das páginas */
+html.limpo .lat-card, html.limpo .cartao { background: linear-gradient(180deg, color-mix(in srgb, var(--texto) 3%, var(--painel)), var(--painel)); }
+html.limpo .lat-card { box-shadow: 0 1px 0 color-mix(in srgb, var(--texto) 4%, transparent) inset; }
+html.limpo .lat-titulo { display: flex; align-items: center; gap: 8px; }
+html.limpo .cartao h3 svg, html.limpo details.sec-aj summary svg { color: var(--ciano); }
+html.limpo table.tabela th { font: 500 12px Inter, "Segoe UI", system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: var(--suave); }
+html.limpo .ok { color: #7ddca0; } html.limpo .ruim { color: #f08a8a; }
+html.limpo input[type=checkbox] { accent-color: var(--ciano); }
+html.limpo a { color: var(--ciano); }
+html.limpo .toast, html.limpo #toast { border-radius: 12px; }
+html.edith-minimo.limpo .lat-barra i { transition: none; }
+
+/* ================= divisões em linha branco-azulada (v1.11.1) ================= */
+html.limpo { --linha: hsla(214, 100%, 91%, .17); --linha-forte: hsla(214, 100%, 92%, .36); --linha-brilho: hsla(214, 100%, 78%, .28); }
+
+/* barra lateral | conteúdo: uma linha vertical que some nas pontas, com brilho fraco */
+html.limpo #menu { border-right: 0; position: relative; }
+html.limpo #menu::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 1px; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--linha-forte) 14%, var(--linha-forte) 86%, transparent); box-shadow: 0 0 10px var(--linha-brilho); }
+/* uma linha entre cada aba do menu e antes do rodapé */
+html.limpo nav button + button { background-image: linear-gradient(90deg, transparent, var(--linha) 20%, var(--linha) 80%, transparent); background-size: 100% 1px; background-repeat: no-repeat; background-position: top; border-radius: 0; }
+html.limpo nav button.ativa, html.limpo nav button:hover { border-radius: 10px; background-image: none; }
+html.limpo nav button.ativa + button, html.limpo nav button:hover + button { background-image: none; }
+html.limpo .rodape-menu { border-top: 0; padding-top: 14px; background-image: linear-gradient(90deg, transparent, var(--linha-forte), transparent); background-size: 100% 1px; background-repeat: no-repeat; background-position: top; }
+html.limpo .logo { border: 0 !important; padding-bottom: 20px; margin-bottom: 8px;
+  background-image: linear-gradient(90deg, transparent, var(--linha-forte), transparent); background-size: 100% 1px; background-repeat: no-repeat; background-position: bottom; }
+
+/* topo e campo de texto do chat */
+html.limpo .hud-topo { border-bottom: 0; background-image: linear-gradient(90deg, var(--linha-forte), var(--linha) 70%, transparent); background-size: 100% 1px; background-repeat: no-repeat; background-position: bottom; }
+html.limpo .hud-base { padding-top: 10px; background-image: linear-gradient(90deg, transparent, var(--linha), transparent); background-size: 100% 1px; background-repeat: no-repeat; background-position: top; }
+@media (min-width: 1120px) {
+  /* conversa | lateral do computador */
+  html.limpo .hud-raiz.pc-aberto { background-image: linear-gradient(to bottom, transparent, var(--linha-forte) 10%, var(--linha-forte) 90%, transparent); background-size: 1px calc(100% - 64px); background-repeat: no-repeat; background-position: calc(100% - 22px - 292px - 11px) 56px; }
+}
+
+/* páginas: linha sob o título, e cartões com contorno mais claro */
+html.limpo .pag:not(#pag-chat) > h2 { padding-bottom: 16px; margin-bottom: 20px; max-width: 980px;
+  background-image: linear-gradient(90deg, var(--linha-forte), var(--linha) 60%, transparent); background-size: 100% 1px; background-repeat: no-repeat; background-position: bottom; }
+html.limpo .cartao, html.limpo .lat-card, html.limpo details.sec-aj { border-color: var(--linha); }
+html.limpo .cartao:hover, html.limpo .lat-card:hover { border-color: var(--linha-forte); }
+html.limpo .cartao h3 { padding-bottom: 10px; margin-bottom: 12px; background-image: linear-gradient(90deg, var(--linha), transparent 85%); background-size: 100% 1px; background-repeat: no-repeat; background-position: bottom; }
+html.limpo details.sec-aj[open] > summary { background-image: linear-gradient(90deg, var(--linha), transparent 85%); background-size: 100% 1px; background-repeat: no-repeat; background-position: bottom; }
+html.limpo .barra-term, html.limpo .gaveta .barra-chat { border-bottom: 1px solid var(--linha); }
+html.limpo .gaveta .barra-chat { padding-bottom: 12px; margin-bottom: 4px; }
+html.limpo .pop-hud, html.limpo .toast { border-color: var(--linha-forte); }
+html.limpo table.tabela th, html.limpo table.tabela td { border-color: var(--linha); }
+html.limpo select, html.limpo input[type=text], html.limpo input[type=password], html.limpo input[type=number], html.limpo textarea, html.limpo button.hud, html.limpo .hc { border-color: var(--linha); }
+html.limpo .hud-base .entrada { border-color: var(--linha-forte); }
+
+/* Atalho de teclado: o primeiro Tab mostra "Pular para o conteudo". */
+.pular-conteudo { position: fixed; left: 12px; top: -64px; z-index: 9999; padding: 10px 16px; border: 1px solid var(--ciano); border-radius: 0 0 10px 10px; background: var(--painel2); color: var(--texto); font-weight: 600; transition: top .15s ease; }
+.pular-conteudo:focus { top: 0; }
+main:focus-visible { outline: 2px solid var(--ciano); outline-offset: -3px; }
+@media (prefers-reduced-motion: reduce) { .pular-conteudo { transition: none; } }

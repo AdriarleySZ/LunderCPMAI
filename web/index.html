@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="pt-BR" class="tema-hud">
+<head>
+<meta charset="utf-8">
+<meta name="lundercode-token" content="__TOKEN__">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0D1B2A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>LunderCode One — Assistente pessoal</title>
+<link rel="stylesheet" href="/vendor/xterm.css">
+<link rel="stylesheet" href="/app.bundle.css">
+</head>
+<body class="__MOBILE_CLASS__">
+<a class="pular-conteudo" href="#conteudo-principal">Pular para o conteúdo</a>
+<div id="app">
+    <header id="topo" class="topo">
+    <div class="marca">
+      <span class="marca-orb" aria-hidden="true"></span>
+      <span class="marca-txt"><b>LUNDERCODE ONE</b><small>assistente pessoal · mobile · local-first</small></span>
+    </div>
+    <div class="topo-centro">
+      <span id="chip-core" class="chip topo-chip">Core…</span>
+    </div>
+    <div class="topo-dir">
+      <div class="topo-acoes">
+        <button id="btn-menu" class="botao-icone" type="button" title="Abrir menu (Ctrl+B)" aria-label="Abrir menu" aria-controls="menu" aria-expanded="false"><span data-ic="menu" data-tam="17"></span></button>
+        <button id="btn-conversa" class="botao-icone" type="button" title="Abrir a conversa completa (Ctrl+Shift+C)" aria-label="Abrir conversa"><span data-ic="message-circle" data-tam="17"></span></button>
+        <button id="btn-comandos" class="botao-icone" type="button" title="Comandos (Ctrl+K)" aria-label="Abrir comandos"><span data-ic="command" data-tam="16"></span></button>
+        <button id="btn-fundo" class="botao-icone" type="button" title="Imagem de fundo da tela inicial" aria-label="Imagem de fundo" aria-haspopup="dialog" aria-expanded="false"><span data-ic="image" data-tam="16"></span></button>
+        <button id="btn-tema" style="display:none" class="botao-icone" type="button" title="Planeta de fundo" aria-label="Planeta de fundo"><span data-ic="globe" data-tam="16"></span></button>
+      </div>
+      <div class="topo-relogio"><b id="relogio">--:--</b><span id="data-hoje">carregando</span></div>
+    </div>
+  </header>
+
+  <aside id="menu" class="dock-esq" aria-label="Navegação principal" aria-hidden="true" inert>
+    <div class="dock-cabeca">
+      <div class="marca">
+        <span class="marca-orb" aria-hidden="true"></span>
+        <span class="marca-txt"><b>LUNDERCODE ONE</b><small>navegação</small></span>
+      </div>
+      <div class="dock-cabeca-acoes">
+        <button id="dock-fixar" class="botao-icone" type="button" title="Fixar menu aberto" aria-label="Fixar menu aberto" aria-pressed="false"><span data-ic="pin" data-tam="15"></span></button>
+        <button id="dock-fechar" class="botao-icone" type="button" title="Fechar menu" aria-label="Fechar menu"><span data-ic="x" data-tam="15"></span></button>
+      </div>
+    </div>
+    <div class="dock-extra"><button class="dock-eco" id="btnEco" type="button" aria-pressed="false" title="Desliga as animações e o efeito de vidro">Modo economia: desligado</button></div>
+    <nav aria-label="Navegação principal">
+      <p class="dock-grupo">PRINCIPAL</p>
+      <button type="button" data-pag="chat" class="ativa" title="Início"><span data-ic="home" data-tam="17"></span><span class="nav-txt">Início</span></button>
+      <button type="button" data-acao="conversa" title="Abrir a conversa completa"><span data-ic="message-square" data-tam="17"></span><span class="nav-txt">Conversa</span></button>
+      <button type="button" data-acao="historico" title="Conversas salvas"><span data-ic="history" data-tam="17"></span><span class="nav-txt">Histórico</span></button>
+      <button type="button" data-acao="nova" title="Começar uma conversa nova"><span data-ic="plus" data-tam="17"></span><span class="nav-txt">Nova conversa</span></button>
+      <p class="dock-grupo">DESENVOLVIMENTO</p>
+      <button type="button" data-pag="terminal" title="Terminal"><span data-ic="terminal" data-tam="17"></span><span class="nav-txt">Terminal</span><span id="badge-term" class="badge"></span></button>
+      <button type="button" data-pag="cerebro" title="Second Brain"><span data-ic="brain" data-tam="17"></span><span class="nav-txt">Second Brain</span></button>
+      <button type="button" data-pag="brain" title="Brain"><span data-ic="brain" data-tam="17"></span><span class="nav-txt">Brain</span><span id="badge-brain" class="badge"></span></button>
+      <button type="button" data-pag="mente" title="Mente: neurônios, estudos, curiosidade e vídeos"><span data-ic="sparkles" data-tam="17"></span><span class="nav-txt">Mente</span><span id="badge-mente" class="badge"></span></button>
+      <button type="button" data-pag="laboratorio" title="Laboratório e LunderCode Core"><span data-ic="flask-conical" data-tam="17"></span><span class="nav-txt">Laboratório</span><span id="badge-lab" class="badge"></span></button>
+      <button type="button" data-pag="empresa" title="Modo Empresa"><span data-ic="layers" data-tam="17"></span><span class="nav-txt">Empresa</span><span id="badge-empresa" class="badge"></span></button>
+      <p class="dock-grupo">INTERAÇÃO</p>
+      <button type="button" data-pag="holo" title="Modo Holo"><span data-ic="hand" data-tam="17"></span><span class="nav-txt">Modo Holo</span></button>
+      <button type="button" data-pag="tradutor" title="Tradutor de voz"><span data-ic="globe" data-tam="17"></span><span class="nav-txt">Tradutor</span></button>
+      <p class="dock-grupo">SISTEMA</p>
+      <button type="button" data-pag="ajustes" title="Ajustes"><span data-ic="settings" data-tam="17"></span><span class="nav-txt">Ajustes</span></button>
+      <button type="button" data-acao="ajuda" title="Ajuda, segurança e limites"><span data-ic="shield-check" data-tam="17"></span><span class="nav-txt">Ajuda</span></button>
+    </nav>
+    <div class="dock-rodape">
+      <div class="dock-status"><span id="dock-status" class="dock-status-linha"><i class="status-ponto"></i> LOCAL</span><span id="dock-celular">Celular: —</span></div>
+      <div class="dock-atalho"><span>CTRL B</span><span id="dock-oc">LunderCode Core —</span></div>
+    </div>
+  </aside>
+
+  <button id="alca-esq" class="alca alca-esq" type="button" aria-label="Abrir menu de navegação" aria-controls="menu" aria-expanded="false" title="Menu (Ctrl+B)"><span data-ic="chevron-right" data-tam="14"></span><span>MENU</span></button>
+  <div id="zona-esq" class="zona-esq" aria-hidden="true"></div>
+
+  <main id="conteudo-principal" tabindex="-1">
+    <!-- ================= INÍCIO ================= -->
+        <!-- ================= INÍCIO / LUNDERCODE ================= -->
+    <section class="pag ativa" id="pag-chat">
+
+      <div id="hud" data-estado="PARADO">
+        <div class="home">
+          <section class="home-centro" aria-label="LunderCode One">
+            <div class="orbe-area">
+            </div>
+            <div class="estado-orbe" aria-live="polite"><i aria-hidden="true"></i><span id="estado-orbe">EM ESPERA</span></div>
+
+            <div class="saudacao">
+              <small>LUNDERCODE ONE · MOBILE</small>
+              <h1><span id="saudacao">Boa noite</span>, Adriarley.</h1>
+              <p>O que vamos construir hoje?</p>
+            </div>
+            <div id="legenda" class="legenda" aria-live="polite"></div>
+
+            <section class="resposta-card" aria-label="Última resposta">
+              <div class="resposta-topo"><span data-ic="bot" data-tam="14"></span><b>LUNDERCODE ONE</b><time id="resposta-hora">agora</time></div>
+              <div id="resposta-conteudo" aria-live="polite"><p>Olá! Eu sou a <b>LunderCode One</b>, criada por <b>Adriarley</b>. Pergunte, escreva ou fale: posso conversar, abrir terminais, organizar o projeto e lembrar do que importa.</p></div>
+              <div class="resposta-pe"><span>Prévia da última resposta</span><button id="home-conversa" type="button">Ver conversa <span data-ic="chevron-right" data-tam="13"></span></button></div>
+            </section>
+
+            <div id="sugestoes" aria-label="Sugestões"></div>
+
+            <div class="composer">
+              <button id="btn-anexar" class="botao-icone" type="button" title="Anexar arquivo de texto, código ou imagem" aria-label="Anexar arquivo"><span data-ic="paperclip" data-tam="18"></span></button>
+              <input type="file" id="arq" multiple hidden>
+              <textarea id="txt" rows="1" placeholder="Converse com a LunderCode One… (Enter envia)" aria-label="Mensagem para a LunderCode One"></textarea>
+              <button id="btn-mic" class="botao-icone" type="button" title="Falar (voz)" aria-label="Falar"><span data-ic="mic" data-tam="18"></span></button>
+              <button id="btn-enviar" class="hud forte" type="button" aria-label="Enviar mensagem"><span data-ic="arrow-up" data-tam="18"></span></button>
+            </div>
+            <div class="composer-meta">
+              <label class="modo-programador"><input type="checkbox" id="chk-programador"> <span>Modo Programador</span></label>
+              <label><input type="checkbox" id="chk-continua"> Escuta contínua</label>
+              <button id="btn-terminal-dock" class="hud sec" type="button" aria-expanded="false"><span data-ic="terminal" data-tam="13"></span> Terminal</button>
+              <span>Ctrl+K comandos</span>
+              <span class="dir" id="composer-status">CONVERSA · Gemini</span>
+            </div>
+            <section id="terminal-dock" hidden aria-label="Terminal junto ao chat">
+              <header><b>Terminal LunderCode One</b><button id="btn-terminal-dock-fechar" type="button" class="hud sec">Fechar</button></header>
+              <div id="terminal-dock-corpo"></div>
+            </section>
+            <div id="anexos" aria-label="Anexos"></div>
+          </section>
+                </div>
+
+        <div id="mini-janelas" class="mini-janelas" aria-live="polite" hidden></div>
+
+        <button id="alca-dir" class="alca alca-dir" type="button" aria-label="Abrir painel de sistema" aria-controls="dock-dir" aria-expanded="false" title="Sistema"><span data-ic="chevron-left" data-tam="14"></span><span>STATUS</span></button>
+        <div id="zona-dir" class="zona-dir" aria-hidden="true"></div>
+
+        <aside id="dock-dir" class="dock-dir" aria-label="Painel de sistema" aria-hidden="true" inert>
+          <div class="dock-cabeca">
+            <div>
+              <p class="dock-grupo">SISTEMA</p>
+              <h2>Painel ao vivo</h2>
+            </div>
+            <div class="dock-cabeca-acoes">
+              <button id="dock-dir-fixar" class="botao-icone" type="button" title="Fixar painel aberto" aria-label="Fixar painel aberto" aria-pressed="false"><span data-ic="pin" data-tam="15"></span></button>
+              <button id="dock-dir-fechar" class="botao-icone" type="button" title="Fechar painel" aria-label="Fechar painel"><span data-ic="x" data-tam="15"></span></button>
+            </div>
+          </div>
+          <div class="dock-corpo">
+            <section class="painel-card" aria-label="Sistema">
+              <header><span data-ic="activity" data-tam="14"></span> Sistema <span id="sys-ponto" class="status-ponto direita" title="Atualizando"></span></header>
+              <div class="metrica">
+                <div class="metrica-topo"><span>Processador</span><b id="sys-cpu">—</b></div>
+                <div class="barra"><i id="sys-cpu-bar"></i></div>
+              </div>
+              <div class="metrica">
+                <div class="metrica-topo"><span>Memória</span><b id="sys-ram">—</b></div>
+                <div class="barra"><i id="sys-ram-bar"></i></div>
+              </div>
+              <div class="metrica">
+                <div class="metrica-topo"><span>Disco</span><b id="sys-disco">—</b></div>
+                <div class="barra"><i id="sys-disco-bar"></i></div>
+              </div>
+              <div class="metricas-mini">
+                <div><span>Bateria</span><b id="sys-bateria">—</b></div>
+                <div><span>Rede</span><b id="sys-rede" title="Velocidade de rede">—</b></div>
+                <div><span>Núcleos</span><b id="sys-nucleos">—</b></div>
+                <div><span>Temperatura</span><b id="sys-temp">—</b></div>
+              </div>
+              <div class="painel-rodape"><span id="sys-uptime">tempo indisponível</span><span>AO VIVO</span></div>
+            </section>
+
+            <section class="painel-card" aria-label="LunderCode Core">
+              <header><span data-ic="server" data-tam="14"></span> LunderCode Core <span id="home-oc-ponto" class="status-ponto direita"></span><span id="hc-core" class="hc direita">CORE —</span><span id="hc-modelo" class="hc direita">modelo —</span></header>
+              <div class="lista-kv">
+                <div><span>Status</span><b id="home-oc-status">Verificando…</b></div>
+                <div><span>Modelo</span><b id="home-modelo">—</b></div>
+                <div><span>Motor</span><b id="home-ia">—</b></div>
+              </div>
+              <div class="corpo"><button class="hud sec" id="home-lab" type="button"><span data-ic="flask-conical" data-tam="14"></span>Abrir Laboratório</button></div>
+            </section>
+
+            <section class="painel-card" aria-label="Conexão">
+              <header><span data-ic="wifi" data-tam="14"></span> Conexão <span id="home-celular-ponto" class="status-ponto espera direita"></span></header>
+              <div class="lista-kv">
+                <div><span>Celular</span><b id="home-celular">Verificando…</b></div>
+                <div><span>Endereço</span><b id="home-celular-url">—</b></div>
+                <div><span>Voz</span><b id="home-voz">Só texto</b></div>
+              </div>
+              <div class="corpo">
+                <button class="hud sec" id="home-celular-btn" type="button"><span data-ic="smartphone" data-tam="14"></span>Abrir Modo Holo</button>
+                <button class="hud sec" id="btn-voz" type="button" aria-pressed="false"><span data-ic="volume-2" data-tam="14"></span><span>Voz desligada</span></button>
+              </div>
+            </section>
+
+            <section class="painel-card" aria-label="Registro de atividade">
+              <header><span data-ic="scroll-text" data-tam="14"></span> Registro <span class="direita">AO VIVO</span></header>
+              <div id="home-log" class="registro"></div>
+            </section>
+
+            <section class="painel-card" aria-label="Privacidade">
+              <header><span data-ic="shield-check" data-tam="14"></span> Privacidade</header>
+              <div class="corpo"><p><b>Local-first.</b> Conversas, memória e configurações ficam neste computador. A LunderCode One foi criada por <b>Adriarley</b>.</p></div>
+            </section>
+          </div>
+        </aside>
+
+        <aside id="gaveta" role="dialog" aria-modal="true" aria-label="Conversa completa" hidden>
+          <div class="gaveta-caixa">
+            <div class="barra-chat">
+              <select id="sel-modelo" title="Modelo do LunderCode Core"><option value="9router/arsenal">9Router · Arsenal</option></select>
+              <button id="btn-historico" class="hud sec" type="button" title="Conversas salvas"><span data-ic="scroll-text" data-tam="14"></span>Histórico</button>
+              <button id="btn-limpar" class="hud sec" type="button"><span data-ic="plus" data-tam="14"></span>Nova</button>
+              <button id="gaveta-x" class="hud sec" type="button"><span data-ic="x" data-tam="14"></span>Fechar</button>
+            </div>
+            <div id="conv-painel" class="conv-painel" hidden>
+              <div class="conv-topo">
+                <input id="conv-busca" type="text" placeholder="Buscar nas conversas…" autocomplete="off">
+                <button id="conv-nova" class="hud forte" type="button">+ Nova</button>
+              </div>
+              <div id="conv-lista" class="conv-lista"></div>
+            </div>
+            <div id="msgs"></div>
+            <div class="gaveta-pe"><span>Feche para escrever na tela inicial.</span><span>Ctrl+Shift+C abre · Esc fecha</span></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= TERMINAL ================= -->
+    <section class="pag" id="pag-terminal">
+<h2 class="pag-titulo"><span data-ic="terminal" data-tam="22"></span>Terminal</h2>
+      <div class="barra-term">
+        <button id="btn-shell" class="hud forte">Novo terminal</button>
+      </div>
+      <div id="aviso-term" class="aviso" hidden></div>
+      <div id="abas"></div>
+      <div id="term-area">
+        <div id="term-vazio" class="vazio">
+          Nenhum terminal aberto.<br>
+          Toque em <b>Novo terminal</b> para abrir um shell comum.
+        </div>
+      </div>
+      <div class="barra-msg">
+        <input id="term-msg" type="text" placeholder="Escreva aqui e aperte Enter para enviar ao terminal ativo">
+        <button id="btn-term-enviar" class="hud forte">Enviar</button>
+        <span class="teclas">
+          <button data-k="esc" class="hud sec">Esc</button>
+          <button data-k="ctrlc" class="hud sec">Ctrl+C</button>
+          <button data-k="tab" class="hud sec">Tab</button>
+          <button data-k="cima" class="hud sec">↑</button>
+          <button data-k="baixo" class="hud sec">↓</button>
+          <button data-k="enter" class="hud sec">Enter</button>
+        </span>
+      </div>
+    </section>
+
+    <!-- ================= TRADUTOR DE VOZ ================= -->
+    <section class="pag" id="pag-tradutor">
+      <h2><span data-ic="mic" data-tam="22"></span>Tradutor de voz</h2>
+      <div class="cartao">
+        <p class="nota">Tradução bidirecional português ↔ inglês. A captura e o reconhecimento de fala usam o
+          <b>Web Speech</b> do Edge/Chrome; a tradução usa o <b>LunderCode Core</b>; a voz usa as vozes neurais do
+          <b>edge-tts</b>. O microfone é o padrão do Windows (o Web Speech não permite escolher outro). A saída
+          de áudio pode ser escolhida quando o navegador suporta <code>setSinkId</code>. Para traduzir o áudio de
+          uma chamada, selecione um cabo virtual como saída do aplicativo e o mesmo cabo como entrada aqui; sem
+          um cabo virtual (ex.: VB-CABLE) não há como capturar o som do sistema.</p>
+        <div class="linha tr-controles">
+          <label class="nota">Direção<select id="tr-direcao">
+            <option value="pt-en">Português → Inglês</option>
+            <option value="en-pt">Inglês → Português</option>
+          </select></label>
+          <label class="nota">Microfone (padrão do Windows)<select id="tr-microfone" disabled><option>Padrão do sistema — fixo no Web Speech</option></select></label>
+          <label class="nota">Saída de áudio<select id="tr-saida"><option value="">Padrão do sistema</option></select></label>
+          <button id="tr-atualizar" class="hud" type="button">Atualizar dispositivos</button>
+        </div>
+        <div class="linha">
+          <button id="tr-iniciar" class="hud forte" type="button">Iniciar escuta</button>
+          <button id="tr-parar" class="hud perigo" type="button" disabled>Parar</button>
+          <span id="tr-estado" class="nota">Parado.</span>
+        </div>
+        <p class="nota" id="tr-aviso"></p>
+        <div class="tr-grade">
+          <div>
+            <h3>Original</h3>
+            <div id="tr-original" class="tr-texto tr-vazio">O texto reconhecido aparece aqui.</div>
+          </div>
+          <div>
+            <h3>Tradução</h3>
+            <div id="tr-traducao" class="tr-texto tr-vazio">A tradução aparece aqui.</div>
+          </div>
+        </div>
+        <p class="nota">Limitações reais: o Web Speech exige internet e um navegador Chromium; a latência depende do
+          LunderCode Core e da rede; a voz é sintética e <b>não clona</b> a sua voz. Clonagem de voz só seria possível com
+          um provedor compatível e consentimento explícito, e não está habilitada.</p>
+      </div>
+    </section>
+
+    <!-- ================= BRAIN ================= -->
+    <section class="pag" id="pag-cerebro" aria-label="Second Brain"></section>
+
+    <section class="pag" id="pag-brain" aria-labelledby="brain-titulo">
+      <div class="brain-topo">
+        <div>
+          <p class="olho">Memória do projeto</p>
+          <h2 id="brain-titulo"><span data-ic="brain" data-tam="22"></span>Brain</h2>
+          <p class="nota" id="brain-projeto">Carregando o projeto…</p>
+        </div>
+        <div class="linha brain-acoes">
+          <button id="brain-analisar" class="hud forte" type="button">Analisar projeto</button>
+          <button id="brain-exportar" class="hud sec" type="button">Exportar</button>
+          <button id="brain-nova" class="hud sec" type="button">Nova memória</button>
+        </div>
+      </div>
+
+      <div id="brain-resumo" class="brain-resumo" aria-live="polite"></div>
+      <p class="nota brain-privacidade"><b>Privacidade:</b> a memória fica neste computador (SQLite). No chat, só os
+        trechos relevantes entram no prompt; se você usar um modelo na nuvem, esses trechos são enviados ao provedor.</p>
+
+      <div class="brain-barra">
+        <label class="brain-busca"><span class="sr-only">Buscar na memória</span>
+          <input id="brain-busca" type="search" placeholder="Buscar título, conteúdo, tag ou fonte…" autocomplete="off">
+        </label>
+        <label><span class="sr-only">Filtrar por categoria</span>
+          <select id="brain-filtro-categoria"><option value="">Todas as categorias</option></select>
+        </label>
+        <label><span class="sr-only">Filtrar por tipo</span>
+          <select id="brain-filtro-tipo"><option value="">Todos os tipos</option></select>
+        </label>
+        <div class="brain-vista" role="group" aria-label="Modo de visualização">
+          <button id="brain-vista-grafo" class="hud sec ativa" type="button" aria-pressed="true">Grafo</button>
+          <button id="brain-vista-lista" class="hud sec" type="button" aria-pressed="false">Lista</button>
+        </div>
+      </div>
+
+      <div class="brain-conteudo">
+        <div class="brain-visual" id="brain-visual">
+          <div id="brain-grafo" class="brain-grafo" role="region" aria-label="Grafo de memórias. Use Tab para navegar pelos nós e Enter para abrir.">
+            <svg id="brain-svg" viewBox="0 0 920 640" role="img" aria-label="Grafo de relações entre memórias"></svg>
+            <p class="brain-dica">Cada nó é uma memória. Use Tab para percorrer, Enter para abrir e as setas para navegar entre vizinhos.</p>
+          </div>
+          <ul id="brain-lista" class="brain-lista" aria-label="Lista de memórias" hidden></ul>
+          <div id="brain-vazio" class="brain-vazio" hidden>
+            <h3>Ainda não há memórias neste projeto</h3>
+            <p class="nota">O Brain começa vazio. Clique em <b>Analisar projeto</b> para registrar fatos reais dos arquivos, ou crie uma memória manualmente.</p>
+            <div class="linha"><button id="brain-vazio-analisar" class="hud forte" type="button">Analisar projeto</button><button id="brain-vazio-nova" class="hud" type="button">Nova memória</button></div>
+          </div>
+        </div>
+
+        <aside id="brain-detalhe" class="brain-detalhe" aria-label="Detalhes da memória" aria-live="polite">
+          <div class="brain-detalhe-vazio">
+            <h3>Selecione uma memória</h3>
+            <p class="nota">Abra um nó do grafo ou um item da lista para ver origem, datas, arquivos e relações.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= LABORATÓRIO ================= -->
+    <section class="pag" id="pag-laboratorio">
+      <h2><span data-ic="flask-conical" data-tam="22"></span>Laboratório</h2>
+      <p class="nota">Programação autônoma: o <b>LunderCode Core</b> planeja, lê e modifica arquivos, executa comandos permitidos, testa e corrige o projeto usando o 9Router diretamente, sem depender de serviços intermediários. Tudo acontece dentro do workspace autorizado.</p>
+
+      <div class="cartao lab-topo">
+        <div id="lab-status" class="lab-status">Verificando o Core…</div>
+        <div class="linha">
+          <button id="lab-op-iniciar" class="hud forte" type="button">Verificar 9Router</button>
+          <button id="lab-op-verificar" class="hud" type="button">Verificar de novo</button>
+          <button id="lab-op-parar" class="hud" type="button">Motor nativo</button>
+          <span class="nota">Workspace: <code id="lab-workspace">…</code></span>
+          <button id="lab-trocar-pasta" class="hud" type="button">Trocar pasta</button>
+        </div>
+      </div>
+
+      <div class="cartao lab-esquadrao">
+        <h3><span data-ic="terminal" data-tam="16"></span>Esquadrão de agentes Core</h3>
+        <p class="nota">O Esquadrão divide o objetivo em tarefas executadas pelo LunderCode Core, uma após a outra para evitar conflitos no mesmo workspace. Cada trabalhador usa o modelo selecionado pelo RH e mantém histórico próprio. Ao final, você pode gerar um <b>ZIP</b> do projeto; credenciais e pastas de dependências são excluídas.</p>
+        <label class="nota">Tarefas (uma por linha, até 6; executadas em sequência)<textarea id="lab-esq-tarefas" rows="4" placeholder="Ex.: crie testes para o parser&#10;Ex.: corrija o encoding no Windows"></textarea></label>
+        <div class="linha">
+          <label class="nota"></label>
+          <label class="nota">Modelo (vazio = padrão do LunderCode Core)<input id="lab-esq-modelo" type="text" placeholder="9router/arsenal"></label>
+          <label class="nota">Verificação final (vazio = detectar)<input id="lab-esq-comando" type="text" placeholder="python -m unittest discover -s tests -p test_*.py"></label>
+        </div>
+        <div class="linha">
+          <button id="lab-esq-iniciar" class="hud forte" type="button">Iniciar Esquadrão</button>
+          <button id="lab-esq-parar" class="hud perigo" type="button">Parar esquadrão</button>
+
+          <button id="lab-esq-pasta" class="hud forte" type="button" disabled>Gerar pasta de entrega</button>
+          <button id="lab-esq-pacote" class="hud" type="button" disabled>Gerar zip</button>
+          <span id="lab-esq-resumo" class="nota"></span>
+        </div>
+        <p id="lab-esq-pacote-info" class="nota"></p>
+        <div id="lab-esq-lista" class="lab-tarefas"></div>
+      </div>
+
+      <div class="cartao lab-chat">
+        <h3><span data-ic="message-circle" data-tam="16"></span>Chat do Laboratório</h3>
+        <p class="nota">Converse com o LunderCode Core sobre o projeto aberto. Ele responde em português e pode ler/editar o workspace; cada conversa mantém o contexto no servidor do LunderCode Core.</p>
+        <div id="lab-chat-msgs" class="lab-chat-msgs"><p class="lab-vazio">Pergunte alguma coisa sobre o projeto, por exemplo: “o que falta para os testes passarem?”.</p></div>
+        <form id="lab-chat-form" class="linha" autocomplete="off">
+          <textarea id="lab-chat-texto" rows="2" placeholder="Pergunte ao LunderCode Core sobre o workspace…"></textarea>
+          <button id="lab-chat-enviar" class="hud forte" type="submit">Enviar</button>
+        </form>
+      </div>
+
+      <div class="cartao lab-permissoes" id="lab-permissoes" hidden>
+        <h3><span data-ic="shield" data-tam="16"></span>O LunderCode Core pede autorização</h3>
+        <div id="lab-perm-lista"></div>
+      </div>
+
+      <div class="lab-grade">
+        <div class="cartao lab-painel lab-agentes">
+          <h3><span data-ic="users" data-tam="16"></span>Execução avançada por papéis</h3>
+          <form id="lab-form" autocomplete="off">
+            <label class="nota">Tarefa<textarea id="lab-objetivo" rows="5" placeholder="Ex.: adicione testes para o parser de configuração e corrija o erro de encoding no Windows."></textarea></label>
+            <div class="linha">
+              <p class="nota">Use o Esquadrão acima para dividir um projeto em etapas sequenciais. Esta área é avançada: coordena papéis especializados e pode executar sessões em paralelo. O Modo Empresa também utiliza este coordenador.</p>
+            <label class="nota">Estratégia do coordenador<select id="lab-modo">
+                <option value="auto" selected>Automático (recomendado)</option>
+                <option value="individual">Individual — um agente</option>
+                <option value="sequencial">Sequencial — um por vez</option>
+                <option value="paralelo">Paralelo — até 3, escopos separados</option>
+              </select></label>
+            </div>
+            <label class="chk"><input type="checkbox" id="lab-papeis-auto" checked> Deixar o coordenador escolher os papéis e a profundidade</label>
+            <fieldset class="lab-papeis" id="lab-papeis-campo">
+              <legend class="nota">Papéis desta tarefa</legend>
+              <label class="chk"><input type="checkbox" value="analista" checked disabled> Analista</label>
+              <label class="chk"><input type="checkbox" value="implementacao" checked disabled> Implementação</label>
+              <label class="chk"><input type="checkbox" value="interface" checked disabled> Interface</label>
+              <label class="chk"><input type="checkbox" value="seguranca" checked disabled> Segurança</label>
+              <label class="chk"><input type="checkbox" value="testes" checked disabled> Testes</label>
+              <label class="chk"><input type="checkbox" value="integracao" checked disabled> Integração</label>
+            </fieldset>
+            <div class="linha">
+              <button id="lab-comecar" class="hud forte" type="submit">Iniciar tarefa</button>
+              <button id="lab-cancelar" class="hud perigo" type="button" hidden>Cancelar tarefa</button>
+              <span id="lab-resumo" class="nota"></span>
+            </div>
+          </form>
+          <div id="lab-tarefas" class="lab-tarefas"></div>
+        </div>
+
+        <div class="cartao lab-painel lab-arquivos">
+          <h3><span data-ic="file-diff" data-tam="16"></span>Arquivos</h3>
+          <div class="linha">
+            <button id="lab-atualizar-arquivos" class="hud" type="button">Atualizar</button>
+            <button id="lab-checkpoint" class="hud" type="button">Criar checkpoint</button>
+            <span id="lab-arquivos-fonte" class="nota"></span>
+          </div>
+          <div id="lab-arquivos-lista" class="lab-lista">—</div>
+          <pre id="lab-diff" class="lab-diff" hidden></pre>
+          <h3 class="lab-sub"><span data-ic="history" data-tam="16"></span>Checkpoints</h3>
+          <div id="lab-checkpoints" class="lab-lista">—</div>
+        </div>
+
+        <div class="cartao lab-painel lab-testes">
+          <h3><span data-ic="check-circle" data-tam="16"></span>Testes</h3>
+          <div id="lab-testes-resumo" class="lab-testes-resumo">Ainda não executados nesta sessão.</div>
+          <div class="linha">
+            <button id="lab-rodar-testes" class="hud forte" type="button">Rodar testes</button>
+            <code id="lab-comando-testes" class="nota"></code>
+          </div>
+          <pre id="lab-testes-log" class="lab-log" hidden></pre>
+        </div>
+
+        <div class="cartao lab-painel lab-preview">
+          <h3><span data-ic="monitor" data-tam="16"></span>Pré-visualização</h3>
+          <div class="linha">
+            <button id="lab-pv-iniciar" class="hud forte" type="button">Iniciar</button>
+            <button id="lab-pv-reiniciar" class="hud" type="button">Reiniciar</button>
+            <button id="lab-pv-parar" class="hud perigo" type="button">Parar</button>
+            <a id="lab-pv-externo" class="hud" href="#" target="_blank" rel="noopener" hidden>Abrir fora</a>
+          </div>
+          <div id="lab-pv-estado" class="nota">Parada.</div>
+          <div class="lab-pv-quadro">
+            <iframe id="lab-pv-frame" title="Pré-visualização do projeto" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups" hidden></iframe>
+            <div id="lab-pv-vazio" class="lab-pv-vazio">A pré-visualização mostra o projeto rodando de verdade.</div>
+          </div>
+          <pre id="lab-pv-log" class="lab-log" hidden></pre>
+        </div>
+      </div>
+
+      <div class="cartao">
+        <h3><span data-ic="activity" data-tam="16"></span>Eventos do Laboratório</h3>
+        <div id="lab-eventos" class="lab-lista lab-eventos">—</div>
+      </div>
+    </section>
+    <!-- ================= EMPRESA ================= -->
+    <!-- ================= MENTE ================= -->
+    <section class="pag" id="pag-mente" aria-labelledby="mente-titulo">
+      <div class="mente-topo">
+        <div>
+          <p class="olho">Aprendizado contínuo</p>
+          <h2 id="mente-titulo"><span data-ic="sparkles" data-tam="22"></span>Mente</h2>
+          <p class="nota" id="mente-resumo">Carregando…</p>
+        </div>
+        <div class="linha">
+          <button id="mente-atualizar" class="hud sec" type="button">Atualizar</button>
+        </div>
+      </div>
+      <div class="mente-abas" role="tablist" aria-label="Áreas da Mente">
+        <button class="mente-aba ativa" type="button" data-maba="neuronios" role="tab" aria-selected="true">Neurônios</button>
+        <button class="mente-aba" type="button" data-maba="estudos" role="tab" aria-selected="false">Estudos</button>
+        <button class="mente-aba" type="button" data-maba="curiosidade" role="tab" aria-selected="false">Curiosidade</button>
+        <button class="mente-aba" type="button" data-maba="aperfeicoamento" role="tab" aria-selected="false">Autoaperfeiçoamento</button>
+        <button class="mente-aba" type="button" data-maba="videos" role="tab" aria-selected="false">Vídeos</button>
+      </div>
+      <p class="nota mente-aviso"><b>Memória ≠ treino:</b> a rede de neurônios guarda conhecimento e conexões
+        justificadas; ela não altera os pesos de nenhum modelo. Treino real só acontece com pesos acessíveis,
+        licença verificada e comando configurado — e passa por avaliação antes de ser promovido.</p>
+      <div id="mente-painel" class="mente-painel" aria-live="polite"></div>
+    </section>
+
+    <section class="pag" id="pag-empresa">
+      <h2><span data-ic="layers" data-tam="22"></span>Empresa</h2>
+      <p class="nota">Uma empresa virtual de desenvolvimento sobre o Laboratório e o Esquadrão. O <b>CEO</b> define o
+        resultado esperado e aprova a entrega, o <b>Gerente de Operações</b> decompõe o objetivo em tarefas com
+        critérios de aceitação, os <b>funcionários</b> executam em sessões reais do LunderCode Core com o modelo escolhido
+        pelo RH, e a <b>Qualidade</b> revisa de forma independente (testes reais + outro modelo) e pode reprovar.
+        Nada aqui é simulado: se o LunderCode Core estiver fora do ar, o projeto nem começa.</p>
+
+      <div class="cartao">
+        <div id="emp-status" class="lab-status">Verificando o Core…</div>
+        <form id="emp-form" autocomplete="off">
+          <label class="nota">Objetivo do projeto
+            <textarea id="emp-objetivo" rows="3" placeholder="Ex.: adicione validação de entrada no parser e cubra com testes de regressão."></textarea>
+          </label>
+          <div class="linha">
+            <button id="emp-iniciar" class="hud forte" type="submit">Iniciar projeto</button>
+            <button id="emp-parar" class="hud perigo" type="button" hidden>Parar projeto</button>
+            <span id="emp-resumo" class="nota"></span>
+          </div>
+        </form>
+        <div id="emp-aprovacao" class="emp-aprovacao" hidden>
+          <p class="nota"><b>A entrega aguarda a sua decisão</b> (aprovação humana ligada nos Ajustes).</p>
+          <div class="linha">
+            <button id="emp-aprovar" class="hud forte" type="button">Aprovar entrega</button>
+            <button id="emp-rejeitar" class="hud perigo" type="button">Rejeitar</button>
+          </div>
+        </div>
+        <p id="emp-decisao" class="nota"></p>
+      </div>
+
+      <div class="cartao">
+        <h3><span data-ic="app-window" data-tam="16"></span>Escritório</h3>
+        <p class="nota">Cada personagem reflete o estado real: “trabalhando” significa uma sessão do LunderCode Core em
+          execução agora; “aguardando” é uma tarefa na fila; dormindo (zZ) é ocioso. As falas vêm dos eventos reais do projeto.</p>
+        <div id="emp-escritorio" class="emp-escritorio"></div>
+      </div>
+
+      <div class="cartao">
+        <h3><span data-ic="scroll-text" data-tam="16"></span>Tarefas do projeto</h3>
+        <div id="emp-projeto-info" class="nota"></div>
+        <div id="emp-tarefas" class="lab-tarefas">—</div>
+      </div>
+
+      <div class="cartao">
+        <h3><span data-ic="cpu" data-tam="16"></span>Recursos Humanos · modelos</h3>
+        <p class="nota">O catálogo é lido diretamente da API do 9Router — combos e modelos disponíveis aparecem aqui
+          quando está conectado como provedor. <b>Catalogado ≠ acessível ≠ testado</b>: os selos mostram cada nível.
+          “Avaliar modelos” roda mini-testes reais (um prompt curto por especialidade) e consome o combo — rode só
+          quando quiser. Evidências: <b>medido</b> (teste real), <b>documentado</b> (metadado do provedor) e
+          <b>estimado</b> (palpite pelo nome, não verificado).</p>
+        <div class="linha">
+          <button id="emp-rh-descobrir" class="hud" type="button">Atualizar catálogo</button>
+          <button id="emp-rh-avaliar" class="hud" type="button">Avaliar modelos conectados</button>
+          <label class="nota">Seleção de modelos
+            <select id="emp-modo">
+              <option value="automatico">Automático</option>
+              <option value="executivos_fixos">Executivos fixos</option>
+              <option value="manual">Manual</option>
+            </select>
+          </label>
+          <label class="chk"><input type="checkbox" id="emp-aprovacao-humana"> Exigir minha aprovação na entrega final</label>
+        </div>
+        <div class="linha">
+          <label class="nota">Especialidade <select id="emp-filtro-esp"><option value="">(todas)</option></select></label>
+          <label class="nota">Disponibilidade <select id="emp-filtro-disp">
+            <option value="">(todas)</option><option value="conectado">conectados</option>
+            <option value="testado">testados</option><option value="fora">indisponíveis</option>
+          </select></label>
+          <span id="emp-rh-info" class="nota"></span>
+        </div>
+        <div id="emp-rh-tabela" class="emp-tabela">—</div>
+        <h3 class="lab-sub"><span data-ic="pin" data-tam="16"></span>Cargos e atribuições</h3>
+        <div id="emp-cargos" class="emp-cargos">—</div>
+      </div>
+
+      <div class="cartao">
+        <h3><span data-ic="activity" data-tam="16"></span>Eventos da empresa</h3>
+        <div id="emp-eventos" class="lab-lista lab-eventos">—</div>
+      </div>
+    </section>
+
+
+    <!-- ================= MODO HOLOGRÁFICO / CELULAR ================= -->
+    <section class="pag" id="pag-holo" aria-labelledby="holo-titulo">
+      <div class="holo-topo">
+        <div>
+          <h2 id="holo-titulo"><span data-ic="hand" data-tam="22"></span>Modo Holográfico</h2>
+          <p class="holo-sub">Painéis reais da LunderCode One e atalhos do Windows selecionados com a mão. O celular é opcional: mouse e teclado continuam funcionando.</p>
+        </div>
+        <div class="holo-selos">
+          <span id="holo-status" class="holo-selo">Ponte parada</span>
+          <span id="holo-conexao" class="holo-selo apagado">Celular desconectado</span>
+        </div>
+      </div>
+
+      <div class="holo-grade">
+        <section class="cartao holo-parear">
+          <h3><span data-ic="smartphone" data-tam="16"></span>Parear o celular</h3>
+          <p class="nota">Abra o endereço abaixo no navegador do celular, na mesma rede Wi-Fi. A câmera exige HTTPS; o certificado é local e o navegador pode pedir confirmação. No celular, você também pode abrir o Living Core para usar o núcleo animado, conversar por voz e acompanhar tarefas sem câmera ou gestos.</p>
+          <div class="holo-endereco">
+            <code id="holo-url">Ative a ponte para ver o endereço</code>
+            <button id="holo-copiar" class="hud sec" type="button" title="Copiar endereço"><span data-ic="clipboard-copy" data-tam="14"></span>Copiar</button>
+          </div>
+          <div class="holo-codigo-caixa">
+            <span class="holo-rotulo">Código temporário</span>
+            <b id="holo-codigo" class="holo-codigo">------</b>
+            <button id="holo-novo-codigo" class="hud sec" type="button" title="Gerar outro código"><span data-ic="refresh-cw" data-tam="14"></span>Novo</button>
+          </div>
+          <div class="linha">
+            <button id="holo-iniciar" class="hud forte" type="button"><span data-ic="play" data-tam="14"></span>Ativar ponte</button>
+            <button id="holo-parar" class="hud perigo" type="button"><span data-ic="square" data-tam="14"></span>Parar</button>
+            <a class="hud sec" href="/living-core" target="_blank" rel="noopener">Abrir Living Core</a>
+          </div>
+          <label class="chk"><input type="checkbox" id="holo-global" checked> Cursor da mão em <b>todas as abas</b> (pinça = clicar, pinça + mover = arrastar/rolar)</label>
+          <label class="chk"><input type="checkbox" id="holo-sistema"> Controlar o <b>mouse do Windows</b> (funciona fora da LunderCode One; pinça = botão esquerdo)</label>
+          <div id="holo-aviso" class="nota"></div>
+          <ol class="holo-passos">
+            <li>No celular, digite o código e autorize a câmera.</li>
+            <li>Mova a mão para a esquerda/direita para escolher um painel.</li>
+            <li>Faça pinça por um instante para abrir o painel destacado.</li>
+            <li>Palma aberta ou o botão Cancelar interrompe a seleção.</li>
+          </ol>
+          <div class="holo-dispositivos" id="holo-dispositivos">Nenhum dispositivo conectado.</div>
+        </section>
+
+        <section class="cartao holo-palco-caixa">
+          <h3><span data-ic="layout-dashboard" data-tam="16"></span>Painéis e aplicativos</h3>
+          <div id="holo-palco" class="holo-palco" tabindex="0" role="application" aria-label="Painéis selecionáveis por gesto ou teclado">
+            <div id="holo-cursor" class="holo-cursor" hidden></div>
+            <div id="holo-cartoes" class="holo-cartoes"></div>
+          </div>
+          <div class="holo-controles">
+            <button id="holo-anterior" class="hud sec" type="button" title="Painel anterior (←)"><span data-ic="chevron-left" data-tam="14"></span></button>
+            <span id="holo-foco" class="holo-foco">Nenhum painel selecionado</span>
+            <button id="holo-proximo" class="hud sec" type="button" title="Próximo painel (→)"><span data-ic="chevron-right" data-tam="14"></span></button>
+            <label class="holo-hold">Confirmação
+              <input id="holo-hold" type="range" min="250" max="900" step="50" value="450">
+              <output id="holo-hold-saida">450 ms</output>
+            </label>
+            <button id="holo-cancelar" class="hud perigo" type="button">Cancelar</button>
+          </div>
+          <div id="holo-progresso" class="holo-progresso"><i></i></div>
+          <div id="holo-resultado" class="nota" aria-live="polite"></div>
+        </section>
+
+        <section class="cartao holo-mao-caixa">
+          <h3><span data-ic="scan" data-tam="16"></span>Mão e segunda tela</h3>
+          <div id="holo-mao" class="holo-mao">
+            <span class="holo-mao-ponto"></span>
+            <b>Sem sinal da mão</b>
+            <small>Conecte o celular e ative a câmera.</small>
+          </div>
+          <div class="holo-objetos-cabeca">
+            <span>Objetos enviados ao celular</span>
+            <button id="holo-enviar" class="hud sec" type="button"><span data-ic="send" data-tam="14"></span>Enviar cartão</button>
+          </div>
+          <div id="holo-objetos" class="holo-objetos">Nenhum objeto enviado nesta sessão.</div>
+        </section>
+
+        <section class="cartao holo-atalhos">
+          <h3><span data-ic="zap" data-tam="16"></span>Atalhos personalizados</h3>
+          <p class="nota">Só arquivos existentes e endereços permitidos. O celular nunca envia comandos de terminal; ele só escolhe um item desta lista. Ações marcadas como sensíveis pedem confirmação no PC.</p>
+          <div id="holo-custom-lista" class="holo-custom-lista">Nenhum atalho personalizado.</div>
+          <details>
+            <summary>Adicionar aplicativo ou endereço</summary>
+            <form id="holo-form-acao" class="holo-form" autocomplete="off">
+              <label>Nome<input name="nome" maxlength="60" required placeholder="Meu editor"></label>
+              <label>Caminho do .exe ou endereço (https://, ms-settings:)<input name="caminho" required placeholder="C:\Program Files\App\app.exe"></label>
+              <label>Argumentos (separados por linha)<textarea name="args" rows="2" placeholder="Opcional"></textarea></label>
+              <label class="holo-check"><input type="checkbox" name="sensivel"> Pedir confirmação antes de abrir</label>
+              <div class="linha">
+                <button class="hud forte" type="submit"><span data-ic="plus" data-tam="14"></span>Adicionar</button>
+                <button id="holo-recarregar" class="hud sec" type="button"><span data-ic="refresh-cw" data-tam="14"></span>Recarregar</button>
+              </div>
+            </form>
+          </details>
+          <div id="holo-custom-msg" class="nota" aria-live="polite"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ================= AJUSTES ================= -->
+    <section class="pag" id="pag-ajustes">
+      <h2><span data-ic="sliders-horizontal" data-tam="22"></span>Ajustes</h2>
+      <form id="form-ajustes" class="cartao grade-form" autocomplete="off">
+        <label>Pasta de trabalho (onde a LunderCode One salva código e abre terminais)<input name="pasta_trabalho" type="text"></label>
+        <label>Criatividade (0 a 1)<input name="temperatura" type="number" min="0" max="1.5" step="0.1"></label>
+        <h3><span data-ic="mic" data-tam="16"></span>Voz</h3>
+        <label class="chk"><input name="voz_ligada" type="checkbox"> Falar as respostas</label>
+        <label class="chk"><input name="voz_natural" type="checkbox"> Voz natural da Microsoft (menos robótica; precisa de internet)</label>
+        <label>Voz natural (feminina)<select name="voz_natural_voz">
+          <option value="pt-BR-FranciscaNeural">Francisca (clara e calma)</option>
+          <option value="pt-BR-ThalitaMultilingualNeural">Thalita (jovem)</option>
+        </select></label>
+        <label>Voz do navegador (usada se a natural falhar)<select id="sel-voz" name="voz_nome"><option value="">(automática: a mais natural em português)</option></select></label>
+        <label>Velocidade da voz<input name="voz_velocidade" type="number" min="0.6" max="1.6" step="0.1"></label>
+        <h3><span data-ic="sparkles" data-tam="16"></span>Voz neural da nuvem (opcional, menos robótica)</h3>
+        <p class="nota">Qualquer API compatível com OpenAI em <code>/audio/speech</code>, como o OmniRoute. Se falhar, usa a voz do navegador.</p>
+        <label>Endereço (ex.: http://127.0.0.1:20128/v1)<input name="tts_url" type="text"></label>
+        <label>Chave (pode ficar vazia)<input name="tts_chave" type="password"></label>
+        <label>Modelo de voz<input name="tts_modelo" type="text"></label>
+        <label>Voz<input name="tts_voz" type="text"></label>
+        <h3><span data-ic="phone" data-tam="16"></span>ElevenLabs (voz clonada)</h3>
+        <p class="nota">Com a chave e o ID de uma voz da <a href="https://elevenlabs.io" target="_blank" rel="noopener">ElevenLabs</a>
+          (API oficial), a LunderCode fala as respostas e o Tradutor com essa voz; sem eles, usa a voz neural comum.
+          A voz clonada exige um plano da ElevenLabs que permita clonagem. A chave fica só neste computador.</p>
+        <label>Chave da ElevenLabs<input name="voz_clone_chave" type="password" autocomplete="off" placeholder="xi-..."></label>
+        <label>ID da voz (ElevenLabs)<input name="voz_clone_id" type="text" autocomplete="off" placeholder="vazio = voz neural comum"></label>
+        <label>Modelo de voz clonada<select name="voz_clone_modelo">
+          <option value="eleven_flash_v2_5">eleven_flash_v2_5 — menor latência (recomendado)</option>
+          <option value="eleven_turbo_v2_5">eleven_turbo_v2_5 — equilíbrio</option>
+          <option value="eleven_multilingual_v2">eleven_multilingual_v2 — mais qualidade, mais lento</option>
+        </select></label>
+        <h3><span data-ic="power" data-tam="16"></span>Inicialização e atualização</h3>
+        <label class="chk"><input id="ck-inicio" type="checkbox"> Abrir a LunderCode One quando o computador ligar (fica na bandeja, sem abrir a página)</label>
+        <p class="nota" id="nota-inicio"></p>
+        <label class="chk"><input name="avisar_atualizacao" type="checkbox"> Avisar quando houver versão nova</label>
+        <label>Repositório do GitHub com as versões (ex.: seunome/LunderCode)<input name="repositorio_github" type="text" placeholder="usuario/repositorio"></label>
+        <div class="linha"><button type="button" class="hud" id="btn-ver-att">Procurar versão nova agora</button><span id="att-resultado" class="nota"></span></div>
+        <h3><span data-ic="shield-check" data-tam="16"></span>VirusTotal (consulta de chave)</h3>
+        <p class="nota">O cliente do <a href="https://www.virustotal.com" target="_blank" rel="noopener">VirusTotal</a> continua disponível para consultas e diagnóstico da chave. A antiga checagem automática de mods e instaladores foi removida.</p>
+        <label>Chave da API do VirusTotal<input name="virustotal_chave" type="password" autocomplete="off"></label>
+        <div class="linha"><button type="button" class="hud" data-teste="virustotal">Testar VirusTotal</button><span class="nota" data-res="virustotal"></span></div>
+        <h3><span data-ic="sparkles" data-tam="16"></span>Gemini (Google)</h3>
+        <p class="nota">A conversa normal da LunderCode One usa Gemini. Você pode cadastrar até três chaves: o sistema alterna entre elas e tenta outra quando uma atinge limite ou falha. Crie as chaves no <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. No plano gratuito, confira a política de dados do Google e evite enviar segredos.</p>
+        <label>Gemini — chave 1<input name="gemini_chave" type="password" autocomplete="off" placeholder="AIza..."></label>
+        <label>Gemini — chave 2 (reserva)<input name="gemini_chave_2" type="password" autocomplete="off" placeholder="Opcional"></label>
+        <label>Gemini — chave 3 (reserva)<input name="gemini_chave_3" type="password" autocomplete="off" placeholder="Opcional"></label>
+        <label>Modelo de conversa e visão<select name="gemini_modelo">
+          <option value="gemini-3.8-flash">gemini-3.8-flash — conversa geral e visão</option>
+          <option value="gemini-3.6-flash">gemini-3.6-flash — grátis, rápido e geral</option>
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite — grátis, o mais leve (limites maiores)</option>
+          <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview — mais forte, pago</option>
+        </select></label>
+        <label>Modelo para gerar imagens (pago)<select name="gemini_modelo_imagem">
+          <option value="gemini-3.1-flash-lite-image">gemini-3.1-flash-lite-image — o mais barato</option>
+          <option value="gemini-3.1-flash-image">gemini-3.1-flash-image — equilibrado</option>
+          <option value="gemini-3-pro-image">gemini-3-pro-image — melhor qualidade</option>
+          <option value="gemini-nano-banana-2.1">gemini-nano-banana-2.1 — mais novo</option>
+        </select></label>
+        <div class="linha"><button type="button" class="hud" data-teste="gemini">Testar Gemini</button><span class="nota" data-res="gemini"></span></div>
+        <h3><span data-ic="code-2" data-tam="16"></span>Modo Programador — LunderCode Core + 9Router</h3>
+        <p class="nota">No Android, o One inicia o 9Router local automaticamente e conecta o LunderCode Core ao seu Combo Arsenal. O agente usa ferramentas reais para investigar, planejar, criar e editar arquivos, executar testes e corrigir erros. Comandos de instalação e operações destrutivas são bloqueados; revise os arquivos alterados e mantenha cópias de segurança.</p>
+        <label>Chave da API OpenRouter<input name="openrouter_chave" type="password" autocomplete="off" placeholder="sk-or-v1-..."></label>
+        <label>Modelo alternativo (opcional)<input name="programador_modelo" type="text" list="modelos-programador" placeholder="vazio = combo 9Router"></label>
+        <datalist id="modelos-programador">
+          <option value="openrouter/recursive/flint-v1.0:free"></option>
+          <option value="openrouter/baidu/ernie-5.5-flash-preview:free"></option>
+          <option value="openrouter/nvidia/nemotron-3-ultra-550b-a55b:free"></option>
+        </datalist>
+        <p class="nota">O campo acima serve como alternativa via OpenRouter. No Android, deixe o modelo vazio para usar o combo configurado no 9Router.</p>
+        <div class="linha"><button type="button" class="hud" data-teste="openrouter">Testar OpenRouter</button><span class="nota" data-res="openrouter"></span></div>
+        <p class="nota">O Core restringe as ferramentas ao workspace, cria backups de arquivos substituídos e permite revisar o diff ou reverter as alterações após a tarefa. Comandos de instalação e operações destrutivas são bloqueados.</p>
+        <h3><span data-ic="flask-conical" data-tam="16"></span>Laboratório (LunderCode Core)</h3>
+        <p class="nota">O <b>LunderCode Core</b> é o motor de programação da aba Laboratório. O motor é integrado ao aplicativo e conecta diretamente ao 9Router. Não é necessário instalar CLI de programação. Sem provedor configurado, o Laboratório avisa em vez de fingir que programou.</p>
+        <label>Endereço do 9Router<input name="router9_url" type="text" placeholder="http://127.0.0.1:20128/v1"></label>
+        <label>Chave de API do 9Router (copie do painel)<input name="router9_chave" type="password" autocomplete="off"></label>
+        <label>Nome do combo no 9Router<input name="router9_combo" type="text" list="router9-combos" placeholder="arsenal"></label>
+        <datalist id="router9-combos"></datalist>
+        <div class="linha" style="flex-wrap:wrap;gap:8px">
+          <button type="button" class="hud forte" id="btn-router9-atualizar">Verificar 9Router</button>
+          <button type="button" class="hud" id="btn-router9-iniciar">Iniciar</button>
+          <button type="button" class="hud sec" id="btn-router9-parar">Parar</button>
+          <span class="nota" id="router9-status">Verificando serviço local…</span>
+        </div>
+        <p class="nota">Use o painel para restaurar a configuração exportada no PC, se essa opção existir na sua versão. O arquivo pode conter chaves e contas de provedores; mantenha-o privado e altere a senha inicial do painel. Depois atualize os modelos e selecione o combo abaixo.</p>
+        <div class="linha" style="flex-wrap:wrap;gap:8px"><button type="button" class="hud" id="btn-router9-painel">Abrir painel dentro do One</button><a href="http://127.0.0.1:20128" target="_blank" rel="noopener">Abrir em outra aba</a></div>
+        <iframe id="router9-frame" title="Painel local do 9Router" src="about:blank" loading="lazy" hidden style="width:100%;height:60vh;border:1px solid var(--linha,#344052);border-radius:12px;background:#fff"></iframe>
+        <label>Inicialização do 9Router<select name="router9_ativo">
+          <option value="sim">Automático ao abrir o One</option>
+          <option value="nao">Desativado</option>
+        </select></label>
+        <label class="chk"><input name="auto_por_complexidade" type="checkbox"> No modo Automático, usar o modelo rápido do Gemini para pedidos simples (mais veloz; os difíceis continuam no modelo padrão)</label>
+        <label class="chk"><input name="personalidade_ativa" type="checkbox"> Personalidade ligada (tom, humor e lembranças por pessoa, guardados em SQLite)</label>
+        <label>Traços da personalidade (vazio = padrão)<input name="personalidade_tracos" type="text" placeholder="curioso, muito bem-humorado, inteligente até demais e determinado"></label>
+        <label>Tom de voz (vazio = padrão)<input name="personalidade_tom" type="text" placeholder="informal, espirituoso e confiante, estilo Discord"></label>
+        <label class="chk"><input name="router9_padrao_chat" type="checkbox"> Usar o <b>combo do 9Router como IA padrão do chat</b> (pedidos como “programe um site” passam pelas IAs do combo)</label>
+        <div class="linha"><button type="button" class="hud" data-teste="9router">Testar 9Router</button><span class="nota" data-res="9router"></span></div>
+        <label>Modelos do 9Router além do combo (um por linha)<textarea name="router9_modelos" rows="2" spellcheck="false" placeholder="kilo/deepseek/deepseek-v4.1-flash"></textarea></label>
+        <label>Modelo do CEO (vazio = o RH escolhe)<input name="empresa_ceo_modelo" type="text" list="modelos-lista" placeholder="9router/kilo/deepseek/deepseek-v4.1-flash"></label>
+        <label class="chk"><input name="empresa_ceo_revisao" type="checkbox"> O CEO revisa e <b>melhora o projeto antes da entrega</b> (executa as melhorias com o modelo dele)</label>
+        <label>Ciclos máximos de melhoria do CEO<input name="empresa_ceo_max_melhorias" type="number" min="0" max="5"></label>
+        <label>Camada barata — tarefas simples<input name="modelo_barato" type="text" list="modelos-lista" placeholder="9router/..."></label>
+        <label>Camada média — features e testes<input name="modelo_medio" type="text" list="modelos-lista" placeholder="9router/..."></label>
+        <label>Camada forte — bug difícil, arquitetura, segurança<input name="modelo_forte" type="text" list="modelos-lista" placeholder="9router/..."></label>
+        <datalist id="modelos-lista"></datalist>
+        <label>Máximo de etapas por tarefa<input name="core_max_passos" type="number" min="1" max="80"></label>
+        <label>Tempo limite de cada comando (segundos)<input name="core_timeout" type="number" min="5" max="300"></label>
+        <label>Tempo limite de cada chamada ao modelo (segundos)<input name="core_model_timeout" type="number" min="10" max="600"></label>
+        <label>Tempo máximo total por tarefa (segundos)<input name="core_total_timeout" type="number" min="60" max="14400"></label>
+        <label>Máximo de tarefas simultâneas do Core<input name="core_max_sessoes" type="number" min="1" max="12"></label>
+        <label>Workspace do Laboratório (vazio = pasta de trabalho)<input name="lab_pasta" type="text" placeholder="C:\Users\voce\projetos"></label>
+        <label>Máximo de agentes simultâneos<input name="lab_max_agentes" type="number" min="1" max="6"></label>
+        <label>Tempo máximo por papel (segundos)<input name="lab_timeout_s" type="number" min="30" max="7200" step="30"></label>
+        <label>Comando de testes (vazio = detecta sozinho)<input name="lab_comando_testes" type="text" placeholder="python -m unittest discover -s tests"></label>
+        <label>Programas extras permitidos (um por linha)<textarea name="lab_comandos_permitidos" rows="2" spellcheck="false" placeholder="rustfmt&#10;eslint"></textarea></label>
+        <label>Comando da pré-visualização (vazio = detecta)<input name="preview_comando" type="text" placeholder="npm run dev"></label>
+        <label>Porta fixa da pré-visualização (0 = livre)<input name="preview_porta" type="number" min="0" max="65535"></label>
+        <h3><span data-ic="sparkles" data-tam="16"></span>Mente: aprendizado, curiosidade e vídeos</h3>
+        <p class="nota">A IA decide quantos neurônios precisa — não há teto fixo. A curiosidade é limitada por dia e
+          pausável. Experimentos só rodam em pasta temporária se você autorizar (sem isolamento de rede).</p>
+        <label class="chk"><input name="mente_curiosidade_ativa" type="checkbox"> A IA pode propor estudos por conta própria (curiosidade)</label>
+        <label>Máximo de estudos autônomos por dia<input name="mente_curiosidade_max_dia" type="number" min="0" max="100"></label>
+        <label class="chk"><input name="mente_estudo_sandbox" type="checkbox"> Autorizar experimentos em sandbox temporário (executa código; sem isolar rede)</label>
+        <label>Chamadas ao modelo por estudo<input name="mente_estudo_limite_chamadas" type="number" min="0" max="60"></label>
+        <label>Tempo máximo por chamada do estudo (segundos)<input name="mente_estudo_timeout_s" type="number" min="30" max="1800" step="30"></label>
+        <label>Tamanho máximo de vídeo (MB)<input name="mente_video_max_mb" type="number" min="1" max="4096"></label>
+        <label>Quadros extraídos por vídeo<input name="mente_video_quadros" type="number" min="1" max="12"></label>
+        <label>Intervalo entre quadros (segundos)<input name="mente_video_intervalo_s" type="number" min="5" max="600"></label>
+        <label>Modelo do Whisper (se instalado)<select name="mente_video_whisper_modelo">
+          <option value="tiny">tiny — mais rápido</option>
+          <option value="base">base — equilíbrio</option>
+          <option value="small">small — melhor</option>
+          <option value="medium">medium — pesado</option>
+        </select></label>
+        <label>ffmpeg (vazio = procura no PATH)<input name="ffmpeg_caminho" type="text" placeholder="C:\ffmpeg\bin\ffmpeg.exe"></label>
+        <label>ffprobe (vazio = procura no PATH)<input name="ffprobe_caminho" type="text" placeholder="C:\ffmpeg\bin\ffprobe.exe"></label>
+        <h4>Treino real (opcional e explícito)</h4>
+        <p class="nota">Sem pesos locais, licença e backend (torch + transformers + peft), o app explica por que não
+          pode treinar e oferece alternativas. O comando recebe <code>{modelo}</code>, <code>{dataset}</code> e
+          <code>{saida}</code>.</p>
+        <label class="chk"><input name="treino_permitido" type="checkbox"> Autorizar treino real de modelo local</label>
+        <label>Comando de treino<input name="treino_comando" type="text" placeholder="python treinar_lora.py --modelo {modelo} --dados {dataset} --saida {saida}"></label>
+        <label>Pasta das versões treinadas (vazio = dados/treinos)<input name="treino_pasta" type="text"></label>
+        <label>Tempo máximo do treino (segundos)<input name="treino_timeout_s" type="number" min="60" max="86400" step="60"></label>
+        <label>Licença declarada do modelo/dataset<input name="treino_licenca" type="text" placeholder="ex.: Apache-2.0 (não presumida)"></label>
+        <div class="linha">
+          <button type="submit" class="hud forte" id="btn-salvar">Salvar</button>
+          <button type="button" class="hud" id="btn-testar-voz">Ouvir a voz</button>
+        </div>
+      </form>
+      <div class="cartao" id="sg-card">
+        <h3><span data-ic="shield-check" data-tam="16"></span>Segurança</h3>
+        <div id="sg-lista" class="nota">Carregando…</div>
+        <h4>Últimos eventos</h4>
+        <div id="sg-eventos" class="nota"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="paleta" hidden>
+  <div class="paleta-caixa">
+    <input id="paleta-in" type="text" placeholder="Digite um comando ou uma pergunta…">
+    <div id="paleta-lista"></div>
+  </div>
+</div>
+<div id="toast" hidden></div>
+
+<dialog id="dlg-permissao" class="dlg-permissao" aria-labelledby="dlg-permissao-titulo">
+  <div class="dlg-permissao-caixa">
+    <span class="dlg-permissao-selo">AUTORIZAÇÃO NECESSÁRIA</span>
+    <h2 id="dlg-permissao-titulo">A LunderCode One quer realizar uma ação</h2>
+    <p id="dlg-permissao-detalhe" class="dlg-permissao-detalhe"></p>
+    <p class="nota">A autorização vale somente para esta ação. Se negar, o agente não poderá executá-la.</p>
+    <div class="linha dlg-permissao-acoes">
+      <button id="btn-permissao-negar" class="hud sec" type="button">Negar</button>
+      <button id="btn-permissao-autorizar" class="hud forte" type="button">Permitir uma vez</button>
+    </div>
+  </div>
+</dialog>
+<nav id="trilho" class="trilho" aria-label="Atalhos das telas">
+  <button type="button" data-ir="chat" title="Início"><span data-ic="home" data-tam="19"></span></button>
+  <button type="button" data-ir="terminal" title="Terminal"><span data-ic="terminal" data-tam="19"></span></button>
+  <button type="button" data-ir="laboratorio" title="Laboratório"><span data-ic="flask-conical" data-tam="19"></span></button>
+  <button type="button" data-ir="empresa" title="Empresa"><span data-ic="layers" data-tam="19"></span></button>
+  <button type="button" data-ir="cerebro" title="Second Brain"><span data-ic="brain" data-tam="19"></span></button>
+  <button type="button" data-ir="brain" title="Brain"><span data-ic="brain" data-tam="19"></span></button>
+  <button type="button" data-ir="mente" title="Mente"><span data-ic="sparkles" data-tam="19"></span></button>
+  <button type="button" data-ir="holo" title="Modo Holo"><span data-ic="hand" data-tam="19"></span></button>
+  <button type="button" data-ir="tradutor" title="Tradutor de voz"><span data-ic="globe" data-tam="19"></span></button>
+  <span class="trilho-fim"></span>
+  <button type="button" data-ir="ajustes" title="Ajustes"><span data-ic="settings" data-tam="19"></span></button>
+  <button type="button" data-ir="@menu" title="Menu completo (Ctrl+B)"><span data-ic="panel-left" data-tam="19"></span></button>
+</nav>
+<nav id="barra-abas" class="barra-abas" aria-label="Atalhos das telas">
+  <button type="button" data-ir="chat"><span data-ic="home" data-tam="21"></span><span>Início</span></button>
+  <button type="button" data-ir="terminal"><span data-ic="terminal" data-tam="21"></span><span>Terminal</span></button>
+  <button type="button" data-ir="laboratorio"><span data-ic="flask-conical" data-tam="21"></span><span>Lab</span></button>
+  <button type="button" data-ir="empresa"><span data-ic="layers" data-tam="21"></span><span>Empresa</span></button>
+  <button type="button" data-ir="cerebro"><span data-ic="brain" data-tam="21"></span><span>2º Cérebro</span></button>
+  <button type="button" data-ir="brain"><span data-ic="brain" data-tam="21"></span><span>Brain</span></button>
+  <button type="button" data-ir="mente"><span data-ic="sparkles" data-tam="21"></span><span>Mente</span></button>
+  <button type="button" data-ir="holo"><span data-ic="hand" data-tam="21"></span><span>Holo</span></button>
+  <button type="button" data-ir="tradutor"><span data-ic="globe" data-tam="21"></span><span>Tradutor</span></button>
+  <button type="button" data-ir="ajustes"><span data-ic="settings" data-tam="21"></span><span>Ajustes</span></button>
+  <button type="button" data-ir="@menu"><span data-ic="menu" data-tam="21"></span><span>Mais</span></button>
+</nav>
+<script src="/boot.js"></script>
+<script src="/rede.js"></script>
+<script src="/vendor/xterm.js"></script>
+<script src="/vendor/addon-fit.js"></script>
+<script src="/vendor/marked.js"></script>
+<script src="/vendor/purify.js"></script>
+<script src="/vendor/highlight.js"></script>
+<script src="/icones.js"></script>
+<script src="/util.js"></script>
+<script src="/laboratorio.js"></script>
+<script src="/escritorio.js"></script>
+<script src="/empresa.js"></script>
+<script src="/gestos.js"></script>
+<script src="/app.js"></script>
+<script src="/holo.js"></script>
+<script src="/holo-global.js"></script>
+<script src="/mapa.js"></script>
+<script src="/juntar.js"></script>
+<script src="/cerebro.js"></script>
+<script src="/brain.js"></script>
+<script src="/mente.js"></script>
+<script src="/tradutor.js"></script>
+<script src="/animacoes.js"></script>
+<script src="/ui-extra.js"></script>
+<script src="/leve.js"></script>
+<script src="/navegacao.js"></script>
+<script src="/janelas.js"></script>
+<script src="/estudio.js"></script>
+<script src="/interface.js"></script>
+<script src="/fundo.js"></script>
+<script src="/extras.js"></script>
+<script src="/melhorias.js"></script>
+<script src="/nucleo.js"></script>
+<script src="cpm-atalho.js"></script>
+</body>
+</html>

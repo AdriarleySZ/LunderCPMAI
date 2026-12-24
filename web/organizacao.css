@@ -1,0 +1,201 @@
+/* LunderCode One — refinamento de organização visual.
+   Mantém a navegação, identidade preta/roxa e comportamento dos módulos existentes. */
+
+:root {
+  --lc-card-bg: linear-gradient(155deg, rgba(22, 34, 53, .78), rgba(9, 18, 29, .88));
+  --lc-card-border: rgba(181, 191, 200, .16);
+  --lc-card-border-hover: rgba(181, 191, 200, .34);
+  --lc-soft-purple: rgba(150, 166, 184, .09);
+}
+
+/* Ritmo e largura consistentes nas páginas internas. */
+#conteudo-principal > .pag:not(#pag-chat) {
+  width: min(100%, 1500px);
+  margin-inline: auto;
+  padding: clamp(16px, 2.2vw, 30px) clamp(14px, 2.5vw, 34px) 36px;
+  gap: 16px;
+  min-width: 0;
+}
+#conteudo-principal > .pag:not(#pag-chat) > h2,
+#conteudo-principal > .pag:not(#pag-chat) .brain-topo h2,
+#conteudo-principal > .pag:not(#pag-chat) .mente-topo h2,
+#conteudo-principal > .pag:not(#pag-chat) .lab-topo h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 4px;
+  padding: 0 0 13px;
+  border-bottom: 1px solid var(--lc-card-border);
+  color: var(--texto);
+  font-size: clamp(19px, 2vw, 25px);
+  font-weight: 650;
+  letter-spacing: -.025em;
+}
+#conteudo-principal > .pag:not(#pag-chat) > h2 [data-ic],
+#conteudo-principal > .pag:not(#pag-chat) h2 [data-ic] { color: var(--ciano); }
+#conteudo-principal > .pag:not(#pag-chat) .nota {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+/* Superfícies e cartões com hierarquia visual uniforme. */
+#conteudo-principal > .pag:not(#pag-chat) .cartao,
+#conteudo-principal > .pag:not(#pag-chat) .mente-cartao,
+#conteudo-principal > .pag:not(#pag-chat) .emp-sala,
+#conteudo-principal > .pag:not(#pag-chat) .emp-cargo,
+#conteudo-principal > .pag:not(#pag-chat) .emp-tarefa {
+  border-color: var(--lc-card-border);
+  background: var(--lc-card-bg);
+  box-shadow: 0 16px 42px -34px rgba(0, 0, 0, .95);
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+#conteudo-principal > .pag:not(#pag-chat) .cartao:hover,
+#conteudo-principal > .pag:not(#pag-chat) .mente-cartao:hover,
+#conteudo-principal > .pag:not(#pag-chat) .emp-cargo:hover {
+  border-color: var(--lc-card-border-hover);
+}
+#conteudo-principal > .pag:not(#pag-chat) h3 {
+  color: var(--texto);
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: .01em;
+}
+#conteudo-principal > .pag:not(#pag-chat) h4 {
+  color: var(--ciano2, var(--ciano));
+  font-weight: 650;
+}
+
+/* Ajustes: campos mais fáceis de localizar e seções visualmente separadas. */
+#pag-ajustes { align-items: stretch; }
+#pag-ajustes #form-ajustes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 13px 18px;
+  padding: clamp(14px, 2vw, 24px);
+}
+#pag-ajustes #form-ajustes > h3 {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 13px 0 0;
+  padding: 12px 13px;
+  border: 1px solid var(--lc-card-border);
+  border-left: 3px solid var(--ciano);
+  border-radius: 11px;
+  background: linear-gradient(90deg, var(--lc-soft-purple), transparent 78%);
+  font-size: 14px;
+}
+#pag-ajustes #form-ajustes > h3:first-of-type { margin-top: 0; }
+#pag-ajustes #form-ajustes > p,
+#pag-ajustes #form-ajustes > .linha,
+#pag-ajustes #form-ajustes > h4,
+#pag-ajustes #form-ajustes > .chk { grid-column: 1 / -1; }
+#pag-ajustes #form-ajustes > label:not(.chk) {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid rgba(181, 191, 200, .10);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, .018);
+  color: var(--suave);
+  font-size: 12px;
+}
+#pag-ajustes #form-ajustes > label:not(.chk):focus-within {
+  border-color: var(--lc-card-border-hover);
+  background: rgba(150, 166, 184, .045);
+}
+#pag-ajustes #form-ajustes input:not([type=checkbox]),
+#pag-ajustes #form-ajustes select,
+#pag-ajustes #form-ajustes textarea {
+  width: 100%; min-width: 0; max-width: 100%;
+}
+#pag-ajustes #form-ajustes > .chk {
+  padding: 10px 12px;
+  border: 1px solid rgba(181, 191, 200, .10);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .018);
+  line-height: 1.5;
+}
+#pag-ajustes #form-ajustes > .nota { margin: 0; }
+#pag-ajustes #sg-card { width: 100%; }
+
+/* Laboratório: hierarquia de trabalho, colunas fluidas e blocos legíveis. */
+#pag-laboratorio .lab-topo {
+  padding: 12px 14px;
+  border: 1px solid var(--lc-card-border);
+  border-radius: 14px;
+  background: rgba(10, 21, 33, .78);
+  backdrop-filter: blur(14px);
+}
+#pag-laboratorio .lab-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+#pag-laboratorio .lab-grade > *,
+#pag-laboratorio .lab-grade .cartao { min-width: 0; }
+#pag-laboratorio .lab-grade h3 { padding-bottom: 8px; border-bottom: 1px solid var(--lc-card-border); }
+#pag-laboratorio .lab-status { gap: 8px 12px; }
+
+/* Empresa: escritório e controles em blocos mais claros. */
+#pag-empresa .emp-escritorio,
+#pag-empresa .emp-cargos { gap: 12px; }
+#pag-empresa .emp-sala { min-height: 112px; padding: 14px; }
+#pag-empresa .emp-sala h4 { letter-spacing: .08em; }
+#pag-empresa .emp-tarefa { padding: 13px 14px; }
+#pag-empresa .emp-cargo { padding: 14px; }
+
+/* Terminal, tradutor e holo: áreas de trabalho sem apertar controles. */
+#pag-terminal #term-area { min-height: 300px; border-radius: 14px; overflow: hidden; }
+#pag-terminal .barra-term,
+#pag-terminal .barra-msg { gap: 9px; flex-wrap: wrap; }
+#pag-terminal #term-msg { flex: 1 1 220px; min-width: 0; }
+#pag-tradutor .cartao,
+#pag-holo .cartao { padding: clamp(14px, 2vw, 22px); }
+#pag-tradutor .cartao{ min-width: 0; }
+#pag-holo .holo-atalhos { gap: 10px; }
+
+/* Brain e Mente: painéis internos respeitam a largura disponível. */
+#pag-brain .brain-conteudo,
+#pag-brain .brain-layout,
+#pag-mente .mente-painel,
+#pag-mente .mente-grade { min-width: 0; }
+#pag-brain .brain-lista,
+#pag-brain .brain-detalhe,
+#pag-mente .mente-cartao { min-width: 0; }
+#pag-brain .brain-item,
+#pag-mente .mente-item { overflow-wrap: anywhere; }
+
+/* Foco acessível e estados de interação coerentes. */
+#conteudo-principal > .pag:not(#pag-chat) button:focus-visible,
+#conteudo-principal > .pag:not(#pag-chat) a:focus-visible,
+#conteudo-principal > .pag:not(#pag-chat) input:focus-visible,
+#conteudo-principal > .pag:not(#pag-chat) select:focus-visible,
+#conteudo-principal > .pag:not(#pag-chat) textarea:focus-visible {
+  outline: 2px solid var(--ciano);
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  #pag-laboratorio .lab-grade { grid-template-columns: 1fr; }
+  #pag-ajustes #form-ajustes { grid-template-columns: 1fr; }
+  #pag-ajustes #form-ajustes > h3,
+  #pag-ajustes #form-ajustes > p,
+  #pag-ajustes #form-ajustes > .linha,
+  #pag-ajustes #form-ajustes > h4,
+  #pag-ajustes #form-ajustes > .chk { grid-column: 1; }
+}
+@media (max-width: 560px) {
+  #conteudo-principal > .pag:not(#pag-chat) { padding: 13px 12px 28px; gap: 12px; }
+  #conteudo-principal > .pag:not(#pag-chat) > h2,
+  #conteudo-principal > .pag:not(#pag-chat) .brain-topo h2,
+  #conteudo-principal > .pag:not(#pag-chat) .mente-topo h2 { font-size: 19px; }
+  #pag-ajustes #form-ajustes { padding: 12px; gap: 10px; }
+  #pag-ajustes #form-ajustes > label:not(.chk) { padding: 10px; }
+  #pag-terminal #term-area { min-height: 240px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #conteudo-principal > .pag:not(#pag-chat) .cartao,
+  #conteudo-principal > .pag:not(#pag-chat) .mente-cartao,
+  #conteudo-principal > .pag:not(#pag-chat) .emp-cargo { transition: none; }
+}

@@ -1,0 +1,71 @@
+/* Escritório em modo "jogo" (pixel art, vista de cima) da aba Empresa.
+   A cena é um <canvas> 1000x620 escalado para a largura do cartão; balões e cartões são HTML. */
+
+.emp-escritorio.jogo { display: block; }
+.esc-barra { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 10px; }
+.esc-barra .nota { margin: 0; }
+.esc-aviso-demo { display: none; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 800;
+  letter-spacing: .08em; background: #c9a227; color: #1b1500; }
+.esc-demo-on .esc-aviso-demo { display: inline-block; }
+
+.esc-wrap { position: relative; width: 100%; overflow: hidden; border-radius: 14px; border: 2px solid #1C273C; background: #cfd8d2; }
+.esc-cena { position: absolute; left: 0; top: 0; width: 1000px; height: 620px; transform-origin: 0 0; }
+.esc-cena canvas { position: absolute; left: 0; top: 0; width: 1000px; height: 620px; image-rendering: pixelated; }
+.esc-bolhas { position: absolute; inset: 0; pointer-events: none; }
+
+.esc-bolha { position: absolute; transform: translate(calc(-50% + var(--dx, 0px)), -100%) scale(.9); opacity: 0; width: max-content; max-width: 200px;
+  padding: 5px 9px; border-radius: 4px; z-index: 20; background: #fffef6; color: #0D1B29;
+  font: 700 11px/1.3 "Courier New", ui-monospace, monospace; border: 3px solid var(--cor);
+  box-shadow: 3px 3px 0 rgba(0,0,0,.35); transition: opacity .2s, transform .2s; }
+.esc-bolha::after { content: ""; position: absolute; left: calc(50% - var(--dx, 0px)); bottom: -9px; width: 8px; height: 8px; background: #fffef6;
+  border: 3px solid var(--cor); border-top: 0; border-left: 0; transform: translateX(-50%) rotate(45deg); }
+.esc-bolha .para { display: block; font-size: 9px; font-weight: 800; color: var(--cor); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; filter: brightness(.8); }
+.esc-bolha.on { opacity: 1; transform: translate(calc(-50% + var(--dx, 0px)), -100%) scale(1); }
+
+/* faixa de cartões dos agentes (como o painel inferior dos jogos de gerenciamento) */
+.esc-cartoes { display: flex; gap: 8px; margin-top: 8px; overflow-x: auto; padding-bottom: 6px; }
+.esc-cartao { flex: 0 0 168px; display: flex; gap: 8px; padding: 7px 9px; border-radius: 6px; background: #0C1927;
+  border: 2px solid color-mix(in srgb, var(--cor) 50%, #0C1927); border-left-width: 5px; transition: box-shadow .25s, transform .25s; }
+.esc-cartao.fala { box-shadow: 0 0 14px var(--cor); transform: translateY(-2px); }
+.esc-cartao canvas { flex: none; width: 34px; height: 44px; image-rendering: pixelated; background: color-mix(in srgb, var(--cor) 20%, #0A1520); border-radius: 4px; }
+.esc-cartao b { display: block; font-size: 11.5px; color: var(--cor); line-height: 1.15; }
+.esc-cartao small { display: block; font-size: 10px; color: #A1AEBE; line-height: 1.25; max-height: 25px; overflow: hidden; }
+.esc-cartao .st { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; background: #576F8C; }
+.esc-cartao.trabalhando .st { background: #3ddc97; box-shadow: 0 0 6px #3ddc97; animation: esc-pisca 1s infinite; }
+.esc-cartao.aguardando .st { background: #ffb84d; }
+.esc-cartao.supervisionando .st { background: #94A4B7; }
+@keyframes esc-pisca { 50% { opacity: .35; } }
+
+.esc-conversas { margin-top: 10px; max-height: 210px; overflow: auto; border: 1px solid var(--borda); border-radius: 12px; padding: 6px 10px; background: rgba(0,0,0,.18); }
+.esc-conversas h5 { margin: 2px 0 6px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--suave); }
+.esc-linha { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; border-bottom: 1px dashed var(--borda); font-size: 12.5px; }
+.esc-linha:last-child { border-bottom: 0; }
+.esc-linha time { color: var(--suave); font-size: 10.5px; flex: none; }
+.esc-chip { flex: none; padding: 0 8px; border-radius: 99px; font-size: 10.5px; font-weight: 800; color: #09141F; background: var(--cor); }
+.esc-seta { color: var(--suave); flex: none; }
+.esc-linha.sistema { color: var(--suave); font-size: 11.5px; }
+
+@media (prefers-reduced-motion: reduce) { .esc-cartao.trabalhando .st { animation: none; } .esc-bolha { transition: none; } }
+
+/* ---------- interação: cartão selecionado e painel de detalhes ---------- */
+.esc-cartao { cursor: pointer; }
+.esc-cartao:focus-visible { outline: 2px solid var(--cor); outline-offset: 2px; }
+.esc-cartao.sel { box-shadow: 0 0 0 2px #fff, 0 0 14px var(--cor); }
+.esc-painel { position: absolute; right: 10px; top: 10px; bottom: 10px; width: min(320px, 42%); overflow: auto; z-index: 30; padding: 10px 12px;
+  border-radius: 8px; background: rgba(9, 20, 31, .96); border: 2px solid var(--cor); border-left-width: 6px; box-shadow: 0 8px 28px rgba(0,0,0,.5); color: #EAEBE7; }
+.esc-painel[hidden] { display: none; }
+.esc-painel header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.esc-painel header b { color: var(--cor); font-size: 15px; letter-spacing: .04em; }
+.esc-p-x { background: none; border: 0; color: #EAEBE7; font-size: 20px; line-height: 1; cursor: pointer; padding: 0 4px; }
+.esc-painel small { display: block; margin: 3px 0; font-size: 11.5px; line-height: 1.35; color: #B7C0C9; }
+.esc-painel small.ruim { color: #ff9a8a; }
+.esc-painel h6 { margin: 12px 0 4px; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--cor); }
+.esc-p-linha { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+.esc-p-selo { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 10.5px; font-weight: 700; border: 1px solid color-mix(in srgb, var(--cor) 60%, transparent); color: #EAEBE7; }
+.esc-p-tarefa { margin: 8px 0; padding: 7px 9px; border-radius: 6px; background: rgba(255,255,255,.05); }
+.esc-p-tarefa b { font-size: 12px; }
+.esc-p-msg { margin: 6px 0; padding-bottom: 6px; border-bottom: 1px dashed rgba(255,255,255,.12); }
+.esc-p-msg time { margin-left: 6px; font-size: 10px; color: #899CB2; }
+.esc-p-msg p { margin: 3px 0 0; font-size: 12px; line-height: 1.35; }
+.esc-p-rodape { margin-top: 10px; font-style: italic; }
+@media (max-width: 720px) { .esc-painel { position: static; width: auto; margin: 8px; } }

@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=LunderCode
+Exec=bash -c "chromium --no-sandbox --app=http://127.0.0.1:8765/ --window-size=1200,760"
+Terminal=false

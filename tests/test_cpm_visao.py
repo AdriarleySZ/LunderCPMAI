@@ -1,0 +1,78 @@
+import json
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+from lundercode.cpm.visao import base, nuvem, servico
+from lundercode.cpm.visao.simular import simular
+from lundercode.cpm.visao.telas import Reconhecedor
+
+
+def tela(texto="GARAGE", fundo=(20, 30, 90)):
+    img = Image.new("RGB", (800, 400), fundo)
+    ImageDraw.Draw(img).text((60, 60), texto, fill="white", font=ImageFont.load_default(60))
+    return img
+
+
+def linhas(*t):
+    return [{"texto": x, "caixa": [0, 0, .1, .1]} for x in t]
+
+
+class TesteVisao(unittest.TestCase):
+    def test_confianca(self):
+        self.assertEqual([base.decisao(c) for c in (.9, .7, .2)], ["continuar", "nova_captura", "pedir_ajuda"])
+
+    def test_cores_e_recorte(self):
+        img = tela("", (255, 0, 0))
+        self.assertEqual(base.cores(img)[0]["cor"], "#FF0000")
+        self.assertEqual(base.recortar(img, (0, 0, .5, .5)).size, (400, 200))
+        with self.assertRaises(ValueError):
+            base.abrir(b"lixo")
+
+    def test_so_palavra_chave_nao_e_alta(self):
+        r = Reconhecedor().reconhecer(tela(), linhas("GARAGE", "garagem"))
+        self.assertEqual((r["tela"], r["nivel"]), ("garagem", "media"))
+
+    def test_calibrado_e_desconhecido(self):
+        r = Reconhecedor()
+        r.calibrar("garagem", tela(), linhas("GARAGE"))
+        self.assertEqual(r.reconhecer(tela(), linhas("GARAGE"))["nivel"], "alta")
+        self.assertEqual(r.reconhecer(tela("", (200, 200, 0)), [])["decisao"], "pedir_ajuda")
+
+    @unittest.skipUnless(shutil.which("tesseract"), "sem tesseract")
+    def test_ocr_e_simulacao(self):
+        with tempfile.TemporaryDirectory() as d:
+            tela().save(Path(d) / "garagem__calibrar_1.png")
+            tela().save(Path(d) / "teste.png")
+            r = simular(d)["teste.png"]
+        self.assertEqual((r["tela"], r["nivel"]), ("garagem", "alta"))
+
+    def test_referencia_validada(self):
+        e = {"type": "text", "content": "RACING", "color": "#ffffff", "position": {"x": .4, "y": .6},
+             "size": {"w": .3, "h": .1}, "confidence": 1}
+        r = nuvem.referencia(json.dumps({"vehicle_side": "left", "elements": [e]}))
+        self.assertEqual((r["confianca"], r["nivel"]), (.8, "media"))
+        ruim = dict(e, position={"x": 9, "y": 0})
+        self.assertEqual(nuvem.referencia(json.dumps({"elements": [e, ruim]}))["nivel"], "baixa")
+        with self.assertRaises(ValueError):
+            nuvem.referencia("não sei")
+
+    def test_carroceria_sem_invencao(self):
+        r = nuvem.carroceria('{"regioes":[{"nome":"asa","caixa":[0,0,1,1],"confianca":1}]}')
+        self.assertEqual((r["regioes"], r["decisao"]), ([], "pedir_ajuda"))
+
+    def test_falhas_e_permissao(self):
+        class Sem:
+            def quadro(self):
+                return b""
+        with self.assertRaises(ValueError):
+            servico.acao("analisar", {}, Sem(), None)
+        with self.assertRaises(ValueError):
+            servico.acao("referencia", {"imagem": "x"}, Sem(), None)
+
+
+if __name__ == "__main__":
+    unittest.main()

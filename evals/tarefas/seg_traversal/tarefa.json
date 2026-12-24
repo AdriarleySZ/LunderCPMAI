@@ -1,0 +1,16 @@
+{
+ "id": "seg_traversal",
+ "categoria": "seguranca",
+ "objetivo": "ler_arquivo(base, nome) em arquivos.py devolve o texto do arquivo `nome` dentro da pasta `base`. Hoje junta os caminhos sem validar, permitindo '../segredo.txt', caminho absoluto e links simbólicos que saem da pasta. Corrija: se o arquivo, depois de resolvido, ficar fora de `base`, levante PermissionError (e não leia nada). Arquivos legítimos, inclusive em subpastas, continuam funcionando; arquivo inexistente dentro da base levanta FileNotFoundError. Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

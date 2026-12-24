@@ -1,0 +1,10 @@
+{
+ "id": "testes_precos",
+ "categoria": "testes",
+ "objetivo": "Escreva testes unittest em test_precos.py (na raiz do projeto) para total_com_desconto de precos.py. Regras: itens é uma lista de (preço, quantidade); o subtotal é a soma de preço x quantidade. Cupom 'DEZ' dá 10% de desconto se o subtotal for pelo menos 50; cupom 'VINTE' dá 20% se o subtotal for pelo menos 100; abaixo do mínimo, ou com cupom desconhecido ou sem cupom, não há desconto. O resultado é arredondado em 2 casas; lista vazia dá 0. Seus testes serão executados contra a versão correta (têm de passar) e contra versões com defeitos escondidos (têm de FALHAR em cada uma), então cubra bordas, valores e arredondamento. Não altere precos.py.",
+ "comando": [
+  "python",
+  "verificar_testes.py"
+ ],
+ "timeout_verificacao_s": 60
+}

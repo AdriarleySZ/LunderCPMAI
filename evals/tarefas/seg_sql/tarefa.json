@@ -1,0 +1,16 @@
+{
+ "id": "seg_sql",
+ "categoria": "seguranca",
+ "objetivo": "buscar_usuario(conn, nome) em repositorio.py consulta a tabela usuarios(id, nome) de um sqlite3 e devolve uma lista de tuplas (id, nome). Hoje monta o SQL concatenando o texto e é vulnerável a injeção. Corrija usando parâmetros da biblioteca (nada de montar SQL com texto do usuário). Nomes com apóstrofo (O'Brien) devem funcionar e um nome malicioso como \"' OR '1'='1\" deve devolver lista vazia. Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

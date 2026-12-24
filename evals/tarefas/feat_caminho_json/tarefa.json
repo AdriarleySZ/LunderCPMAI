@@ -1,0 +1,16 @@
+{
+ "id": "feat_caminho_json",
+ "categoria": "feature",
+ "objetivo": "Implemente obter(dados, caminho, padrao=None) em caminho_json.py: lê um valor aninhado com um caminho como 'a.b[0].c'. Pontos entram em dicts, [n] indexa listas (índice negativo vale: [-1] é o último). Se qualquer passo não existir (chave ausente, índice fora, tipo errado — inclusive usar chave de texto numa lista) devolve `padrao`. Caminho vazio devolve os próprios dados. Um valor None existente é devolvido como None, e não como o padrão. Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

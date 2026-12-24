@@ -1,0 +1,10 @@
+{
+ "id": "testes_conta",
+ "categoria": "testes",
+ "objetivo": "Escreva testes unittest em test_conta.py (na raiz do projeto) para a classe Conta de conta.py. Regras: o saldo inicial não pode ser negativo (ValueError; zero é permitido); depositar e sacar exigem valor positivo (ValueError); sacar mais que o saldo levanta SaldoInsuficiente (que é um ValueError) e não altera o saldo; sacar exatamente o saldo é permitido; transferir(destino, valor) saca da origem e deposita no destino, e se a origem não tiver saldo NADA muda em nenhuma das duas contas. Seus testes serão executados contra a versão correta (têm de passar) e contra versões com defeitos escondidos (têm de FALHAR em cada uma), então cubra as bordas. Não altere conta.py.",
+ "comando": [
+  "python",
+  "verificar_testes.py"
+ ],
+ "timeout_verificacao_s": 60
+}

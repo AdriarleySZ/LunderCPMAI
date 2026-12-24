@@ -1,0 +1,59 @@
+/* LunderCode — Mochi (companheiro pendurado no topo). Cores da galáxia. */
+.mochi { position: fixed; top: 0; left: 50%; transform: translateX(-50%); z-index: 70; display: flex; flex-direction: column; align-items: center; font-family: var(--corpo, system-ui, sans-serif); }
+.mochi-txt:empty { display: none; }
+
+.mochi-painel { width: min(420px, calc(100vw - 20px)); max-height: min(70vh, 560px); overflow-y: auto; margin-top: 8px; padding: 14px; border-radius: 18px; border: 1px solid hsla(calc(218 + var(--rot, 0)), 100%, 75.5%, .32);
+  background: linear-gradient(165deg, hsla(calc(227 + var(--rot, 0)), 83%, 32.2%, .88), hsla(calc(230 + var(--rot, 0)), 90%, 7.8%, .96)); backdrop-filter: blur(16px); box-shadow: inset 0 1px 0 hsla(calc(214 + var(--rot, 0)), 100%, 94.1%, .25), 0 24px 70px hsla(calc(233 + var(--rot, 0)), 100%, 7.1%, .75), 0 0 40px hsla(calc(223 + var(--rot, 0)), 100%, 57.8%, .2); animation: mo-abre .22s ease; scrollbar-width: thin; }
+@keyframes mo-abre { from { opacity: 0; transform: translateY(-8px) scale(.97); } }
+.mochi-painel[hidden] { display: none; }
+.mochi-sec { margin-top: 12px; } .mochi-sec:first-child, .mochi-pend:empty + .mochi-sec { margin-top: 0; }
+.mochi-sec h4 { margin: 0 0 6px; font: 700 10px var(--orb, sans-serif); letter-spacing: 2.2px; color: hsl(calc(216 + var(--rot, 0)), 100%, 83.1%); text-transform: uppercase; }
+.mochi-linha { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 12.5px; border-bottom: 1px solid hsla(calc(218 + var(--rot, 0)), 100%, 75.5%, .1); }
+.mochi-linha b { font-weight: 600; flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mochi-linha span { color: hsl(calc(220 + var(--rot, 0)), 70%, 77.5%); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: auto; text-align: right; }
+.mochi-linha i { width: 8px; height: 8px; border-radius: 50%; background: hsl(calc(221 + var(--rot, 0)), 37%, 53.5%); flex: none; }
+.mochi-linha.trabalhando i { background: hsl(calc(220 + var(--rot, 0)), 100%, 71.8%); box-shadow: 0 0 10px hsl(calc(220 + var(--rot, 0)), 100%, 71.8%); animation: mo-pulso 1.2s infinite; } .mochi-linha.espera i { background: #ffd37a; box-shadow: 0 0 10px #ffd37a; }
+.mochi-vazio, .mochi-ajuda { color: hsl(calc(220 + var(--rot, 0)), 54%, 71.6%); font-size: 12.5px; margin: 0 0 8px; }
+.mochi-pedido { margin-bottom: 12px; padding: 12px; border-radius: 14px; border: 1px solid rgba(255, 211, 122, .5); background: rgba(255, 190, 80, .08); }
+.mp-topo { font: 700 9.5px var(--mono, monospace); letter-spacing: 1.6px; color: #ffd37a; } .mp-ferr { font: 700 17px var(--corpo, sans-serif); margin: 3px 0 6px; }
+.mp-cmd { display: block; max-height: 110px; overflow: auto; padding: 8px 10px; border-radius: 10px; background: hsla(calc(230 + var(--rot, 0)), 100%, 4.7%, .75); color: hsl(calc(218 + var(--rot, 0)), 100%, 92.9%); font: 12px var(--mono, monospace); white-space: pre-wrap; word-break: break-all; }
+.mp-bt { display: flex; gap: 8px; margin-top: 10px; }
+.mochi-btn { padding: 8px 14px; border-radius: 10px; border: 1px solid hsla(calc(218 + var(--rot, 0)), 100%, 75.5%, .4); background: hsla(calc(224 + var(--rot, 0)), 79%, 52.9%, .25); color: hsl(calc(214 + var(--rot, 0)), 100%, 95.9%); font: 600 12.5px var(--corpo, sans-serif); cursor: pointer; }
+.mochi-btn:hover { background: hsla(calc(221 + var(--rot, 0)), 100%, 63.7%, .4); } .mochi-btn.ok { background: linear-gradient(135deg, hsl(calc(223 + var(--rot, 0)), 100%, 62.4%), hsl(calc(220 + var(--rot, 0)), 100%, 71.8%)); border-color: transparent; color: #fff; flex: 1; } .mochi-btn.nao { border-color: rgba(255, 138, 138, .5); color: #ffb0b0; background: rgba(255, 100, 100, .1); }
+.mochi-confirma { margin-top: 10px; } .mochi-confirma p { font-size: 12px; color: hsl(calc(220 + var(--rot, 0)), 70%, 77.5%); margin: 0 0 6px; word-break: break-all; }
+.mochi-confirma pre { max-height: 180px; overflow: auto; margin: 0; padding: 8px; border-radius: 10px; background: hsla(calc(230 + var(--rot, 0)), 100%, 4.7%, .8); font: 11px/1.45 var(--mono, monospace); color: hsl(calc(219 + var(--rot, 0)), 100%, 90.6%); }
+@media (prefers-reduced-motion: reduce) { .mochi * { animation: none !important; } }
+.hud-raiz { padding-top: 34px; }
+
+/* ---- Mochi v2: geleia brilhante com redemoinho de galáxia ---- */
+.mochi-ilha { position: relative; display: flex; align-items: center; gap: 4px; height: 46px; padding: 0 12px 0 4px; border: 1px solid hsla(calc(217 + var(--rot, 0)), 100%, 77.5%, .34); border-top: 0; border-radius: 0 0 26px 26px; cursor: pointer; color: hsl(calc(214 + var(--rot, 0)), 100%, 95.9%);
+  background: linear-gradient(180deg, hsla(calc(231 + var(--rot, 0)), 91%, 4.5%, .97), hsla(calc(228 + var(--rot, 0)), 83%, 15.9%, .93)); box-shadow: 0 10px 30px hsla(calc(231 + var(--rot, 0)), 100%, 7.8%, .65), 0 0 28px hsla(calc(222 + var(--rot, 0)), 100%, 59.8%, .22), inset 0 -1px 0 hsla(calc(213 + var(--rot, 0)), 100%, 91.2%, .22);
+  transition: box-shadow .25s, transform .2s, border-color .25s; font: 700 10.5px var(--mono, monospace); letter-spacing: 1.4px; text-transform: uppercase; }
+.mochi-ilha:hover { box-shadow: 0 12px 34px hsla(calc(222 + var(--rot, 0)), 100%, 61.8%, .4), 0 0 34px hsla(calc(222 + var(--rot, 0)), 100%, 61.8%, .3), inset 0 -1px 0 hsla(calc(214 + var(--rot, 0)), 100%, 93.1%, .35); }
+.mochi-ilha:focus-visible { outline: 2px solid hsl(calc(219 + var(--rot, 0)), 100%, 90.6%); outline-offset: 3px; }
+.mochi-rosto { width: 60px; height: 43px; flex: none; margin: 0 -2px; overflow: visible; filter: drop-shadow(0 0 8px hsla(calc(219 + var(--rot, 0)), 100%, 65.7%, .65)); transition: transform .25s; }
+.mochi-txt:empty { display: none; } .mochi-txt { padding-right: 4px; }
+.mo-flutua { animation: mo-bob 3.6s ease-in-out infinite; transform-box: fill-box; }
+@keyframes mo-bob { 50% { transform: translateY(-1.6px); } }
+.mo-redemoinho { transform-origin: 36px 40px; animation: mo-gira 9s linear infinite; opacity: .85; }
+@keyframes mo-gira { to { transform: rotate(360deg) scale(1, 1); } }
+.mo-olho { transform-box: fill-box; transform-origin: center; transition: transform .09s; } .mo-olho.pisca { transform: scaleY(.1); }
+.mo-boca { transform-box: fill-box; transform-origin: center; transition: transform .2s, opacity .2s; } .mo-o { transform-box: fill-box; transform-origin: center; transition: opacity .2s, transform .2s; }
+.mochi.cutuca .mochi-rosto { transform: scale(1.14, .82); }
+.mochi.cutuca .mo-boca { transform: scale(1.3, 1.3); }
+.mochi.boceja .mo-boca { opacity: 0; } .mochi.boceja .mo-o { opacity: 1; animation: mo-bocejo 2.4s ease; } .mochi.boceja .mo-olho { transform: scaleY(.3); }
+@keyframes mo-bocejo { 20%, 75% { transform: scale(1.5, 1.9); } }
+.mochi.trabalhando .mo-boca { transform: scaleY(.15); }
+.mochi.trabalhando .mo-redemoinho { animation-duration: 2.6s; opacity: 1; }
+.mochi.trabalhando .mochi-ilha { border-color: hsla(calc(215 + var(--rot, 0)), 100%, 81.4%, .65); animation: mo-pulso 1.6s ease-in-out infinite; }
+@keyframes mo-pulso { 50% { box-shadow: 0 10px 32px hsla(calc(221 + var(--rot, 0)), 100%, 63.7%, .6), 0 0 40px hsla(calc(221 + var(--rot, 0)), 100%, 63.7%, .45), inset 0 -1px 0 hsla(calc(214 + var(--rot, 0)), 100%, 94.1%, .5); } }
+.mochi.alerta .mochi-ilha { border-color: #ffd37a; color: #fff3d6; animation: mo-pula .9s ease-in-out infinite; box-shadow: 0 10px 34px rgba(255, 190, 80, .5), 0 0 30px rgba(255, 190, 80, .3); }
+@keyframes mo-pula { 50% { transform: translateY(3px); } }
+.mochi.alerta .mo-boca { opacity: 0; } .mochi.alerta .mo-o { opacity: 1; } .mochi.alerta .mo-olho { transform: scale(1.18); }
+.mochi.alerta .mo-redemoinho { animation-duration: 1.4s; filter: hue-rotate(150deg) saturate(2.4); }
+.mochi-n { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: #ffd37a; color: #2a1a00; font: 800 11px var(--mono, monospace); display: grid; place-items: center; box-shadow: 0 0 12px rgba(255, 211, 122, .7); }
+.mochi-painel::before { content: ""; position: absolute; left: 50%; top: -9px; width: 14px; height: 14px; margin-left: -7px; background: hsla(calc(227 + var(--rot, 0)), 83%, 32.2%, .9); transform: rotate(45deg); border-left: 1px solid hsla(calc(218 + var(--rot, 0)), 100%, 75.5%, .32); border-top: 1px solid hsla(calc(218 + var(--rot, 0)), 100%, 75.5%, .32); }
+.mochi-painel { position: relative; margin-top: 10px; }
+.mochi-pedido { box-shadow: 0 0 26px rgba(255, 190, 80, .18), inset 0 1px 0 rgba(255, 235, 190, .25); animation: mo-pedido 1.8s ease-in-out infinite; }
+@keyframes mo-pedido { 50% { border-color: rgba(255, 220, 150, .95); } }
+.hud-raiz { padding-top: 50px; }

@@ -1,0 +1,16 @@
+/* Tradutor de voz: layout simples, duas colunas e estados legíveis. */
+#pag-tradutor .cartao { max-width: 1100px; }
+#pag-tradutor h2 { margin-top: 0; }
+#pag-tradutor h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); margin: 0 0 6px; }
+.tr-controles { align-items: end; }
+.tr-controles label { min-width: 190px; }
+.tr-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+.tr-texto { border: 1px solid var(--borda); border-radius: 8px; padding: 12px 14px; min-height: 120px; font-size: 15px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; background: rgba(255, 255, 255, .015); }
+.tr-texto.tr-vazio { color: var(--suave); font-size: 13px; }
+#tr-estado.ok { color: var(--ok, #6ee7a8); }
+#tr-estado.erro { color: var(--ruim, #ff7b7b); }
+#tr-aviso { min-height: 1.2em; }
+@media (max-width: 760px) {
+  .tr-grade { grid-template-columns: 1fr; }
+  .tr-controles label { min-width: 100%; }
+}

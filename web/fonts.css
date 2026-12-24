@@ -1,0 +1,8 @@
+/* Inter (SIL OFL 1.1) embutida: o app funciona sem internet. */
+@font-face{font-family:"Inter";src:url(/fonts/Inter-Regular.woff) format("woff");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url(/fonts/Inter-Medium.woff) format("woff");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url(/fonts/Inter-SemiBold.woff) format("woff");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url(/fonts/Inter-Bold.woff) format("woff");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter Display";src:url(/fonts/InterDisplay-Medium.woff) format("woff");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter Display";src:url(/fonts/InterDisplay-SemiBold.woff) format("woff");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter Display";src:url(/fonts/InterDisplay-Bold.woff) format("woff");font-weight:700;font-style:normal;font-display:swap}

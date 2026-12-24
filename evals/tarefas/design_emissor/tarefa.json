@@ -1,0 +1,16 @@
+{
+ "id": "design_emissor",
+ "categoria": "design",
+ "objetivo": "Implemente a classe Emissor em emissor.py (publicar/assinar): on(evento, fn) registra e DEVOLVE uma função que cancela o registro; once(evento, fn) chama fn só uma vez; off(evento, fn) remove fn (todas as suas inscrições naquele evento); emit(evento, *args, **kw) chama os ouvintes na ordem de registro com os argumentos e devolve quantos ouvintes foram chamados (0 se nenhum). Se um ouvinte levanta Exception, os demais continuam sendo chamados e o erro é guardado em emissor.erros como tupla (evento, excecao). Um ouvinte removido durante o emit por outro ouvinte não é chamado naquele emit; um ouvinte adicionado durante o emit só vale a partir do próximo emit. Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

@@ -1,0 +1,13 @@
+{
+  "id": "/",
+  "name": "LunderCode One",
+  "short_name": "LunderCode One",
+  "description": "Assistente pessoal e ambiente de programação local para Android",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0D1B2A",
+  "theme_color": "#0D1B2A",
+  "icons": [{ "src": "/one-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+}

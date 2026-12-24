@@ -1,0 +1,16 @@
+{
+ "id": "feat_fila",
+ "categoria": "feature",
+ "objetivo": "Implemente a classe Fila em fila.py (fila de prioridade): push(item, prioridade=0) guarda o item; pop() devolve e remove o item de MENOR prioridade, e itens com a mesma prioridade saem na ordem em que entraram (FIFO); peek() devolve o próximo sem remover; len(fila) dá a quantidade. pop() e peek() em fila vazia levantam IndexError. Os itens podem ser de qualquer tipo, inclusive dicts (que não são comparáveis entre si). Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

@@ -1,0 +1,16 @@
+{
+ "id": "perf_contagem",
+ "categoria": "perf",
+ "objetivo": "contar_unicas(palavras) em contagem.py deve devolver quantas palavras DISTINTAS há na lista, ignorando diferença de maiúsculas/minúsculas e espaços nas pontas, e ignorando palavras vazias (ou só com espaços). Hoje compara cada palavra com uma lista e fica quadrático: 30 mil palavras precisam rodar em bem menos de 1,5 segundo. Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

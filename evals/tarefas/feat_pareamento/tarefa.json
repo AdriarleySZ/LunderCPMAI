@@ -1,0 +1,16 @@
+{
+ "id": "feat_pareamento",
+ "categoria": "feature",
+ "objetivo": "Implemente em pareamento.py a classe Pareamento(codigo, max_tentativas=5, ttl=120.0, relogio=time.monotonic) para um código de pareamento de dispositivo, e as exceções PareamentoErro, Bloqueado e Expirado (Bloqueado e Expirado herdam de PareamentoErro). verificar(tentativa) devolve True se igual ao código (compare como texto, de forma segura contra timing, usando hmac.compare_digest sobre bytes — caracteres não-ASCII não podem gerar erro) e marca o código como usado; devolve False se errado. Regras, nesta ordem: se o código já foi usado OU passou do ttl desde a criação (relogio() - criado >= ttl) levanta Expirado; se já houve max_tentativas tentativas erradas levanta Bloqueado (mesmo que a tentativa agora seja a certa). A tentativa pode ser int ou str. Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

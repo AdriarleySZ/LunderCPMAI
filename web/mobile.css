@@ -1,0 +1,120 @@
+/*
+ * LunderCode Mobile — camada responsiva aditiva.
+ * Mantém cores, tipografia, componentes e identidade da interface desktop.
+ * Não recria o layout: apenas melhora toque, safe-area e rolagem no Android.
+ */
+:root {
+  --lc-mobile-safe-top: env(safe-area-inset-top, 0px);
+  --lc-mobile-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (max-width: 720px) {
+  html, body {
+    min-height: 100%;
+    overscroll-behavior-y: contain;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #app {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100svh;
+    overflow: hidden;
+  }
+  #topo {
+    padding-top: max(6px, var(--lc-mobile-safe-top));
+    min-height: calc(var(--topo, 68px) + var(--lc-mobile-safe-top));
+    flex-shrink: 0;
+  }
+  main { min-height: 0; overflow: hidden; }
+  .pag {
+    min-height: 0;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px 12px calc(16px + var(--lc-mobile-safe-bottom));
+  }
+  #pag-chat.ativa { padding: 0; }
+  #pag-chat .home-centro {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: calc(18px + var(--lc-mobile-safe-bottom));
+  }
+  #pag-chat .composer { margin-bottom: var(--lc-mobile-safe-bottom); }
+  #menu {
+    max-height: 100dvh;
+    padding-top: max(12px, var(--lc-mobile-safe-top));
+    padding-bottom: calc(12px + var(--lc-mobile-safe-bottom));
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  #menu nav {
+    overflow-y: auto;
+    min-height: 0;
+    -webkit-overflow-scrolling: touch;
+  }
+  #dock-dir {
+    max-height: calc(100dvh - var(--lc-mobile-safe-top) - var(--lc-mobile-safe-bottom) - 16px);
+    overflow-y: auto;
+    padding-bottom: calc(12px + var(--lc-mobile-safe-bottom));
+    overscroll-behavior: contain;
+  }
+  button, [role="button"], input, select, textarea { touch-action: manipulation; }
+  button, .botao-icone { min-height: 40px; }
+  input, select, textarea { font-size: 16px; }
+  .editor, .terminal, .xterm, .xterm-screen, pre, code,
+  .tabela-wrap, .tabela-container, .diff, .diff-conteudo {
+    max-width: 100%;
+  }
+  .xterm { padding: 4px; touch-action: pan-x pan-y; }
+  .xterm-viewport {
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .cartao, .painel, .janela-painel, .config-grupo {
+    min-width: 0;
+    max-width: 100%;
+  }
+  img, video, canvas, iframe { max-width: 100%; }
+}
+@media (max-width: 430px) {
+  .pag:not(#pag-chat) { padding-left: 10px; padding-right: 10px; }
+  #topo .topo-dir { gap: 6px; }
+  #topo .topo-acoes { gap: 1px; }
+  #topo .topo-acoes .botao-icone { min-width: 34px; min-height: 34px; }
+}
+@media (max-width: 900px) and (orientation: landscape) {
+  #topo { min-height: 54px; }
+  #pag-chat .orbe-area {
+    width: min(220px, 38vh);
+    height: min(220px, 38vh);
+  }
+}
+
+/* LunderCode One: alternância clara entre conversa e programação. */
+.modo-programador { display:inline-flex; align-items:center; gap:7px; font-weight:650; }
+.modo-programador input { accent-color: var(--accent, #A2AFBE); }
+@media (max-width: 720px) { .composer-meta { flex-wrap:wrap; gap:8px 12px; } .modo-programador { min-height:34px; } }
+
+.dlg-permissao { width:min(92vw, 560px); max-height:86dvh; padding:0; border:1px solid rgba(175, 186, 197, .35); border-radius:18px; color:var(--texto, #F0F1EE); background:var(--painel, #0C1927); box-shadow:0 24px 80px rgba(0,0,0,.55); }
+.dlg-permissao::backdrop { background:rgba(6, 13, 22, .72); backdrop-filter:blur(5px); }
+.dlg-permissao-caixa { padding:22px; }
+.dlg-permissao-selo { font-size:11px; letter-spacing:.12em; color:#f0bf68; font-weight:800; }
+.dlg-permissao-detalhe { white-space:pre-wrap; overflow-wrap:anywhere; max-height:42dvh; overflow:auto; padding:12px; border-radius:10px; background:rgba(0,0,0,.2); font-family:ui-monospace,monospace; font-size:13px; }
+.dlg-permissao-acoes { justify-content:flex-end; gap:10px; }
+@media(max-width:600px) { .dlg-permissao { width:calc(100vw - 24px); } .dlg-permissao-caixa { padding:16px; } .dlg-permissao-acoes button { min-height:44px; flex:1; } }
+
+
+/* Terminal expansível junto ao chat (os mesmos nós são movidos da aba Terminal). */
+#terminal-dock { position: fixed; z-index: 80; left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); bottom: calc(76px + env(safe-area-inset-bottom)); height: min(58vh, 560px); min-height: 230px; max-height: 78vh; resize: vertical; overflow: auto; background: var(--painel, #0A1420); border: 1px solid var(--linha, #2E3F58); border-radius: 14px; box-shadow: 0 14px 42px #0009; padding: 8px; }
+#terminal-dock[hidden] { display: none !important; }
+#terminal-dock > header { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 2px 8px; }
+#terminal-dock-corpo { min-height: 0; height: calc(100% - 38px); display:flex; flex-direction:column; gap:6px; }
+#terminal-dock-corpo #term-area { flex:1; min-height:100px; }
+#terminal-dock-corpo .barra-msg { flex-wrap:wrap; }
+#terminal-dock-corpo .barra-msg input { min-width:90px; flex:1; }
+#terminal-dock-corpo .teclas { display:flex; flex-wrap:wrap; }
+
+
+/* A build Android não oferece ponte para controlar janelas, mouse ou teclado de um PC. */
+body.mobile-only [data-pag="holo"], body.mobile-only #pag-holo { display:none !important; }
+body.mobile-only #holo-sistema, body.mobile-only label[for="holo-sistema"] { display:none !important; }

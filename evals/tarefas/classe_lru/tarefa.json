@@ -1,0 +1,3 @@
+{"id": "classe_lru", "categoria": "design",
+ "objetivo": "Implemente em lru.py a classe LRU(capacidade) com get(chave, padrao=None), put(chave, valor) e len(). Quando passa da capacidade, remove a chave usada há mais tempo. get e put de chave existente contam como uso recente. capacidade menor ou igual a 0 levanta ValueError. Todas as operações devem ser O(1). Não altere os testes existentes.",
+ "comando": ["python", "-m", "unittest", "discover", "-s", ".", "-p", "test_*.py"], "timeout_verificacao_s": 60}

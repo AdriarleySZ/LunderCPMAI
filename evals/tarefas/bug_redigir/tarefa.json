@@ -1,0 +1,16 @@
+{
+ "id": "bug_redigir",
+ "categoria": "bugfix",
+ "objetivo": "redigir(texto, segredos) em segredos.py troca cada segredo do texto por '***', mas tem bugs. Segredos vazios ou None devem ser ignorados (hoje destroem o texto), segredos com menos de 4 caracteres também são ignorados, e quando um segredo contém outro o maior deve ser trocado primeiro (senão sobra um pedaço do segredo). texto None vira ''. Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

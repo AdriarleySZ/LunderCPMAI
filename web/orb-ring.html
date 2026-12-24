@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbe da LunderCode</title>
+<style>
+  :root { color-scheme: dark; --nivel: .35; }
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body { display: grid; place-items: center; }
+  svg { display: block; width: 100%; height: 100%; overflow: visible; transition: filter .45s ease, opacity .45s ease; }
+  @keyframes lcspin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes lcpulse { 0%, 100% { opacity: .72; transform: scale(.95); } 50% { opacity: 1; transform: scale(1.07); } }
+  .lcspin { animation: lcspin 40s linear infinite; transform-box: fill-box; transform-origin: center; }
+  .lcrev { animation: lcspin 90s linear infinite reverse; transform-box: fill-box; transform-origin: center; }
+  .lcpulse { animation: lcpulse 5.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+  body[data-estado="OUVINDO"] svg { filter: brightness(1.12) saturate(1.18); }
+  body[data-estado="OUVINDO"] .lcspin { animation-duration: 19s !important; }
+  body[data-estado="OUVINDO"] .lcrev { animation-duration: 42s !important; }
+  body[data-estado="OUVINDO"] .lcpulse { animation-duration: 2.2s !important; }
+
+  body[data-estado="PENSANDO"] svg { filter: brightness(1.05) saturate(1.28) hue-rotate(-8deg); }
+  body[data-estado="PENSANDO"] .lcspin { animation-duration: 8.5s !important; }
+  body[data-estado="PENSANDO"] .lcrev { animation-duration: 20s !important; }
+  body[data-estado="PENSANDO"] .lcpulse { animation-duration: 1.9s !important; }
+
+  body[data-estado="FALANDO"] svg { filter: brightness(1.2) saturate(1.12); }
+  body[data-estado="FALANDO"] .lcspin { animation-duration: 15s !important; }
+  body[data-estado="FALANDO"] .lcrev { animation-duration: 30s !important; }
+  body[data-estado="FALANDO"] .lcpulse { animation-duration: 1.35s !important; }
+
+  body[data-estado="ERRO"] svg { filter: hue-rotate(145deg) saturate(1.45) brightness(1.05); }
+  body[data-estado="ERRO"] .lcpulse { animation-duration: 1.1s !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lcspin, .lcrev, .lcpulse { animation: none !important; }
+    svg { transition: none; }
+  }
+</style>
+</head>
+<body data-estado="PARADO">
+<svg viewBox="-230 -230 460 460" role="img" aria-label="Orbe animado da LunderCode">
+<defs>
+<radialGradient id="halo"><stop offset="0" stop-color="#7ff7ff" stop-opacity="0.6"/><stop offset="0.35" stop-color="#3d8bff" stop-opacity="0.26"/><stop offset="0.7" stop-color="#7a4dff" stop-opacity="0.1"/><stop offset="1" stop-color="#7a4dff" stop-opacity="0"/></radialGradient>
+<radialGradient id="hot"><stop offset="0" stop-color="#ffffff"/><stop offset="0.3" stop-color="#e6fdff"/><stop offset="0.62" stop-color="#4eeaff" stop-opacity="0.8"/><stop offset="1" stop-color="#4eeaff" stop-opacity="0"/></radialGradient>
+<radialGradient id="body" cx="0.4" cy="0.35" r="0.75"><stop offset="0" stop-color="#6aa8ff" stop-opacity="0.3"/><stop offset="1" stop-color="#2a1a9a" stop-opacity="0.08"/></radialGradient>
+<linearGradient id="sg" gradientUnits="userSpaceOnUse" x1="-150" y1="-150" x2="150" y2="150"><stop offset="0" stop-color="#8ffaff"/><stop offset="0.5" stop-color="#4aa3ff"/><stop offset="1" stop-color="#c08bff"/></linearGradient>
+<linearGradient id="ringg" gradientUnits="userSpaceOnUse" x1="-205" y1="0" x2="205" y2="0"><stop offset="0" stop-color="#7ff7ff"/><stop offset="0.55" stop-color="#5a8cff"/><stop offset="1" stop-color="#b06bff"/></linearGradient>
+<linearGradient id="flareg" gradientUnits="userSpaceOnUse" x1="-120" y1="0" x2="120" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="wob" x="-25%" y="-25%" width="150%" height="150%"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed="5" result="n"><animate attributeName="baseFrequency" dur="16s" values="0.010;0.017;0.010" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="b4" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4"/></filter>
+<filter id="b6" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter>
+<filter id="b14" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="12"/></filter>
+<filter id="b30" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="28"/></filter>
+</defs>
+
+<g class="lcspin" style="animation-duration: 40s"><ellipse rx="200" ry="84" fill="#8a5cff" fill-opacity="0.34" filter="url(#b30)"/></g>
+<g transform="rotate(62)"><g class="lcrev" style="animation-duration: 55s"><ellipse rx="196" ry="70" fill="#2ff0ff" fill-opacity="0.22" filter="url(#b30)"/></g></g>
+<circle class="lcpulse" r="228" fill="url(#halo)"/>
+
+<circle r="206" fill="none" stroke="#7ff7ff" stroke-opacity="0.3" stroke-width="1"/>
+<circle class="lcrev" r="198" fill="none" stroke="#9fe9ff" stroke-opacity="0.55" stroke-width="3" stroke-dasharray="2 11" style="animation-duration: 120s"/>
+<circle class="lcspin" r="188" fill="none" stroke="url(#ringg)" stroke-opacity="0.8" stroke-width="2" stroke-dasharray="70 40 18 90 30 60" style="animation-duration: 45s"/>
+
+<circle r="150" fill="url(#body)"/>
+<circle r="150" fill="none" stroke="url(#sg)" stroke-opacity="0.55" stroke-width="1.2"/>
+
+<g filter="url(#wob)">
+<g transform="rotate(-14)" fill="none" stroke="url(#sg)" stroke-linecap="round" stroke-width="2.6" stroke-dasharray="0.1 5">
+<circle r="150"/>
+<ellipse rx="150" ry="150"><animate attributeName="rx" values="150;0;150" dur="18s" begin="0s" repeatCount="indefinite"/></ellipse>
+<ellipse rx="150" ry="150"><animate attributeName="rx" values="150;0;150" dur="18s" begin="-3s" repeatCount="indefinite"/></ellipse>
+<ellipse rx="150" ry="150"><animate attributeName="rx" values="150;0;150" dur="18s" begin="-6s" repeatCount="indefinite"/></ellipse>
+<ellipse rx="150" ry="150"><animate attributeName="rx" values="150;0;150" dur="18s" begin="-9s" repeatCount="indefinite"/></ellipse>
+<ellipse rx="150" ry="150"><animate attributeName="rx" values="150;0;150" dur="18s" begin="-12s" repeatCount="indefinite"/></ellipse>
+<ellipse rx="150" ry="150"><animate attributeName="rx" values="150;0;150" dur="18s" begin="-15s" repeatCount="indefinite"/></ellipse>
+<ellipse rx="150" ry="24"/>
+<ellipse cy="63" rx="136" ry="22"/><ellipse cy="-63" rx="136" ry="22"/>
+<ellipse cy="115" rx="96" ry="15"/><ellipse cy="-115" rx="96" ry="15"/>
+<ellipse cy="143" rx="46" ry="7"/><ellipse cy="-143" rx="46" ry="7"/>
+</g>
+<g transform="rotate(18)" fill="none" stroke="#9ff8ff" stroke-opacity="0.7" stroke-linecap="round" stroke-width="2" stroke-dasharray="0.1 5">
+<circle r="96"/>
+<ellipse rx="96" ry="96"><animate attributeName="rx" values="96;0;96" dur="14s" begin="0s" repeatCount="indefinite"/></ellipse>
+<ellipse rx="96" ry="96"><animate attributeName="rx" values="96;0;96" dur="14s" begin="-3.5s" repeatCount="indefinite"/></ellipse>
+<ellipse rx="96" ry="96"><animate attributeName="rx" values="96;0;96" dur="14s" begin="-7s" repeatCount="indefinite"/></ellipse>
+<ellipse rx="96" ry="96"><animate attributeName="rx" values="96;0;96" dur="14s" begin="-10.5s" repeatCount="indefinite"/></ellipse>
+</g>
+</g>
+
+<g transform="rotate(-22)">
+<ellipse rx="205" ry="60" fill="none" stroke="url(#ringg)" stroke-opacity="0.75" stroke-width="1.2"/>
+<g><circle r="9" fill="#7ff7ff" fill-opacity="0.6" filter="url(#b4)"/><circle r="3.2" fill="#ffffff"/><animateMotion dur="9s" repeatCount="indefinite" path="M205 0 A205 60 0 1 1 -205 0 A205 60 0 1 1 205 0"/></g>
+</g>
+<g transform="rotate(34)">
+<ellipse rx="190" ry="46" fill="none" stroke="#b58cff" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="3 7"/>
+<g><circle r="8" fill="#c8a8ff" fill-opacity="0.6" filter="url(#b4)"/><circle r="2.8" fill="#ffffff"/><animateMotion dur="13s" repeatCount="indefinite" path="M190 0 A190 46 0 1 0 -190 0 A190 46 0 1 0 190 0"/></g>
+</g>
+<g transform="rotate(82)">
+<ellipse rx="172" ry="38" fill="none" stroke="#7ff7ff" stroke-opacity="0.35" stroke-width="1"/>
+<g><circle r="7" fill="#7ff7ff" fill-opacity="0.55" filter="url(#b4)"/><circle r="2.4" fill="#ffffff"/><animateMotion dur="11s" repeatCount="indefinite" path="M172 0 A172 38 0 1 1 -172 0 A172 38 0 1 1 172 0"/></g>
+</g>
+
+<g class="lcpulse"><ellipse rx="96" ry="72" fill="url(#hot)" filter="url(#b14)"/></g>
+<circle r="22" fill="#ffffff" filter="url(#b6)"/>
+<circle r="9" fill="#ffffff"/>
+<g class="lcspin" style="animation-duration: 36s">
+<path d="M-120 0H120" stroke="url(#flareg)" stroke-width="1.4"/>
+<path d="M0 -120V120" stroke="url(#flareg)" stroke-width="1" stroke-opacity="0.7"/>
+<g transform="rotate(45)"><path d="M-84 0H84" stroke="url(#flareg)" stroke-width="1" stroke-opacity="0.6"/></g>
+<g transform="rotate(135)"><path d="M-84 0H84" stroke="url(#flareg)" stroke-width="1" stroke-opacity="0.6"/></g>
+</g>
+<circle class="lcpulse" r="38" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="0.8"/>
+
+<g fill="#ffffff">
+<circle cx="-168" cy="-96" r="1.6"><animate attributeName="opacity" values="0;1;0" dur="3.4s" begin="-1s" repeatCount="indefinite"/></circle>
+<circle cx="172" cy="-70" r="1.4"><animate attributeName="opacity" values="0;1;0" dur="4.1s" begin="-2s" repeatCount="indefinite"/></circle>
+<circle cx="-120" cy="150" r="1.8"><animate attributeName="opacity" values="0;1;0" dur="3.8s" begin="-0.5s" repeatCount="indefinite"/></circle>
+<circle cx="130" cy="160" r="1.3"><animate attributeName="opacity" values="0;1;0" dur="5s" begin="-3s" repeatCount="indefinite"/></circle>
+<circle cx="20" cy="-190" r="1.5"><animate attributeName="opacity" values="0;1;0" dur="4.4s" begin="-1.5s" repeatCount="indefinite"/></circle>
+<circle cx="-30" cy="196" r="1.2"><animate attributeName="opacity" values="0;1;0" dur="3.1s" begin="-2.2s" repeatCount="indefinite"/></circle>
+<circle cx="-196" cy="30" r="1.4"><animate attributeName="opacity" values="0;1;0" dur="4.7s" begin="-0.8s" repeatCount="indefinite"/></circle>
+<circle cx="198" cy="40" r="1.7"><animate attributeName="opacity" values="0;1;0" dur="3.6s" begin="-2.8s" repeatCount="indefinite"/></circle>
+<circle cx="90" cy="-150" r="1.1"><animate attributeName="opacity" values="0;1;0" dur="5.2s" begin="-1.2s" repeatCount="indefinite"/></circle>
+<circle cx="-80" cy="-170" r="1.3"><animate attributeName="opacity" values="0;1;0" dur="4.3s" begin="-3.4s" repeatCount="indefinite"/></circle>
+</g>
+</svg>
+<script src="/orb-ring.js"></script>
+</body>
+</html>

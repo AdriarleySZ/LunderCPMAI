@@ -1,0 +1,16 @@
+{
+ "id": "feat_cpf",
+ "categoria": "feature",
+ "objetivo": "Implemente validar_cpf(texto) em cpf.py: True só se `texto` for uma string com um CPF válido, no formato 000.000.000-00 ou só com os 11 dígitos. Confira os dois dígitos verificadores (módulo 11: o primeiro usa pesos 10 a 2 sobre os 9 primeiros dígitos; o segundo usa pesos 11 a 2 sobre os 10 primeiros; resto = (soma*10) % 11, e resto 10 vira 0). Rejeite sequências de dígitos iguais (111.111.111-11), tamanho errado, letras, máscara parcial ('529.982.24725') e qualquer valor que não seja str. Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

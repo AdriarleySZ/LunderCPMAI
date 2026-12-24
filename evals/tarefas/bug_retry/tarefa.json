@@ -1,0 +1,16 @@
+{
+ "id": "bug_retry",
+ "categoria": "bugfix",
+ "objetivo": "com_retry(fn, tentativas=3, espera=0.0, dormir=time.sleep, so=(Exception,)) em tentar.py chama fn até dar certo. Hoje, se todas as tentativas falham, devolve None em vez de repassar o ERRO DA ÚLTIMA tentativa, dorme depois da última tentativa e não faz backoff. Corrija: devolva o valor de fn no primeiro sucesso; entre tentativas durma espera * 2**i (i começa em 0), sem dormir depois da última; só repita para exceções em `so` (as outras propagam na hora); tentativas menor que 1 levanta ValueError. Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

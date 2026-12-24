@@ -1,0 +1,16 @@
+{
+ "id": "bug_dentro_de",
+ "categoria": "bugfix",
+ "objetivo": "dentro_de(base, alvo) em caminhos.py diz se `alvo` está dentro da pasta `base` (ou é a própria base), mas hoje usa startswith de texto: '/tmp/proj2' passa por estar 'dentro' de '/tmp/proj'. Corrija usando caminhos resolvidos: '..' deve ser resolvido, links simbólicos que apontam para fora não contam como dentro, e um alvo relativo é relativo à base. Aceita str ou Path. Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

@@ -1,0 +1,16 @@
+{
+ "id": "bug_paginar",
+ "categoria": "bugfix",
+ "objetivo": "paginar.py tem funções de paginação com bugs. As páginas são contadas a partir de 1: paginar(itens, pagina, tamanho) devolve a fatia daquela página (página além da última devolve lista vazia). pagina menor que 1 ou tamanho menor ou igual a 0 levantam ValueError. total_paginas(itens, tamanho) arredonda para cima e devolve 0 para lista vazia (mesmo ValueError para tamanho inválido). Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

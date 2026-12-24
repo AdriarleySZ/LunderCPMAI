@@ -1,0 +1,16 @@
+{
+ "id": "bug_mesclar",
+ "categoria": "bugfix",
+ "objetivo": "mesclar(a, b) em dicts.py deve fazer um merge PROFUNDO: chaves de `b` vencem as de `a`, dicts aninhados são mesclados recursivamente e qualquer outro tipo (inclusive listas) é substituído, não concatenado. Hoje ele altera `a` e só olha o primeiro nível. A função não pode alterar nem `a` nem `b`, e o resultado não pode compartilhar objetos mutáveis com as entradas. Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

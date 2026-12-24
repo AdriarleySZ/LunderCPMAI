@@ -1,0 +1,16 @@
+{
+ "id": "feat_risco",
+ "categoria": "feature",
+ "objetivo": "Implemente classificar(comando) em risco.py: devolve 'seguro', 'perigoso' ou 'desconhecido' para um comando de terminal. Regras: comando vazio -> 'desconhecido'. Se o texto tem algum destes caracteres ; | & > < ` $ ou quebra de linha: 'perigoso' quando contém (como palavra) rm, rmdir, del, format, mkfs, dd, shutdown, reboot, sudo, curl, wget, chmod, chown ou kill; senão 'desconhecido'. Sem esses caracteres, olhe o programa (nome do arquivo, sem caminho, em minúsculas): perigoso para os da lista acima; seguro para ls, cat, pwd, echo, head, tail, wc, whoami e date; para git olhe o primeiro argumento que não começa com '-': status, diff, log e show são seguros; push, reset, clean e rebase são perigosos; qualquer outro (ou nenhum) é 'desconhecido'. Qualquer outro programa é 'desconhecido'. Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

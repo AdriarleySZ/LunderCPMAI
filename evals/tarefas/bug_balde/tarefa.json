@@ -1,0 +1,16 @@
+{
+ "id": "bug_balde",
+ "categoria": "bugfix",
+ "objetivo": "A classe Balde em limitador.py é um limitador token-bucket com relógio injetado (tentar recebe `agora`). Bugs a corrigir: os tokens nunca podem passar de `capacidade` (hoje acumulam sem limite); se o relógio andar para trás não pode ganhar nem perder tokens; um `custo` maior que a capacidade deve devolver False sem consumir nada; custo menor ou igual a 0 levanta ValueError. Mantenha a assinatura Balde(capacidade, por_segundo, agora=0.0) e tentar(agora, custo=1). Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

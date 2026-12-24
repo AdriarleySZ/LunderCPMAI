@@ -1,0 +1,16 @@
+{
+ "id": "feat_wilson",
+ "categoria": "feature",
+ "objetivo": "Implemente intervalo_wilson(k, n, z=1.96) em intervalos.py: devolve (inferior, superior) do intervalo de confiança de Wilson para k sucessos em n tentativas. Com p = k/n: centro = (p + z²/(2n)) / (1 + z²/n); margem = z * sqrt(p(1-p)/n + z²/(4n²)) / (1 + z²/n); intervalo = centro ± margem, limitado a [0, 1]. n = 0 devolve (0.0, 0.0). k < 0, n < 0 ou k > n levantam ValueError. Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

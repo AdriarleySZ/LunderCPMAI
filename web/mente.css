@@ -1,0 +1,57 @@
+/* Mente: rede de neurônios, estudos, curiosidade, autoaperfeiçoamento e vídeos. */
+#pag-mente { gap: 10px; }
+.mente-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.mente-topo h2 { display: flex; align-items: center; gap: 8px; }
+.mente-abas { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--borda); padding-bottom: 8px; }
+.mente-aba { background: transparent; border: 1px solid var(--borda); color: var(--suave); border-radius: 5px;
+  padding: 7px 12px; cursor: pointer; font: 12px "Cascadia Mono", Consolas, monospace; letter-spacing: 1px; text-transform: uppercase; }
+.mente-aba:hover { color: var(--texto); border-color: var(--ciano); }
+.mente-aba.ativa { color: #02140a; background: var(--ciano); border-color: var(--ciano); }
+.mente-aviso { margin: 0; padding: 8px 10px; border-left: 3px solid var(--laranja); background: rgba(255, 183, 77, .07); }
+.mente-painel { flex: 1; min-height: 0; overflow: auto; padding: 4px 2px 20px; }
+.mente-grade { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 14px; align-items: start; }
+@media (max-width: 980px) { .mente-grade { grid-template-columns: 1fr; } }
+.mente-cartao { border: 1px solid var(--borda); border-radius: 8px; background: var(--painel); padding: 12px; min-width: 0; }
+.mente-cartao h3 { margin-top: 0; }
+.mente-kpis { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 12px; }
+.mente-kpi { border: 1px solid var(--borda); border-radius: 6px; padding: 6px 10px; background: var(--painel2); font-size: 12px; color: var(--suave); }
+.mente-kpi b { display: block; color: var(--texto); font-size: 17px; }
+.mente-form { display: grid; gap: 8px; }
+.mente-form label { display: grid; gap: 4px; font-size: 12px; color: var(--suave); }
+.mente-form input, .mente-form select, .mente-form textarea { background: var(--fundo); color: var(--texto);
+  border: 1px solid var(--borda); border-radius: 5px; padding: 7px 9px; font: 13px "Segoe UI", system-ui, sans-serif; width: 100%; }
+.mente-form textarea { min-height: 74px; resize: vertical; }
+.mente-form .chk { display: flex; align-items: center; gap: 8px; }
+.mente-form .chk input { width: auto; }
+.mente-acoes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.mente-acoes .hud { padding: 6px 10px; font-size: 11px; }
+.mente-lista { display: grid; gap: 6px; max-height: 430px; overflow: auto; padding-right: 4px; }
+.mente-item { border: 1px solid var(--borda); border-radius: 6px; padding: 8px 10px; cursor: pointer; background: var(--painel2); }
+.mente-item:hover, .mente-item.sel { border-color: var(--ciano); }
+.mente-item b { display: block; font-weight: 600; font-size: 13px; color: var(--texto); overflow-wrap: anywhere; }
+.mente-item small { color: var(--suave); font-size: 11px; }
+.mente-chip { display: inline-block; border: 1px solid var(--borda); border-radius: 10px; padding: 1px 7px; font-size: 10px;
+  color: var(--suave); margin: 2px 3px 0 0; white-space: nowrap; }
+.mente-chip.ok { color: var(--verde); border-color: #1d5c3a; }
+.mente-chip.aviso { color: var(--laranja); border-color: #5c4a1d; }
+.mente-chip.ruim { color: var(--vermelho); border-color: #5c1d1d; }
+.mente-detalhe { display: grid; gap: 8px; }
+.mente-detalhe h4 { margin: 4px 0 0; color: var(--ciano); font-size: 13px; }
+.mente-detalhe p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+.mente-detalhe .fonte { font: 11px "Cascadia Mono", Consolas, monospace; color: var(--suave); overflow-wrap: anywhere; }
+.mente-rede { width: 100%; height: 430px; border: 1px solid var(--borda); border-radius: 8px; background:
+  radial-gradient(circle at 50% 40%, rgba(148, 164, 183, .06), transparent 60%), var(--fundo); display: block; }
+.mente-rede text { fill: var(--texto); font: 10px "Segoe UI", system-ui, sans-serif; pointer-events: none; }
+.mente-vazio { color: var(--suave); font-size: 13px; padding: 14px; border: 1px dashed var(--borda); border-radius: 8px; }
+.mente-erro { color: var(--vermelho); font-size: 12px; }
+.mente-timeline { display: grid; gap: 6px; }
+.mente-passo { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; font-size: 12px; }
+.mente-passo i { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--borda); display: grid;
+  place-items: center; font-style: normal; font-size: 10px; color: var(--suave); }
+.mente-passo.concluido i { border-color: var(--verde); color: var(--verde); }
+.mente-passo.falhou i { border-color: var(--vermelho); color: var(--vermelho); }
+.mente-passo.em_andamento i { border-color: var(--ciano); color: var(--ciano); }
+.mente-passo b { font-weight: 500; color: var(--texto); }
+.mente-passo small { display: block; color: var(--suave); overflow-wrap: anywhere; }
+.mente-barra { height: 6px; border-radius: 4px; background: var(--painel2); overflow: hidden; }
+.mente-barra > i { display: block; height: 100%; background: var(--ciano); }

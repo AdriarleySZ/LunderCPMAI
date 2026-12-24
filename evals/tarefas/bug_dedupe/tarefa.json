@@ -1,0 +1,16 @@
+{
+ "id": "bug_dedupe",
+ "categoria": "bugfix",
+ "objetivo": "dedupe(itens) em listas.py deve remover repetidos mantendo a ORDEM da primeira ocorrência (hoje usa set e embaralha). Deve funcionar também com itens não hasheáveis (dicts, listas), comparando por igualdade, devolver uma lista nova sem alterar a original e aceitar qualquer iterável. Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

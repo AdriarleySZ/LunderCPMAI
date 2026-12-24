@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090611">
+  <title>LunderCode · Living Core</title>
+  <link rel="stylesheet" href="/living-core.css">
+</head>
+<body>
+  <header class="lc-topo">
+    <div class="lc-marca"><span class="lc-ponto"></span><div><small>LUNDERCODE ONE</small><h1>Living Core</h1></div></div>
+    <span id="lc-conexao" class="lc-selo">desconectado</span>
+  </header>
+
+  <main>
+    <section id="lc-parear" class="lc-cartao lc-parear">
+      <div class="lc-eyebrow">SEU COMPANHEIRO DIGITAL</div>
+      <h2>Conecte o núcleo ao PC</h2>
+      <p>Digite o código temporário exibido no Modo Holográfico do LunderCode. Não é necessário ativar a câmera nem usar gestos.</p>
+      <form id="lc-form-parear">
+        <label for="lc-codigo">Código de pareamento</label>
+        <input id="lc-codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required>
+        <label for="lc-dispositivo">Nome do dispositivo</label>
+        <input id="lc-dispositivo" name="dispositivo" maxlength="60" value="Living Core" placeholder="Celular antigo">
+        <button class="lc-botao primario" type="submit">Conectar ao LunderCode</button>
+      </form>
+      <p id="lc-erro-parear" class="lc-aviso" role="status"></p>
+      <p class="lc-nota">O celular e o computador precisam estar na mesma rede Wi-Fi. A conexão é local e protegida por um código temporário.</p>
+    </section>
+
+    <section id="lc-app" hidden>
+      <section class="lc-cartao lc-presenca">
+        <div class="lc-presenca-topo"><div><span class="lc-eyebrow">NÚCLEO DE PRESENÇA</span><h2 id="lc-frase">Estou aqui.</h2></div><button id="lc-minimizar" class="lc-icone" type="button" aria-label="Alternar tamanho do núcleo">↗</button></div>
+        <div id="lc-core" class="lc-core" data-state="idle">
+          <div class="lc-orbita orbita-a"></div><div class="lc-orbita orbita-b"></div><div class="lc-orbita orbita-c"></div>
+          <div class="lc-planeta"><div class="lc-planeta-luz"></div><div class="lc-planeta-mapa"></div><div class="lc-planeta-brilho"></div></div>
+          <div class="lc-particulas p1"></div><div class="lc-particulas p2"></div><div class="lc-particulas p3"></div><div class="lc-particulas p4"></div>
+        </div>
+        <div class="lc-estado-linha"><span id="lc-estado">Aguardando você</span><span class="lc-pulso"></span></div>
+        <div class="lc-mini-info" id="lc-mini-info" hidden>O núcleo está acompanhando uma tarefa no PC.</div>
+      </section>
+
+      <section class="lc-cartao lc-atividade">
+        <div class="lc-secao-topo"><div><span class="lc-eyebrow">ACOMPANHAMENTO</span><h2>O que estou fazendo</h2></div><span id="lc-tarefas-contagem" class="lc-contagem">0 tarefas</span></div>
+        <div id="lc-tarefas" class="lc-tarefas"><div class="lc-vazio">Nenhuma tarefa em andamento. Quando eu começar a trabalhar no PC, você verá as etapas aqui.</div></div>
+      </section>
+
+      <section class="lc-cartao lc-conversa">
+        <div class="lc-secao-topo"><div><span class="lc-eyebrow">CONVERSA</span><h2>Fale comigo</h2></div><button id="lc-voz-toggle" class="lc-voz-toggle ativo" type="button">Voz ligada</button></div>
+        <div id="lc-mensagens" class="lc-mensagens" aria-live="polite"><div class="lc-boas-vindas">Olá! Estou conectado ao seu computador. Você pode falar comigo ou escrever aqui.</div></div>
+        <form id="lc-form-mensagem" class="lc-compositor">
+          <button id="lc-microfone" class="lc-mic" type="button" aria-label="Falar com o LunderCode">◉</button>
+          <input id="lc-texto" type="text" maxlength="2000" placeholder="Converse ou peça para eu programar…" autocomplete="off">
+          <button class="lc-enviar" type="submit" aria-label="Enviar mensagem">↑</button>
+        </form>
+        <p id="lc-voz-status" class="lc-nota">Microfone disponível quando você tocar no botão. A voz pode ser desativada.</p>
+      </section>
+      <button id="lc-desconectar" class="lc-desconectar" type="button">Desconectar celular</button>
+    </section>
+  </main>
+  <footer>LunderCode Living Core <span>·</span> conectado ao seu PC</footer>
+  <script src="/nucleo.js"></script>
+<script src="/living-core.js"></script>
+<script src="/living-tela.js" defer></script>
+</body>
+</html>

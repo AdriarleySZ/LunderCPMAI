@@ -1,0 +1,16 @@
+{
+ "id": "bug_semver",
+ "categoria": "bugfix",
+ "objetivo": "mais_nova(a, b) em semver.py deve devolver True quando a versão `a` é estritamente maior que `b`, comparando cada parte numericamente ('1.10.0' é maior que '1.9.9'). Aceite prefixo 'v' ('v1.2.0'), trate partes ausentes como zero ('1.1' é igual a '1.1.0') e devolva False para versões iguais. Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

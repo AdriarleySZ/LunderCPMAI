@@ -1,0 +1,8 @@
+PLANETA
+-------
+O fundo da tela inicial usa o video do planeta.
+1) Rode "python baixar_planeta.py" (na pasta principal, com internet) para salvar web/planeta.mp4.
+2) O app usa esse arquivo primeiro; se ele nao existir, tenta a URL original.
+3) Sem video nenhum (offline), aparece o planeta desenhado.
+
+CSS: depois de editar qualquer CSS em web/, rode "python ferramentas/build_css.py".

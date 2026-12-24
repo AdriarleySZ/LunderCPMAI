@@ -1,0 +1,62 @@
+/* Modo Empresa: escritório virtual e painel de RH. Segue os tokens de tema-one.css. */
+
+.emp-escritorio { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+
+.emp-sala { border: 1px solid var(--borda); border-radius: var(--raio, 12px); padding: 12px;
+  background: color-mix(in srgb, var(--texto) 3%, var(--painel)); min-height: 92px; }
+.emp-sala h4 { margin: 0 0 8px; font-size: 12.5px; font-weight: 600; color: var(--suave);
+  text-transform: uppercase; letter-spacing: .04em; }
+.emp-sala.vazia { opacity: .55; }
+
+.emp-agente { display: flex; align-items: center; gap: 9px; padding: 6px 4px; border-radius: 9px; }
+.emp-agente + .emp-agente { border-top: 1px dashed var(--borda); }
+.emp-avatar { width: 30px; height: 30px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  font: 700 12px/1 Inter, "Segoe UI", system-ui, sans-serif; background: var(--borda); color: var(--texto); }
+.emp-agente.trabalhando .emp-avatar { background: var(--ciano); color: #08121C;
+  animation: emp-pulso 1.6s ease-in-out infinite, emp-flutuar 2.4s ease-in-out infinite; }
+.emp-agente.trabalhando { animation: emp-deslocar 4.5s ease-in-out infinite alternate; }
+.emp-agente.supervisionando .emp-avatar { background: color-mix(in srgb, var(--ciano) 55%, var(--borda)); color: #08121C; }
+.emp-agente.aguardando .emp-avatar { background: var(--borda); opacity: .7; }
+.emp-agente .emp-quem { min-width: 0; }
+.emp-agente .emp-nome { font-size: 13px; font-weight: 600; }
+.emp-agente .emp-detalhe { font-size: 11.5px; color: var(--suave); white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+@keyframes emp-pulso {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ciano) 45%, transparent); }
+  50% { box-shadow: 0 0 0 7px transparent; }
+}
+@keyframes emp-flutuar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes emp-deslocar { 0% { translate: 0 0; } 100% { translate: 3px 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .emp-agente.trabalhando, .emp-agente.trabalhando .emp-avatar { animation: none; translate: none; }
+}
+
+.emp-tabela { overflow-x: auto; }
+.emp-tabela table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.emp-tabela th, .emp-tabela td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--borda);
+  vertical-align: top; }
+.emp-tabela th { color: var(--suave); font-weight: 600; }
+.emp-tabela code { font-size: 11.5px; }
+
+.emp-selo { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 10.5px;
+  font-weight: 600; border: 1px solid var(--borda); color: var(--suave); margin-right: 4px; }
+.emp-selo.ok { border-color: var(--ciano); color: var(--ciano); }
+.emp-selo.ruim { border-color: #e06c60; color: #e06c60; }
+.emp-selo.medido { border-color: var(--ciano); color: var(--ciano); }
+.emp-selo.documentado { border-color: #c9a227; color: #c9a227; }
+.emp-selo.estimado { border-color: var(--borda); color: var(--suave); }
+
+.emp-cargos { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.emp-cargo { border: 1px solid var(--borda); border-radius: var(--raio, 12px); padding: 10px 12px; }
+.emp-cargo h5 { margin: 0 0 4px; font-size: 13px; }
+.emp-cargo .emp-motivo { font-size: 11.5px; color: var(--suave); margin: 4px 0 8px; }
+.emp-cargo select { max-width: 100%; }
+
+.emp-aprovacao { margin-top: 10px; padding: 10px 12px; border: 1px solid #c9a227; border-radius: 10px; }
+
+.emp-tarefa { border: 1px solid var(--borda); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+.emp-tarefa h5 { margin: 0 0 4px; font-size: 13px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.emp-tarefa .emp-crit { font-size: 11.5px; color: var(--suave); margin: 4px 0; }
+.emp-tarefa .emp-problemas { font-size: 11.5px; margin: 4px 0; }
+.emp-tarefa details { font-size: 11.5px; color: var(--suave); }

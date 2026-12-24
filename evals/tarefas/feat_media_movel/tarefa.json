@@ -1,0 +1,16 @@
+{
+ "id": "feat_media_movel",
+ "categoria": "feature",
+ "objetivo": "Implemente media_movel(valores, janela) em series.py: devolve a lista das médias de cada janela de tamanho `janela` deslizando uma posição por vez (len(valores) - janela + 1 elementos, médias em float). janela maior que a lista devolve []; janela menor que 1 levanta ValueError. Precisa ser eficiente: 200 mil valores com janela 1000 devem rodar em poucos segundos (não recalcule a soma de cada janela do zero). Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

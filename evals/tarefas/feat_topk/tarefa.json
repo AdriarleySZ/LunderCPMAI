@@ -1,0 +1,16 @@
+{
+ "id": "feat_topk",
+ "categoria": "feature",
+ "objetivo": "Implemente top_k(itens, k, chave=None, desc=True) em ranking.py: devolve uma LISTA NOVA com os k primeiros itens ordenados por `chave` (função; sem chave usa o próprio item), do maior para o menor quando desc=True e do menor para o maior quando desc=False. Empates mantêm a ORDEM ORIGINAL de entrada nos dois sentidos. k maior que o tamanho devolve todos; k menor ou igual a 0 devolve []. Aceita qualquer iterável e não altera a entrada. Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

@@ -1,0 +1,26 @@
+__pycache__/
+*.py[cod]
+*.log
+.lundercode-work/
+.lundercode/
+config.json
+lundercode-seguranca.log
+dist/
+build/
+*.spec
+.venv/
+venv/
+node_modules/
+.env
+
+evals/_ws/
+evals/resultados/
+
+# Android (copiados na hora de compilar)
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/web/
+android/app/src/main/python/lundercode/
+android/app/src/main/python/lundercode_app.py
+android/local.properties

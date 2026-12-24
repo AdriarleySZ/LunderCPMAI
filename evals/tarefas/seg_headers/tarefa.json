@@ -1,0 +1,16 @@
+{
+ "id": "seg_headers",
+ "categoria": "seguranca",
+ "objetivo": "mascarar_headers(headers) em logs.py devolve uma CÓPIA do dict de cabeçalhos HTTP para ir ao log, com o valor trocado por '***' nos cabeçalhos sensíveis: authorization, proxy-authorization, cookie, set-cookie, x-api-key e x-auth-token (nome comparado sem diferenciar maiúsculas) e também qualquer cabeçalho cujo nome contenha 'token' ou 'secret'. Os demais ficam iguais, o dict original não pode ser alterado e os nomes originais são mantidos. Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}

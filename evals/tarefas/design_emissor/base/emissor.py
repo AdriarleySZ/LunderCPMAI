@@ -1,0 +1,2 @@
+class Emissor:
+    pass

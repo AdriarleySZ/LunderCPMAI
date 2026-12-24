@@ -1,0 +1,16 @@
+{
+ "id": "bug_duracao",
+ "categoria": "bugfix",
+ "objetivo": "formatar_duracao(segundos) em tempo.py deve formatar assim: '1h 02m 05s' quando há horas, '2m 05s' quando não há horas mas há minutos, '5s' abaixo de 1 minuto e '0s' para zero. Minutos e segundos têm 2 dígitos quando não são o primeiro item. Aceita float (descarta a parte fracionária). Valor negativo levanta ValueError. Horas não viram dias (90000 s = '25h 00m 00s'). Não altere os testes.",
+ "comando": [
+  "python",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout_verificacao_s": 60
+}
