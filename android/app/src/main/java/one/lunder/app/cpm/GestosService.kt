@@ -66,7 +66,7 @@ class GestosService : AccessibilityService() {
     /** Coordenadas 0..1. Bloqueia até o Android concluir; não chamar na thread principal. */
 
     /** Pinça multitouch simultânea. Coordenadas normalizadas 0..1. */
-    fun pinça(
+    fun pinch(
         ax1: Double, ay1: Double, bx1: Double, by1: Double,
         ax2: Double, ay2: Double, bx2: Double, by2: Double,
         ms: Long
