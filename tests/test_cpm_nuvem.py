@@ -1,0 +1,49 @@
+import json
+
+from lundercode.cpm.visao import nuvem
+
+
+def test_referencia_preserva_lado_regiao_pintura_e_camadas():
+    dado = {
+        "vehicle_side": "left", "paint_color": "#123456",
+        "elements": [{
+            "type": "sticker", "content": "logo", "region": "lateral_esquerda",
+            "color": "#FFFFFF", "position": {"x": 0.3, "y": 0.4},
+            "size": {"w": 0.2, "h": 0.1}, "rotation": 0, "confidence": 0.9,
+        }],
+    }
+    r = nuvem.referencia(json.dumps(dado))
+    assert r["vehicle_side"] == "left"
+    assert r["paint_color"] == "#123456"
+    assert r["elements"][0]["region"] == "lateral_esquerda"
+    assert r["elements"][0]["confidence"] == 0.8
+    assert r["descartados"] == 0
+
+
+def test_referencia_descarta_elemento_sem_regiao():
+    dado = {
+        "vehicle_side": "left",
+        "elements": [{
+            "type": "sticker", "content": "logo", "color": "#FFFFFF",
+            "position": {"x": 0.3, "y": 0.4}, "size": {"w": 0.2, "h": 0.1},
+            "rotation": 0, "confidence": 0.9,
+        }],
+    }
+    r = nuvem.referencia(json.dumps(dado))
+    assert r["elements"] == []
+    assert r["descartados"] == 1
+    assert r["confianca"] == 0
+
+
+def test_carroceria_reconhece_lateral_e_caixa_visivel():
+    dado = {
+        "vista": "lateral_direita",
+        "regioes": [{
+            "nome": "lateral_direita", "parcial": False,
+            "caixa": [0.1, 0.2, 0.9, 0.8], "confianca": 0.95,
+        }],
+    }
+    r = nuvem.carroceria(json.dumps(dado))
+    assert r["vista"] == "lateral_direita"
+    assert r["regioes"][0]["caixa"] == [0.1, 0.2, 0.9, 0.8]
+    assert r["confianca"] == 0.8
