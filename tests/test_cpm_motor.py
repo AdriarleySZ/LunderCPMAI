@@ -33,7 +33,7 @@ class TesteMotorPlotagem(unittest.TestCase):
         with self.assertRaises(ErroPlotagem):
             validar_referencia({"elements": [camada()]})
         with self.assertRaises(ErroPlotagem):
-            validar_referencia(referencia(descartados=1, camada=camada()))
+            validar_referencia(referencia(camada(), descartados=1))
         with self.assertRaises(ErroPlotagem):
             validar_referencia(referencia())
 
