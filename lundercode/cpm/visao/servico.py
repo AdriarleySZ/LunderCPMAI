@@ -11,6 +11,8 @@ from .templates import Templates
 from ..motor import MotorPlotagem
 from ..veiculos import adaptar_plot as adaptar_veiculo_plot
 from ..vinyls import deslizar_catalogo
+from ..camera import mover_camera_lateral
+from ..bilateral import criar_plano_dois_lados
 
 
 ultimo = {}
@@ -92,6 +94,12 @@ def _acao(nome, corpo, driver, gemini):
         img = _imagem(corpo, driver)
         Reconhecedor(pasta_dados() / "cpm-telas.json").calibrar(corpo.get("rotulo"), img, ocr(jpg(img), driver))
         return {"ok": True, "calibrado": corpo.get("rotulo")}
+    if nome == "mover_camera_lateral":
+        if corpo.get("confirmar_tela_editor") is not True:
+            raise ValueError("Confirme que o editor do carro está aberto antes de mover a câmera.")
+        return mover_camera_lateral(driver, corpo.get("faixa_camera"),
+                                    corpo.get("direcao", "esquerda"),
+                                    corpo.get("duracao_ms", 650))
     if nome == "deslizar_catalogo_vinyls":
         if corpo.get("confirmar_tela_vinyls") is not True:
             raise ValueError("Confirme que o editor Vinyls está aberto antes de deslizar.")
@@ -105,6 +113,8 @@ def _acao(nome, corpo, driver, gemini):
         if not corpo.get("imagem"):
             raise ValueError("Escolha a imagem de referência do plot.")
         referencia = nuvem.analisar_referencia(gemini, _imagem(corpo, driver))
+        if corpo.get("plotar_dois_lados", True):
+            referencia = criar_plano_dois_lados(referencia)
         with trava_plotagem:
             ultima_referencia_plot = referencia
             motor_plotagem = MotorPlotagem(referencia)
