@@ -43,6 +43,7 @@ def gesto_zoom(driver, faixa, caixa, direcao="aproximar", duracao_ms=420):
     if span_curto < 0.025:
         raise ErroZoom("A carroceria está pequena demais para uma pinça precisa.")
     inicio, fim = (span_curto, span_largo) if direcao == "aproximar" else (span_largo, span_curto)
+    antes = capturar_assinatura(driver, faixa)
     args = (
         cx - inicio / 2, cy, cx + inicio / 2, cy,
         cx - fim / 2, cy, cx + fim / 2, cy, duracao_ms,
@@ -56,9 +57,12 @@ def gesto_zoom(driver, faixa, caixa, direcao="aproximar", duracao_ms=420):
         raise ErroZoom("Esta versão do APK ainda não oferece gesto multitouch de zoom.")
     if not pinch(*args):
         raise ErroZoom("O Android não confirmou a pinça de zoom; operação interrompida.")
+    visual = validar_mudanca_visual(driver, faixa, antes)
+    if not visual["verificado"] or not visual["mudou"]:
+        raise ErroZoom(visual["motivo"] or "O zoom não produziu mudança visual confirmada.")
     return {"ok": True, "direcao": direcao, "centro": [round(cx, 4), round(cy, 4)],
             "span_inicial": round(inicio, 4), "span_final": round(fim, 4),
-            "requer_nova_captura": True}
+            "validacao_visual": visual, "requer_nova_captura": True}
 
 
 def ajustar_enquadramento(driver, faixa, capturar, analisar, vista_esperada=None,
