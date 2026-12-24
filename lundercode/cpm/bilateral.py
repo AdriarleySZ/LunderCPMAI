@@ -43,3 +43,52 @@ def criar_plano_dois_lados(referencia):
         "method": "mirror_position_keep_text_readable",
         "requires_second_side_capture": True, "requires_visual_review": True}
     return saida
+
+
+def ajustar_lado_oposto(referencia, carroceria):
+    """Ajusta apenas as camadas clonadas usando a caixa observada na nova perspectiva."""
+    from .motor import CONFIANCA_MINIMA
+
+    bilateral = referencia.get("bilateral") if isinstance(referencia, dict) else None
+    if not isinstance(bilateral, dict):
+        raise ErroPlanoBilateral("O plano ainda não foi preparado para dois lados.")
+    lado = bilateral.get("generated_side")
+    vista_esperada = "lateral_esquerda" if lado == "left" else "lateral_direita" if lado == "right" else None
+    if not vista_esperada or not isinstance(carroceria, dict) or carroceria.get("vista") != vista_esperada:
+        raise ErroPlanoBilateral("A câmera ainda não mostra claramente a lateral oposta esperada.")
+    if carroceria.get("confianca", 0) < CONFIANCA_MINIMA:
+        raise ErroPlanoBilateral("A confiança da nova captura é baixa; gire ou enquadre o carro novamente.")
+    caixas = {}
+    for regiao in carroceria.get("regioes", []):
+        if regiao.get("nome") == vista_esperada and regiao.get("visibilidade") == "visivel":
+            caixa = regiao.get("caixa")
+            if isinstance(caixa, (list, tuple)) and len(caixa) == 4:
+                x1, y1, x2, y2 = map(float, caixa)
+                if 0 <= x1 < x2 <= 1 and 0 <= y1 < y2 <= 1:
+                    caixas[vista_esperada] = (x1, y1, x2, y2)
+    if vista_esperada not in caixas:
+        raise ErroPlanoBilateral("A lateral oposta não foi delimitada na captura.")
+    x1, y1, x2, y2 = caixas[vista_esperada]
+    largura, altura = x2 - x1, y2 - y1
+    from copy import deepcopy
+    saida = deepcopy(referencia)
+    ajustadas = 0
+    for item in saida.get("elements", []):
+        if not str(item.get("id", "")).endswith("_lado_oposto"):
+            continue
+        if item.get("region") != vista_esperada:
+            continue
+        pos, tam = item["position"], item["size"]
+        item["position"] = {"x": round(x1 + float(pos["x"]) * largura, 6),
+                            "y": round(y1 + float(pos["y"]) * altura, 6)}
+        item["size"] = {"w": round(float(tam["w"]) * largura, 6),
+                        "h": round(float(tam["h"]) * altura, 6)}
+        ajustadas += 1
+    if not ajustadas:
+        raise ErroPlanoBilateral("Nenhuma camada clonada corresponde à lateral oposta.")
+    saida["bilateral"]["second_side_capture"] = {
+        "vista": carroceria["vista"], "confianca": carroceria["confianca"],
+        "region_box": list(caixas[vista_esperada]), "adjusted_layers": ajustadas,
+        "visual_review_required": True,
+    }
+    return saida
