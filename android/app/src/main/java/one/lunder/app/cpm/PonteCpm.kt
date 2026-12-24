@@ -56,6 +56,13 @@ object PonteCpm {
     @JvmStatic fun gesto(x1: Double, y1: Double, x2: Double, y2: Double, ms: Int): Boolean =
         GestosService.instancia?.gesto(x1, y1, x2, y2, ms.toLong()) ?: false
 
+    @JvmStatic fun pinch(
+        ax1: Double, ay1: Double, bx1: Double, by1: Double,
+        ax2: Double, ay2: Double, bx2: Double, by2: Double, ms: Int
+    ): Boolean = GestosService.instancia?.pinch(
+        ax1, ay1, bx1, by1, ax2, ay2, bx2, by2, ms.toLong()
+    ) ?: false
+
     fun parar() {
         parada = true
         armar(false)
