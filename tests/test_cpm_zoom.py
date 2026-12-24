@@ -7,13 +7,16 @@ FAIXA = [0.1, 0.1, 0.9, 0.7]
 
 class Driver:
     def __init__(self, front=True, ok=True):
-        self.front, self.ok, self.pins = front, ok, []
+        self.front, self.ok, self.pins, self.frame = front, ok, [], 0
+
+    def assinatura_quadro(self, faixa): return [self.frame] * (48 * 27)
 
     def status(self):
         return {"cpm_na_frente": self.front}
 
     def pinch(self, *args):
         self.pins.append(args)
+        self.frame += 8
         return self.ok
 
 
