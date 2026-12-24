@@ -34,7 +34,7 @@ function mostrarPreviewLado(d){
   img.onload=()=>{
     canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
     const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);
-    const camadas=(d.referencia.elements||[]).filter(x=>String(x.id).endsWith('_lado_oposto'));
+    const camadas=(d.referencia?.elements||[]).filter(x=>String(x.id).endsWith('_lado_oposto'));
     ctx.lineWidth=Math.max(2,canvas.width/500);
     ctx.font='bold '+Math.max(12,canvas.width/75)+'px system-ui';
     for(const x of camadas){
@@ -54,7 +54,7 @@ async function api(corpo){
     const d=await r.json();ultimoResultado=d;
     saida.textContent=JSON.stringify(d,null,2);
     if(d.plot)mostrarPlot(d.plot);
-  if(d.preview_image&&d.referencia)mostrarPreviewLado(d);
+  if(d.preview_image)mostrarPreviewLado(d);
     if(d.estado)statusEl.textContent=JSON.stringify(d,null,2);
     if(d.erro)plotStatus.textContent='Atenção: '+d.erro;
     return d;
