@@ -95,6 +95,13 @@ class TesteVisao(unittest.TestCase):
         self.assertEqual(r["diagnostico"]["faixa_catalogo"], dados["catalog_area"])
         self.assertIn("0,85", r["motivo_rejeicao"])
 
+    def test_diagnostico_nao_quebra_com_json_invalido(self):
+        r = nuvem.diagnosticar_editor("resposta do Gemini sem JSON")
+        self.assertFalse(r["ok"])
+        self.assertIn("JSON válido", r["motivo_rejeicao"])
+        self.assertIsNone(r["diagnostico"]["faixa_camera"])
+        self.assertIsNone(r["diagnostico"]["faixa_catalogo"])
+
     def test_falhas_e_permissao(self):
         class Sem:
             def quadro(self):
