@@ -7,6 +7,9 @@ LIMIAR_DIFERENCA = 2.0
 
 
 def capturar_assinatura(driver, faixa):
+    assinatura_teste = getattr(driver, "assinatura_quadro", None)
+    if callable(assinatura_teste):
+        return assinatura_teste(faixa)
     quadro = getattr(driver, "quadro", None)
     if not callable(quadro):
         return None
