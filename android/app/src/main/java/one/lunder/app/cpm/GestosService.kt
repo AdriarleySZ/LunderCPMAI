@@ -64,6 +64,43 @@ class GestosService : AccessibilityService() {
     }
 
     /** Coordenadas 0..1. Bloqueia até o Android concluir; não chamar na thread principal. */
+
+    /** Pinça multitouch simultânea. Coordenadas normalizadas 0..1. */
+    fun pinça(
+        ax1: Double, ay1: Double, bx1: Double, by1: Double,
+        ax2: Double, ay2: Double, bx2: Double, by2: Double,
+        ms: Long
+    ): Boolean {
+        if (!PonteCpm.armado || pacoteNaFrente() != PonteCpm.PACOTE_CPM) return false
+        if (listOf(ax1, ay1, bx1, by1, ax2, ay2, bx2, by2).any { it !in 0.0..1.0 }) return false
+        val t = Point()
+        @Suppress("DEPRECATION")
+        getSystemService(WindowManager::class.java).defaultDisplay.getRealSize(t)
+        fun px(v: Double, max: Int) = (v * (max - 1)).toFloat()
+        val pontos = listOf(
+            floatArrayOf(px(ax1,t.x),px(ay1,t.y),px(bx1,t.x),px(by1,t.y)),
+            floatArrayOf(px(ax2,t.x),px(ay2,t.y),px(bx2,t.x),px(by2,t.y))
+        )
+        val area = areaDoBotao()
+        if (area != null && pontos.any { area.contains(it[0].toInt(),it[1].toInt()) || area.contains(it[2].toInt(),it[3].toInt()) }) return false
+        val builder = GestureDescription.Builder()
+        for (p in pontos) {
+            val caminho = Path().apply { moveTo(p[0],p[1]); lineTo(p[2],p[3]) }
+            builder.addStroke(GestureDescription.StrokeDescription(caminho, 0, ms))
+        }
+        val gesto = builder.build()
+        val fim = CountDownLatch(1)
+        var ok = false
+        principal.post {
+            val aceito = PonteCpm.armado && dispatchGesture(gesto, object : GestureResultCallback() {
+                override fun onCompleted(d: GestureDescription?) { ok = true; fim.countDown() }
+                override fun onCancelled(d: GestureDescription?) { fim.countDown() }
+            }, null)
+            if (!aceito) fim.countDown()
+        }
+        return fim.await(ms + 2000, TimeUnit.MILLISECONDS) && ok
+    }
+
     fun gesto(x1: Double, y1: Double, x2: Double, y2: Double, ms: Long): Boolean {
         if (!PonteCpm.armado || pacoteNaFrente() != PonteCpm.PACOTE_CPM) return false
         val t = Point()
