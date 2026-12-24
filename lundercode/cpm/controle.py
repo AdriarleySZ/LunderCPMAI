@@ -42,6 +42,9 @@ class DriverAndroid:
     def gesto(self, x1, y1, x2, y2, ms):
         return bool(self._ponte().gesto(x1, y1, x2, y2, ms))
 
+    def pinch(self, ax1, ay1, bx1, by1, ax2, ay2, bx2, by2, ms):
+        return bool(self._ponte().pinch(ax1, ay1, bx1, by1, ax2, ay2, bx2, by2, ms))
+
     def quadro(self):
         dados = self._ponte().quadro()
         return bytes((b & 0xFF) for b in dados) if dados else b""
