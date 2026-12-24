@@ -41,6 +41,19 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#b8c9e8;font-size:12px}.la
 </section>
 
 <section class="panel">
+<h2>Ferramentas de calibração e diagnóstico</h2>
+<label>Tela para calibrar <select id="rotulo"></select></label>
+<label>Nome do ícone <input id="nome" placeholder="ex.: camadas"></label>
+<button data-v="calibrar_icone">Calibrar ícone marcado</button>
+<button data-v="analisar">Analisar tela / imagem</button>
+<button data-v="analisar_em_8s">Analisar CPM em 8 segundos</button>
+<button data-v="calibrar">Calibrar tela com esta imagem</button>
+<button data-v="resultado">Ver último resultado</button>
+<button data-v="carroceria">Identificar carroceria (Gemini)</button>
+<button data-v="referencia">Analisar referência (Gemini)</button>
+</section>
+
+<section class="panel">
 <h2>3. Plano de plotagem</h2>
 <div id="plot-status" class="muted">Nenhum plano preparado.</div>
 <div class="bar"><span id="progresso"></span></div>
