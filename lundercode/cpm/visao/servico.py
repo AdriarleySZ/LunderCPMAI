@@ -126,11 +126,16 @@ def _acao(nome, corpo, driver, gemini):
                     "calibracao_salva": False}
         faixas = resultado
         # Só persiste depois de validar editor, geometria e confiança >= 0,85 nas duas áreas.
-        dados = salvar_calibracao(
-            pasta_dados() / "cpm-calibracao-editor.json",
-            faixas["faixa_camera"], faixas["faixa_catalogo"],
-            img.width, img.height, confirmar=True,
-        )
+        try:
+            dados = salvar_calibracao(
+                pasta_dados() / "cpm-calibracao-editor.json",
+                faixas["faixa_camera"], faixas["faixa_catalogo"],
+                img.width, img.height, confirmar=True,
+            )
+        except ValueError as exc:
+            return {"ok": False, "motivo_rejeicao": str(exc),
+                    "diagnostico": diagnostico, "preview_image": preview,
+                    "calibracao_salva": False}
         return {"ok": True, "calibracao": dados,
                 "confiancas": {"camera": faixas["confianca_camera"], "catalogo": faixas["confianca_catalogo"]},
                 "diagnostico": diagnostico,
