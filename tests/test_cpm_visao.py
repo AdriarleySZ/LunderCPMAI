@@ -118,9 +118,11 @@ class TesteVisao(unittest.TestCase):
         }
         with tempfile.TemporaryDirectory() as pasta:
             destino = Path(pasta) / "cpm-calibracao-editor.json"
-            with patch.object(servico, "pasta_dados", return_value=Path(pasta)), \\
-                 patch.object(servico, "_imagem", return_value=imagem), \\
-                 patch.object(servico.nuvem, "analisar_editor_diagnostico", return_value=diagnostico):
+            with (
+                patch.object(servico, "pasta_dados", return_value=Path(pasta)),
+                patch.object(servico, "_imagem", return_value=imagem),
+                patch.object(servico.nuvem, "analisar_editor_diagnostico", return_value=diagnostico),
+            ):
                 resultado = servico._acao(
                     "calibrar_faixas_editor_auto", {"permitir_nuvem": True}, Driver(), None
                 )
