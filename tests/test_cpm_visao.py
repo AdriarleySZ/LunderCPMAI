@@ -64,6 +64,20 @@ class TesteVisao(unittest.TestCase):
         r = nuvem.carroceria('{"regioes":[{"nome":"asa","caixa":[0,0,1,1],"confianca":1}]}')
         self.assertEqual((r["regioes"], r["decisao"]), ([], "pedir_ajuda"))
 
+
+    def test_editor_detecta_areas_com_confianca_e_recusa_chute(self):
+        dados = {"editor_reconhecido": True, "camera_area": [.08, .15, .92, .62],
+                 "camera_confidence": .91, "catalog_area": [.08, .70, .92, .91],
+                 "catalog_confidence": .88}
+        r = nuvem.editor(json.dumps(dados))
+        self.assertEqual(r["faixa_camera"], dados["camera_area"])
+        self.assertEqual(r["faixa_catalogo"], dados["catalog_area"])
+        dados["catalog_confidence"] = .4
+        with self.assertRaisesRegex(ValueError, "Confiança insuficiente"):
+            nuvem.editor(json.dumps(dados))
+        with self.assertRaisesRegex(ValueError, "não reconheceu"):
+            nuvem.editor('{"editor_reconhecido":false}')
+
     def test_falhas_e_permissao(self):
         class Sem:
             def quadro(self):
