@@ -14,7 +14,7 @@ from ..veiculos import adaptar_plot as adaptar_veiculo_plot
 from ..vinyls import deslizar_catalogo
 from ..camera import mover_camera_lateral
 from ..bilateral import criar_plano_dois_lados, ajustar_lado_oposto
-from ..calibracao import salvar_calibracao, carregar_calibracao
+from ..calibracao import salvar_calibracao, carregar_calibracao, registrar_teste_gesto
 from ..zoom import ajustar_enquadramento
 
 
@@ -111,8 +111,12 @@ def _acao(nome, corpo, driver, gemini):
                 "aviso": "Áreas salvas; ainda falta testar os gestos no CPM real."}
     if nome == "status_calibracao_editor":
         dados = carregar_calibracao(pasta_dados() / "cpm-calibracao-editor.json")
-        return {"calibrada": bool(dados), "calibracao": dados,
-                "gestos_liberados": False}
+        testes = (dados or {}).get("testes") or {}
+        return {"calibrada": bool(dados), "areas_calibradas": bool(dados),
+                "teste_camera_aprovado": bool((testes.get("camera") or {}).get("verificado")),
+                "teste_vinyls_aprovado": bool((testes.get("vinyls") or {}).get("verificado")),
+                "testes_completos": all(bool((testes.get(k) or {}).get("verificado")) for k in ("camera", "vinyls")),
+                "calibracao": dados, "gestos_liberados": False}
     if nome == "mover_camera_lateral":
         if corpo.get("confirmar_tela_editor") is not True:
             raise ValueError("Confirme que o editor do carro está aberto antes de mover a câmera.")
@@ -138,6 +142,11 @@ def _acao(nome, corpo, driver, gemini):
         vista = nuvem.analisar_carroceria(gemini, img)
         esperada = "lateral_direita" if lado_atual == "left" else "lateral_esquerda"
         reconhecida = vista.get("vista") == esperada and vista.get("confianca", 0) >= 0.75
+        if reconhecida:
+            registrar_teste_gesto(
+                pasta_dados() / "cpm-calibracao-editor.json", "camera",
+                movimento.get("validacao_visual", {}), reconhecido=True,
+            )
         return {"ok": reconhecida, "movimento": movimento, "carroceria": vista,
                 "lado_esperado": esperada,
                 "aviso": None if reconhecida else "A nova lateral não foi reconhecida com confiança suficiente. Não prossiga com os adesivos."}
@@ -151,6 +160,10 @@ def _acao(nome, corpo, driver, gemini):
         if not resultado.get("validacao_visual", {}).get("mudou"):
             detalhe = resultado.get("validacao_visual", {}).get("motivo", "Mudança visual não confirmada.")
             raise ValueError("CATÁLOGO VINYLS NÃO VALIDADO: " + detalhe + " Refaça a marcação roxa sobre os itens do catálogo.")
+        registrar_teste_gesto(
+            pasta_dados() / "cpm-calibracao-editor.json", "vinyls",
+            resultado.get("validacao_visual", {}),
+        )
         return resultado
     if nome == "preparar_plot":
         if corpo.get("permitir_nuvem") is not True:
