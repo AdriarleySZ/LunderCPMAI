@@ -59,7 +59,7 @@ def gesto_zoom(driver, faixa, caixa, direcao="aproximar", duracao_ms=420):
         raise ErroZoom("O Android não confirmou a pinça de zoom; operação interrompida.")
     visual = validar_mudanca_visual(driver, faixa, antes)
     if not visual["verificado"] or not visual["mudou"]:
-        raise ErroZoom(visual["motivo"] or "O zoom não produziu mudança visual confirmada.")
+        raise ErroZoom((visual["motivo"] or "O zoom não produziu mudança visual confirmada.") + " Refaça a marcação azul para incluir somente a área do carro e tente novamente.")
     return {"ok": True, "direcao": direcao, "centro": [round(cx, 4), round(cy, 4)],
             "span_inicial": round(inicio, 4), "span_final": round(fim, 4),
             "validacao_visual": visual, "requer_nova_captura": True}
