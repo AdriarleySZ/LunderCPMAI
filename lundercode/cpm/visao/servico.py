@@ -15,6 +15,7 @@ from ..vinyls import deslizar_catalogo
 from ..camera import mover_camera_lateral
 from ..bilateral import criar_plano_dois_lados, ajustar_lado_oposto
 from ..calibracao import salvar_calibracao, carregar_calibracao
+from ..zoom import ajustar_enquadramento
 
 
 ultimo = {}
@@ -157,21 +158,48 @@ def _acao(nome, corpo, driver, gemini):
             motor_plotagem = MotorPlotagem(referencia)
             estado = motor_plotagem.status()
         return {"referencia": referencia, "plot": estado}
+    if nome == "ajustar_zoom_enquadramento":
+        if corpo.get("confirmar_tela_editor") is not True or corpo.get("permitir_nuvem") is not True:
+            raise ValueError("Confirme o editor aberto e autorize a análise visual pelo Gemini.")
+        calibracao = carregar_calibracao(pasta_dados() / "cpm-calibracao-editor.json")
+        faixa = corpo.get("faixa_camera") or (calibracao or {}).get("faixa_camera")
+        if not faixa:
+            raise ValueError("Calibre primeiro a área central da câmera.")
+        vista = corpo.get("vista_esperada")
+        resultado = ajustar_enquadramento(
+            driver, faixa, lambda: _imagem({}, driver),
+            lambda img: nuvem.analisar_carroceria(gemini, img),
+            vista_esperada=vista, max_ajustes=corpo.get("max_ajustes", 4),
+        )
+        img = resultado.pop("imagem")
+        resultado.pop("carroceria", None)
+        return {**resultado, "preview_image": base64.b64encode(jpg(img)).decode("ascii")}
     if nome == "validar_lado_oposto":
-        if corpo.get("permitir_nuvem") is not True:
-            raise ValueError("Autorize o envio da captura da lateral oposta ao Gemini.")
+        if corpo.get("permitir_nuvem") is not True or corpo.get("confirmar_tela_editor") is not True:
+            raise ValueError("Confirme o editor aberto e autorize a análise da captura pelo Gemini.")
         with trava_plotagem:
             referencia = ultima_referencia_plot
         if referencia is None:
             raise ValueError("Prepare primeiro o plot bilateral.")
-        img = _imagem(corpo, driver)
-        carroceria = nuvem.analisar_carroceria(gemini, img)
+        calibracao = carregar_calibracao(pasta_dados() / "cpm-calibracao-editor.json")
+        faixa = corpo.get("faixa_camera") or (calibracao or {}).get("faixa_camera")
+        if not faixa:
+            raise ValueError("Calibre a área da câmera antes de ajustar o segundo lado.")
+        lado = referencia.get("bilateral", {}).get("generated_side")
+        vista_esperada = "lateral_esquerda" if lado == "left" else "lateral_direita"
+        enquadramento = ajustar_enquadramento(
+            driver, faixa, lambda: _imagem({}, driver),
+            lambda img: nuvem.analisar_carroceria(gemini, img),
+            vista_esperada=vista_esperada, max_ajustes=4,
+        )
+        img, carroceria = enquadramento.pop("imagem"), enquadramento.pop("carroceria")
         ajustada = ajustar_lado_oposto(referencia, carroceria)
         with trava_plotagem:
             ultima_referencia_plot = ajustada
             motor_plotagem = MotorPlotagem(ajustada)
             estado = motor_plotagem.status()
         return {"referencia": ajustada, "carroceria_lado_oposto": carroceria,
+                "ajuste_zoom": enquadramento,
                 "preview_image": base64.b64encode(jpg(img)).decode("ascii"),
                 "plot": estado, "execucao_habilitada": False,
                 "revisao_visual_obrigatoria": True}
