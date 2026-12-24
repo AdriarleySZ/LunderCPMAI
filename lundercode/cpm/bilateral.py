@@ -83,6 +83,8 @@ def ajustar_lado_oposto(referencia, carroceria):
                             "y": round(y1 + float(pos["y"]) * altura, 6)}
         item["size"] = {"w": round(float(tam["w"]) * largura, 6),
                         "h": round(float(tam["h"]) * altura, 6)}
+        item["position_confidence"] = round(min(float(item.get("confidence", 0)), float(carroceria["confianca"])), 2)
+        item["position_method"] = "region_box_projection"
         ajustadas += 1
     if not ajustadas:
         raise ErroPlanoBilateral("Nenhuma camada clonada corresponde à lateral oposta.")
