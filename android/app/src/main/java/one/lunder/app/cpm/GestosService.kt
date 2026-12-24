@@ -23,9 +23,15 @@ class GestosService : AccessibilityService() {
 
     private val principal = Handler(Looper.getMainLooper())
     private var botao: Button? = null
+    @Volatile private var ultimoPacoteDeJanela: String = ""
 
     override fun onServiceConnected() { instancia = this }
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        // Jogos com SurfaceView podem não expor rootInActiveWindow.
+        // O evento de mudança de janela continua identificando o app em foco.
+        val pacote = event?.packageName?.toString().orEmpty()
+        if (pacote.isNotBlank()) ultimoPacoteDeJanela = pacote
+    }
     override fun onInterrupt() { PonteCpm.parar() }
     override fun onDestroy() {
         PonteCpm.parar()
@@ -33,7 +39,19 @@ class GestosService : AccessibilityService() {
         super.onDestroy()
     }
 
-    fun pacoteNaFrente(): String = rootInActiveWindow?.packageName?.toString() ?: ""
+    fun pacoteNaFrente(): String {
+        // Primeiro tenta a janela focada; alguns jogos retornam null nesse caminho.
+        rootInActiveWindow?.packageName?.toString()?.takeIf { it.isNotBlank() }?.let { return it }
+        // Depois consulta as janelas ativas disponibilizadas pelo serviço.
+        try {
+            windows.firstOrNull { it.isActive }?.root?.packageName?.toString()
+                ?.takeIf { it.isNotBlank() }?.let { return it }
+        } catch (_: Exception) {
+            // Alguns fabricantes restringem a enumeração de janelas.
+        }
+        // Último recurso: pacote do evento mais recente de mudança de janela.
+        return ultimoPacoteDeJanela
+    }
 
     /** Botão flutuante: mostra que o controle está ativo e interrompe tudo. */
     fun mostrarBotao(visivel: Boolean) = principal.post {
