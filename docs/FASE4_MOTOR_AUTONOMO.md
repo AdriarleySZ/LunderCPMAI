@@ -100,7 +100,7 @@ A API valida limites, separação entre as duas faixas, dimensões da captura e 
 3. Salve a calibração e confira o estado.
 4. Teste o deslize de Vinyls com a tela Vinyls aberta.
 5. Teste o giro horizontal com a lateral atual informada. A API captura a nova tela e o Gemini precisa reconhecer a lateral oposta com confiança mínima de 0,75.
-6. Com a lateral oposta visível, use **CAPTURAR E AJUSTAR O SEGUNDO LADO**. A visão delimita a carroceria na nova perspectiva e reposiciona as camadas clonadas dentro dessa região. A revisão visual continua obrigatória.
+6. Com a lateral oposta visível, use **CAPTURAR E AJUSTAR O SEGUNDO LADO**. A visão delimita a carroceria na nova perspectiva e reposiciona as camadas clonadas dentro dessa região. A interface também exibe a captura com caixas sobrepostas nas posições estimadas dos adesivos, para revisão visual antes de prosseguir.
 
 O ajuste da segunda lateral não é mais apenas o espelhamento geométrico inicial: ele usa a caixa detectada na captura da nova perspectiva. Se a lateral ou a confiança não forem reconhecidas, a atualização é recusada.
 
