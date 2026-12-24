@@ -213,10 +213,38 @@ def editor(texto):
         confianca_catalogo = _01(d.get("catalog_confidence", 0))
     except (TypeError, ValueError):
         raise ValueError("O Gemini não conseguiu localizar as duas áreas do editor.") from None
-    if confianca_camera < 0.75 or confianca_catalogo < 0.75:
-        raise ValueError("Confiança insuficiente para marcar câmera e catálogo automaticamente. Nenhuma calibração foi salva.")
+    if confianca_camera < 0.85 or confianca_catalogo < 0.85:
+        raise ValueError("Confiança mínima de 0,85 não atingida para câmera e catálogo. Nenhuma calibração foi salva.")
     return {"faixa_camera": camera, "faixa_catalogo": catalogo,
             "confianca_camera": confianca_camera, "confianca_catalogo": confianca_catalogo}
+
+
+
+def diagnosticar_editor(texto):
+    """Retorna caixas candidatas para diagnóstico, mesmo quando a confiança reprova."""
+    d = extrair(texto)
+    diagnostico = {"editor_reconhecido": d.get("editor_reconhecido") is True,
+                   "faixa_camera": None, "faixa_catalogo": None,
+                   "confianca_camera": 0.0, "confianca_catalogo": 0.0}
+    for chave, caixa, confianca in (
+        ("faixa_camera", "camera_area", "camera_confidence"),
+        ("faixa_catalogo", "catalog_area", "catalog_confidence"),
+    ):
+        try:
+            diagnostico[chave] = _caixa_regiao({"caixa": d.get(caixa)})
+            diagnostico["confianca_camera" if chave == "faixa_camera" else "confianca_catalogo"] = _01(d.get(confianca, 0))
+        except (TypeError, ValueError):
+            pass
+    try:
+        valido = editor(texto)
+        return {"ok": True, **valido, "diagnostico": diagnostico}
+    except ValueError as exc:
+        return {"ok": False, "motivo_rejeicao": str(exc), "diagnostico": diagnostico}
+
+
+def analisar_editor_diagnostico(gemini, img):
+    """Uma chamada visual; preserva as caixas candidatas para explicar rejeições."""
+    return diagnosticar_editor(consultar(gemini, img, PEDIDO_EDITOR))
 
 
 def analisar_editor(gemini, img):
