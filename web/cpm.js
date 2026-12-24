@@ -120,7 +120,7 @@ const calCtx=calCanvas?.getContext('2d');
 const calFile=document.getElementById('img-calibracao');
 const calModo=document.getElementById('cal-modo');
 const calStatus=document.getElementById('cal-status');
-let calFoto=null,calInicio=null,calCaixa=null;
+let calFoto=null,calInicio=null,calCaixa=null,calibracaoSalva=false,editarCalibracao=false;
 const calCaixas={camera:null,catalogo:null};
 function desenharCal(){
   if(!calFoto||!calCtx)return;
@@ -134,18 +134,20 @@ function desenharCal(){
   }
 }
 calFile?.addEventListener('change',async e=>{
-  calCaixas.camera=null;calCaixas.catalogo=null;calInicio=null;
+  calInicio=null;calCaixa=null;
   if(!e.target.files[0])return;
   calFoto=await createImageBitmap(e.target.files[0]);
   calCanvas.width=calFoto.width;calCanvas.height=calFoto.height;desenharCal();
-  calStatus.textContent='Captura carregada ('+calFoto.width+'×'+calFoto.height+'). Marque as duas áreas.';
+  calStatus.textContent=(calibracaoSalva?'Calibração existente carregada. As áreas salvas estão destacadas; use Recalibrar áreas somente se quiser alterá-las.':'Captura carregada ('+calFoto.width+'×'+calFoto.height+'). Marque as duas áreas.');
 });
 function pontoCal(e){
   const r=calCanvas.getBoundingClientRect();
   return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))];
 }
 calCanvas?.addEventListener('pointerdown',e=>{
-  if(!calFoto)return;calInicio=pontoCal(e);calCanvas.setPointerCapture(e.pointerId);
+  if(!calFoto)return;
+  if(calibracaoSalva&&!editarCalibracao){calStatus.textContent='As áreas já estão salvas. Toque em Recalibrar áreas para modificá-las.';return;}
+  calInicio=pontoCal(e);calCanvas.setPointerCapture(e.pointerId);
 });
 calCanvas?.addEventListener('pointermove',e=>{
   if(!calInicio)return;
@@ -162,6 +164,10 @@ calCanvas?.addEventListener('pointerup',()=>{
 calCanvas?.addEventListener('pointercancel',()=>{calInicio=null;calCaixa=null;});
 document.querySelectorAll('button[data-cal]').forEach(b=>b.addEventListener('click',async()=>{
   const acao=b.dataset.cal;
+  if(acao==='editar'){
+    editarCalibracao=true;calibracaoSalva=false;
+    calStatus.textContent='Modo de recalibração ativado. Selecione cada área que deseja substituir.';return;
+  }
   if(acao==='limpar'){
     calCaixas[calModo.value]=null;desenharCal();calStatus.textContent='Marcação removida: '+calModo.value;return;
   }
@@ -171,10 +177,20 @@ document.querySelectorAll('button[data-cal]').forEach(b=>b.addEventListener('cli
     const f=calFile.files[0],imagem=await new Promise((ok,fail)=>{
       const rd=new FileReader();rd.onload=()=>ok(rd.result.split(',')[1]);rd.onerror=fail;rd.readAsDataURL(f);
     });
-    await api({acao:'calibrar_faixas_editor',imagem,faixa_camera:calCaixas.camera,faixa_catalogo:calCaixas.catalogo,confirmar_calibracao:true});
+    const salvo=await api({acao:'calibrar_faixas_editor',imagem,faixa_camera:calCaixas.camera,faixa_catalogo:calCaixas.catalogo,confirmar_calibracao:true});
+    if(salvo?.ok){calibracaoSalva=true;editarCalibracao=false;calStatus.textContent='Calibração salva. As duas áreas foram preservadas e não precisam ser marcadas novamente.';}
     return;
   }
-  if(acao==='status'){await api({acao:'status_calibracao_editor'});return;}
+  if(acao==='status'){
+    const d=await api({acao:'status_calibracao_editor'});
+    const c=d?.calibracao;
+    if(c?.faixa_camera&&c?.faixa_catalogo){
+      calCaixas.camera=c.faixa_camera.slice();calCaixas.catalogo=c.faixa_catalogo.slice();
+      calibracaoSalva=true;editarCalibracao=false;desenharCal();
+      calStatus.textContent='Áreas recuperadas do servidor: câmera e Vinyls. Teste da câmera: '+(d.teste_camera_aprovado?'aprovado':'pendente')+'; teste dos Vinyls: '+(d.teste_vinyls_aprovado?'aprovado':'pendente')+'.';
+    }else{calibracaoSalva=false;calStatus.textContent='Nenhuma calibração salva foi encontrada neste dispositivo.';}
+    return;
+  }
   if(acao==='camera'){
     if(!document.getElementById('nuvem').checked){calStatus.textContent='Autorize o envio da captura ao Gemini na seção Referência.';return;}
     if(!confirm('Confirma que o editor do carro está aberto e que posso fazer um movimento horizontal de teste?'))return;
@@ -198,3 +214,15 @@ document.querySelectorAll('button[data-cal]').forEach(b=>b.addEventListener('cli
     await api({acao:'validar_lado_oposto',confirmar_tela_editor:true,permitir_nuvem:true});
   }
 }));
+
+// Recupera as marcações persistidas no servidor ao abrir a tela.
+(async()=>{
+  const d=await api({acao:'status_calibracao_editor'});
+  const c=d?.calibracao;
+  if(c?.faixa_camera&&c?.faixa_catalogo){
+    calCaixas.camera=c.faixa_camera.slice();calCaixas.catalogo=c.faixa_catalogo.slice();
+    calibracaoSalva=true;editarCalibracao=false;
+    if(calFoto)desenharCal();
+    calStatus.textContent='Calibração existente encontrada: câmera e Vinyls já estão marcados. Não é necessário desenhar novamente.';
+  }
+})();
