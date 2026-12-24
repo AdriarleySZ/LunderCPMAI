@@ -76,3 +76,10 @@ O módulo `lundercode/cpm/vinyls.py` implementa o gesto horizontal dedicado ao c
 - a API oferece a ação `deslizar_catalogo_vinyls`, que exige confirmação explícita de que a tela Vinyls está aberta.
 
 O gesto Android já usa a API de acessibilidade `dispatchGesture`. A navegação automática completa ainda precisa receber a faixa do catálogo calibrada a partir de uma captura real do editor no Moto G54. Não há coordenadas presumidas nem deslizes cegos; sem essa calibração, o motor de plotagem continua bloqueado.
+
+
+## Plot bilateral a partir de uma única referência
+
+Por padrão, `preparar_plot` cria camadas para os dois lados quando a imagem identifica claramente uma lateral. A posição horizontal é espelhada para a lateral oposta, mas texto e logotipos não têm seus caracteres invertidos para permanecerem legíveis. O segundo lado exige captura e revisão da câmera real antes da execução, pois perspectiva, curvas e diferenças de carroceria podem exigir ajuste.
+
+A ação `mover_camera_lateral` usa um gesto calibrado na área central do carro, separado do gesto horizontal da faixa inferior de Vinyls. A faixa deve ser calibrada com captura real; o sentido da rotação precisa ser confirmado no aparelho. Após mover a câmera, o sistema deve capturar e reconhecer a nova vista antes de prosseguir. A execução de plotagem permanece bloqueada até essa validação.
