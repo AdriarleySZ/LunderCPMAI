@@ -43,7 +43,8 @@ def salvar_calibracao(caminho, faixa_camera, faixa_catalogo, largura, altura, co
     faixas = validar_faixas(faixa_camera, faixa_catalogo)
     dados = {"schema": "lundercode.cpm.calibracao/1", **faixas,
              "captura": {"largura": largura, "altura": altura},
-             "status": "aguardando_teste_no_aparelho",
+             "status": "areas_salvas_aguardando_testes",
+             "testes": {"camera": None, "vinyls": None},
              "gestos_liberados": False}
     destino = Path(caminho)
     destino.parent.mkdir(parents=True, exist_ok=True)
@@ -58,8 +59,34 @@ def carregar_calibracao(caminho):
         dados = json.loads(Path(caminho).read_text(encoding="utf-8"))
         if dados.get("schema") != "lundercode.cpm.calibracao/1":
             return None
+        testes = dados.get("testes") if isinstance(dados.get("testes"), dict) else {}
         return {**validar_faixas(dados["faixa_camera"], dados["faixa_catalogo"]),
                 "captura": dados["captura"], "status": dados.get("status"),
+                "testes": {"camera": testes.get("camera"), "vinyls": testes.get("vinyls")},
                 "gestos_liberados": False}
     except (OSError, ValueError, TypeError, KeyError):
         return None
+
+
+def registrar_teste_gesto(caminho, nome, validacao, reconhecido=True):
+    """Persiste somente testes confirmados por mudança visual real."""
+    if nome not in ("camera", "vinyls"):
+        raise ErroCalibracao("Tipo de teste de gesto desconhecido.")
+    if not isinstance(validacao, dict) or validacao.get("verificado") is not True or validacao.get("mudou") is not True:
+        raise ErroCalibracao("O gesto não foi confirmado visualmente; teste não registrado.")
+    if nome == "camera" and reconhecido is not True:
+        raise ErroCalibracao("A câmera se moveu, mas a nova lateral não foi reconhecida.")
+    dados = carregar_calibracao(caminho)
+    if dados is None:
+        raise ErroCalibracao("As áreas da câmera e dos Vinyls ainda não foram salvas.")
+    testes = dados.get("testes") or {"camera": None, "vinyls": None}
+    testes[nome] = {"verificado": True, "mudou": True}
+    completo = all(isinstance(testes.get(k), dict) and testes[k].get("verificado") is True for k in ("camera", "vinyls"))
+    bruto = json.loads(Path(caminho).read_text(encoding="utf-8"))
+    bruto["testes"] = testes
+    bruto["status"] = "testes_visuais_aprovados" if completo else "aguardando_teste_" + ("vinyls" if nome == "camera" else "camera")
+    destino = Path(caminho)
+    temporario = destino.with_suffix(destino.suffix + ".tmp")
+    temporario.write_text(json.dumps(bruto, ensure_ascii=False, indent=2), encoding="utf-8")
+    temporario.replace(destino)
+    return {"testes": testes, "areas_calibradas": True, "testes_completos": completo, "gestos_liberados": False}
