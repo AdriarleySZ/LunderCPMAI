@@ -1,24 +1,57 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="token" content="__TOKEN__"><title>CPM AI</title>
-<style>body{margin:0;padding:24px;background:#050508;color:#fff;font:16px system-ui}h1{color:#a78bfa}button,a{display:block;width:100%;box-sizing:border-box;margin:10px 0;padding:14px;border:1px solid #3b5b8c;border-radius:12px;background:#152238;color:#fff;font:inherit;text-align:center;text-decoration:none}pre{white-space:pre-wrap;color:#9fb8dd}</style></head><body>
-<a href="/">← LunderCode</a><h1>CPM AI · teste de controle</h1>
-<button data-a="acessibilidade">1. Ativar acessibilidade</button>
-<button data-a="captura">2. Autorizar captura de tela</button>
-<button data-a="iniciar">3. Autorizo e inicio o controle</button>
-<button data-a="teste">4. Toque de teste no centro em 8 s (abra o CPM)</button>
-<button data-a="pausar">Pausar</button><button data-a="retomar">Retomar</button><button data-a="cancelar">Cancelar</button>
-<h2>Visão</h2>
-<label>Imagem (vazio = última captura)<input type="file" id="img" accept="image/*"></label>
-<label>Tela para calibrar<select id="rotulo"></select></label>
-<label><input type="checkbox" id="nuvem"> Permito enviar a imagem ao Gemini</label>
-<label>Nome do ícone<input id="nome" placeholder="ex.: camadas"></label>
-<p>Para calibrar um ícone, escolha a captura e arraste um retângulo sobre ele.</p>
-<canvas id="c" style="width:100%;touch-action:none"></canvas>
-<button data-v="calibrar_icone">Calibrar ícone marcado</button>
-<button data-v="analisar">Analisar tela / imagem</button>
-<button data-v="analisar_em_8s">Analisar o CPM em 8 s</button>
-<button data-v="calibrar">Calibrar com esta imagem</button>
-<button data-v="resultado">Ver último resultado</button>
-<button data-v="carroceria">Identificar carroceria (Gemini)</button>
-<button data-v="referencia">Analisar referência do plot (Gemini)</button>
-<pre id="s"></pre><script src="cpm.js"></script></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="token" content="__TOKEN__"><title>CPM AI · Plot autônomo</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;padding:20px;max-width:900px;margin-inline:auto;background:#070910;color:#f4f5fb;font:15px system-ui}
+h1{color:#b69aff;margin-bottom:4px}h2{font-size:18px;margin:22px 0 10px}.muted{color:#aab2c5;font-size:13px}
+button,a{display:block;width:100%;margin:9px 0;padding:13px;border:1px solid #344765;border-radius:12px;background:#121e32;color:#fff;font:inherit;text-align:center;text-decoration:none}
+button.primary{background:#5827b8;border-color:#8e67e8;font-weight:700}button.danger{border-color:#8b3545;color:#ffb8c1}
+.panel{padding:14px;border:1px solid #283247;border-radius:14px;background:#0d1422;margin:14px 0}
+label{display:block;margin:12px 0;color:#dce2f0}input,select{max-width:100%;margin:6px 0;padding:9px;background:#111a2a;color:white;border:1px solid #3b4961;border-radius:8px}
+canvas{display:block;width:100%;max-height:420px;object-fit:contain;touch-action:none;background:#080c14;border:1px solid #29344a;border-radius:10px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#b8c9e8;font-size:12px}.layer{padding:10px;margin:8px 0;border:1px solid #2d3b54;border-radius:10px;background:#111a2a}
+.layer small{display:block;color:#aab5c8;margin-top:4px}.bar{height:8px;background:#263247;border-radius:20px;overflow:hidden}.bar span{display:block;height:100%;width:0;background:#9b75f2}
+</style>
+</head>
+<body>
+<a href="/">← LunderCode</a>
+<h1>CPM AI · Plot autônomo</h1>
+<p class="muted">Analise a referência, gere as camadas e acompanhe o plano. A execução no editor só será liberada após calibração real dos controles.</p>
+
+<section class="panel">
+<h2>1. Conexão com o CPM</h2>
+<button data-a="acessibilidade">Ativar acessibilidade</button>
+<button data-a="captura">Autorizar captura de tela</button>
+<button data-a="iniciar">Autorizar controle</button>
+<button data-a="teste">Teste de toque (8 segundos)</button>
+<button data-a="pausar">Pausar controle</button><button data-a="retomar">Retomar controle</button>
+<button class="danger" data-a="cancelar">Cancelar controle</button>
+<pre id="status"></pre>
+</section>
+
+<section class="panel">
+<h2>2. Referência do plot</h2>
+<label>Imagem de referência <input type="file" id="img" accept="image/*"></label>
+<label><input type="checkbox" id="nuvem"> Permito enviar a imagem ao Gemini para análise</label>
+<canvas id="c"></canvas>
+<button class="primary" data-v="preparar_plot">ANALISAR E GERAR CAMADAS</button>
+<p class="muted">A análise identifica textos, logotipos, formas, cores, dimensões e sobreposições. Elementos de baixa confiança ou inválidos exigem revisão.</p>
+</section>
+
+<section class="panel">
+<h2>3. Plano de plotagem</h2>
+<div id="plot-status" class="muted">Nenhum plano preparado.</div>
+<div class="bar"><span id="progresso"></span></div>
+<div id="camadas"></div>
+<button class="primary" data-v="comecar_plot">COMEÇAR PLOT</button>
+<button data-v="status_plot">Atualizar progresso</button>
+<button data-v="pausar_plot">Pausar plano</button>
+<button class="danger" data-v="cancelar_plot">Cancelar plano</button>
+<p class="muted">Por segurança, COMEÇAR PLOT valida o plano e verifica a prontidão. Gestos reais continuam bloqueados até que os controles e posições do editor CPM sejam calibrados e testados no aparelho.</p>
+</section>
+
+<section class="panel"><h2>Resultado técnico</h2><pre id="s"></pre></section>
+<script src="cpm.js"></script>
+</body></html>
