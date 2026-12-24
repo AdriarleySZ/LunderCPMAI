@@ -122,7 +122,7 @@ class MotorPlotagem:
 
     def pausar(self):
         with self._lock:
-            if self.estado == "executando":
+            if self.estado in ("executando", "bloqueado"):
                 self.estado = "pausado"
                 self.historico.append({"evento": "pausado"})
             return self.status()
