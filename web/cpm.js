@@ -51,7 +51,16 @@ document.querySelectorAll('button[data-v]').forEach(b=>b.addEventListener('click
     corpo.rotulo=seletor.value;
     corpo.nome=document.getElementById('nome').value;
   }
-  if(acao==='preparar_plot'||acao==='carroceria'||acao==='referencia'){
+  if(acao==='adaptar_plot'){
+    const arquivo=document.getElementById('img-destino').files[0];
+    if(!arquivo){plotStatus.textContent='Escolha uma imagem do veículo de destino.';return;}
+    corpo.imagem_destino=await new Promise((ok,fail)=>{
+      const l=new FileReader();l.onload=()=>ok(l.result.split(',')[1]);l.onerror=fail;l.readAsDataURL(arquivo);
+    });
+    corpo.veiculo_origem=document.getElementById('veiculo-origem').value;
+    corpo.veiculo_destino=document.getElementById('veiculo-destino').value;
+  }
+  if(acao==='preparar_plot'||acao==='carroceria'||acao==='referencia'||acao==='adaptar_plot'){
     if(!document.getElementById('nuvem').checked){plotStatus.textContent='Autorize o envio da imagem ao Gemini antes de analisar.';return;}
     corpo.permitir_nuvem=true;
   }
