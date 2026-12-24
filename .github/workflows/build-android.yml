@@ -30,7 +30,7 @@ jobs:
 
       - name: Compilar APK (debug, instalável direto)
         working-directory: android
-        run: gradle --no-daemon assembleDebug
+        run: gradle --no-daemon testDebugUnitTest assembleDebug
 
       - name: Renomear APK
         run: |
