@@ -1,21 +1,17 @@
-"""Planejador seguro da Fase 4 do CPM AI.
-
-Converte lundercode.plot/1 em uma fila normalizada e controlável.
-Este módulo NÃO envia gestos: a execução no jogo permanece bloqueada até existir
-calibração validada dos controles reais do editor CPM.
-"""
+"""Planejador seguro da Fase 4 do CPM AI."""
 from __future__ import annotations
-
 import math
 from dataclasses import dataclass, field
 from threading import RLock
 
 SCHEMA = "lundercode.plot/1"
 CONFIANCA_MINIMA = 0.75
+REGIOES = {"lateral_esquerda", "lateral_direita", "capo", "teto", "porta_malas",
+           "para_choque_dianteiro", "para_choque_traseiro"}
 
 
 class ErroPlotagem(ValueError):
-    """Plano inválido ou transição de estado não permitida."""
+    pass
 
 
 def _numero(valor, campo, minimo=0.0, maximo=1.0):
@@ -28,7 +24,6 @@ def _numero(valor, campo, minimo=0.0, maximo=1.0):
 
 
 def validar_referencia(referencia):
-    """Valida o schema atual, preservando a ordem fundo-frente devolvida pela visão."""
     if not isinstance(referencia, dict) or referencia.get("schema") != SCHEMA:
         raise ErroPlotagem(f"Referência deve usar o schema {SCHEMA}.")
     elementos = referencia.get("elements")
@@ -36,7 +31,6 @@ def validar_referencia(referencia):
         raise ErroPlotagem("A referência não contém camadas.")
     if referencia.get("descartados", 0):
         raise ErroPlotagem("A análise descartou elementos; revise a referência antes de continuar.")
-
     ids, plano = set(), []
     for indice, item in enumerate(elementos):
         if not isinstance(item, dict):
@@ -45,20 +39,17 @@ def validar_referencia(referencia):
         if not isinstance(ident, str) or not ident or ident in ids:
             raise ErroPlotagem("IDs das camadas ausentes ou duplicados.")
         ids.add(ident)
-        tipo = item.get("type")
+        tipo, cor = item.get("type"), item.get("color")
         if tipo not in ("text", "logo", "shape", "sticker"):
             raise ErroPlotagem(f"Tipo inválido na camada {ident}.")
-        cor = item.get("color")
         if not isinstance(cor, str) or len(cor) != 7 or cor[0] != "#" or any(c not in "0123456789abcdefABCDEF" for c in cor[1:]):
             raise ErroPlotagem(f"Cor inválida na camada {ident}.")
         posicao, tamanho = item.get("position"), item.get("size")
         if not isinstance(posicao, dict) or not isinstance(tamanho, dict):
             raise ErroPlotagem(f"Posição ou tamanho ausente na camada {ident}.")
-        x = _numero(posicao.get("x"), f"{ident}.x")
-        y = _numero(posicao.get("y"), f"{ident}.y")
-        w = _numero(tamanho.get("w"), f"{ident}.w")
-        h = _numero(tamanho.get("h"), f"{ident}.h")
-        if w <= 0 or h <= 0 or x - w / 2 < 0 or x + w / 2 > 1 or y - h / 2 < 0 or y + h / 2 > 1:
+        x, y = _numero(posicao.get("x"), f"{ident}.x"), _numero(posicao.get("y"), f"{ident}.y")
+        w, h = _numero(tamanho.get("w"), f"{ident}.w"), _numero(tamanho.get("h"), f"{ident}.h")
+        if w <= 0 or h <= 0 or x-w/2 < 0 or x+w/2 > 1 or y-h/2 < 0 or y+h/2 > 1:
             raise ErroPlotagem(f"Camada {ident} ultrapassa os limites da imagem.")
         confianca = _numero(item.get("confidence"), f"{ident}.confidence")
         if confianca < CONFIANCA_MINIMA:
@@ -69,14 +60,14 @@ def validar_referencia(referencia):
         sobrepoe = item.get("overlaps", [])
         if not isinstance(sobrepoe, list) or any(not isinstance(v, str) for v in sobrepoe):
             raise ErroPlotagem(f"Sobreposições inválidas na camada {ident}.")
-        plano.append({
-            "id": ident, "ordem": indice, "tipo": tipo,
-            "conteudo": str(item.get("content", ""))[:200],
-            "cor": cor.upper(), "posicao": {"x": x, "y": y},
-            "tamanho": {"w": w, "h": h},
+        regiao = item.get("region")
+        if regiao is not None and regiao not in REGIOES:
+            raise ErroPlotagem(f"Região inválida na camada {ident}.")
+        plano.append({"id": ident, "ordem": indice, "tipo": tipo,
+            "conteudo": str(item.get("content", ""))[:200], "cor": cor.upper(),
+            "posicao": {"x": x, "y": y}, "tamanho": {"w": w, "h": h},
             "rotacao": float(rotacao) % 360, "confianca": confianca,
-            "sobrepoe": list(sobrepoe), "estado": "pendente",
-        })
+            "regiao": regiao, "sobrepoe": list(sobrepoe), "estado": "pendente"})
     conhecidos = {c["id"] for c in plano}
     for camada in plano:
         camada["sobrepoe"] = [v for v in camada["sobrepoe"] if v in conhecidos and v != camada["id"]]
@@ -85,7 +76,6 @@ def validar_referencia(referencia):
 
 @dataclass
 class MotorPlotagem:
-    """Gerencia plano, progresso e controles de sessão sem tocar no jogo."""
     referencia: dict
     camadas: list[dict] = field(init=False)
     estado: str = field(default="pronto", init=False)
@@ -99,15 +89,14 @@ class MotorPlotagem:
 
     def status(self):
         with self._lock:
-            return {
-                "estado": self.estado, "total": len(self.camadas),
+            return {"estado": self.estado, "total": len(self.camadas),
                 "concluidas": sum(c["estado"] == "concluida" for c in self.camadas),
                 "atual": self.camadas[self.atual]["id"] if self.atual < len(self.camadas) else None,
-                "camadas": [dict(c) for c in self.camadas],\n                "pintura_base": self.referencia.get("paint_color"),\n                "escopo": ["pintura", "vinyls"],
-                "historico": [dict(e) for e in self.historico[-30:]],
+                "camadas": [dict(c) for c in self.camadas],
+                "pintura_base": self.referencia.get("paint_color"),
+                "escopo": ["pintura", "vinyls"], "lados": self.referencia.get("bilateral"),
                 "execucao_habilitada": False,
-                "aviso": "Plano preparado. Gestos automáticos bloqueados até calibrar e validar os controles reais do editor CPM.",
-            }
+                "aviso": "Plano bilateral preparado; execução aguarda calibração dos controles e validação da câmera."}
 
     def iniciar(self):
         with self._lock:
