@@ -12,6 +12,7 @@ import android.os.Looper
 import android.view.Gravity
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityWindowInfo
 import android.widget.Button
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -40,16 +41,25 @@ class GestosService : AccessibilityService() {
     }
 
     fun pacoteNaFrente(): String {
-        // Primeiro tenta a janela focada; alguns jogos retornam null nesse caminho.
-        rootInActiveWindow?.packageName?.toString()?.takeIf { it.isNotBlank() }?.let { return it }
-        // Depois consulta as janelas ativas disponibilizadas pelo serviço.
+        // Prioriza a janela ativa do tipo APPLICATION. A janela flutuante de
+        // acessibilidade do próprio LunderCode não pode mascarar o jogo.
         try {
-            windows.firstOrNull { it.isActive }?.root?.packageName?.toString()
+            val janelaAplicativoAtiva = windows.firstOrNull {
+                it.isActive && it.type == AccessibilityWindowInfo.TYPE_APPLICATION
+            }
+            janelaAplicativoAtiva?.root?.packageName?.toString()
                 ?.takeIf { it.isNotBlank() }?.let { return it }
         } catch (_: Exception) {
             // Alguns fabricantes restringem a enumeração de janelas.
         }
-        // Último recurso: pacote do evento mais recente de mudança de janela.
+
+        // Alguns jogos com SurfaceView não fornecem uma raiz de janela ativa.
+        // Só retorna o pacote se a raiz realmente o identificar.
+        rootInActiveWindow?.packageName?.toString()
+            ?.takeIf { it.isNotBlank() }?.let { return it }
+
+        // Último recurso: evento mais recente, que também é atualizado quando
+        // o usuário volta para a janela do LunderCode.
         return ultimoPacoteDeJanela
     }
 
