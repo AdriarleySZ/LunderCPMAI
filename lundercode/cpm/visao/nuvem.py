@@ -23,9 +23,10 @@ VISTAS = {
 PEDIDO_CARRO = (
     "Analise esta captura do Car Parking Multiplayer. Identifique somente partes realmente visíveis. "
     "Use esquerda/direita do ponto de vista do motorista. Responda SOMENTE JSON válido neste formato: "
-    '{"vista":"lateral_esquerda|lateral_direita|frente|traseira|topo|desconhecida",'
-    '"regioes":[{"nome":"lateral_esquerda|lateral_direita|capo|teto|porta_malas|'
-    'para_choque_dianteiro|para_choque_traseiro","parcial":false,'
+    'Valores permitidos para vista: lateral_esquerda, lateral_direita, frente, traseira, topo ou desconhecida. '
+    'Valores permitidos para nome: lateral_esquerda, lateral_direita, capo, teto, porta_malas, '
+    'para_choque_dianteiro ou para_choque_traseiro. Exemplo válido: '
+    '{"vista":"lateral_esquerda","regioes":[{"nome":"lateral_esquerda","parcial":false,'
     '"caixa":[0.1,0.2,0.8,0.7],"confianca":0.0}]}. '
     "Caixas normalizadas em relação à imagem inteira. Omita regiões encobertas. "
     "Não adivinhe a lateral; use desconhecida se não tiver certeza."
@@ -36,10 +37,12 @@ PEDIDO_PLOT = (
     "vehicle_side indica a lateral vista do ponto de vista do motorista. "
     "region deve indicar a parte da carroceria; position e size são relativos à caixa dessa região, entre 0 e 1. "
     "A ordem de elements é do fundo para a frente. Formato: "
-    '{"vehicle_side":"left|right|hood|roof|rear|unknown","paint_color":"#RRGGBB",'
-    '"elements":[{"type":"text|logo|shape|sticker","content":"texto ou descrição",'
-    '"region":"lateral_esquerda|lateral_direita|capo|teto|porta_malas|'
-    'para_choque_dianteiro|para_choque_traseiro",'
+    'Valores permitidos para vehicle_side: left, right, hood, roof, rear ou unknown. '
+    'Valores permitidos para type: text, logo, shape ou sticker. '
+    'Valores permitidos para region: lateral_esquerda, lateral_direita, capo, teto, porta_malas, '
+    'para_choque_dianteiro ou para_choque_traseiro. Exemplo válido: '
+    '{"vehicle_side":"left","paint_color":"#RRGGBB",'
+    '"elements":[{"type":"sticker","content":"descrição","region":"lateral_esquerda",'
     '"color":"#RRGGBB","position":{"x":0.5,"y":0.5},'
     '"size":{"w":0.2,"h":0.1},"rotation":0,"confidence":0.8}]}'
 )
