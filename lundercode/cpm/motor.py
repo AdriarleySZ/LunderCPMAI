@@ -103,7 +103,7 @@ class MotorPlotagem:
                 "estado": self.estado, "total": len(self.camadas),
                 "concluidas": sum(c["estado"] == "concluida" for c in self.camadas),
                 "atual": self.camadas[self.atual]["id"] if self.atual < len(self.camadas) else None,
-                "camadas": [dict(c) for c in self.camadas],
+                "camadas": [dict(c) for c in self.camadas],\n                "pintura_base": self.referencia.get("paint_color"),\n                "escopo": ["pintura", "vinyls"],
                 "historico": [dict(e) for e in self.historico[-30:]],
                 "execucao_habilitada": False,
                 "aviso": "Plano preparado. Gestos automáticos bloqueados até calibrar e validar os controles reais do editor CPM.",
