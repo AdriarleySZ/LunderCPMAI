@@ -5,20 +5,23 @@ from lundercode.cpm.vinyls import ErroVinyls, deslizar_catalogo
 
 class Driver:
     def __init__(self, frente=True, resultado=True):
-        self.frente, self.resultado, self.gestos = frente, resultado, []
+        self.frente, self.resultado, self.gestos, self.frame = frente, resultado, [], 0
+
+    def assinatura_quadro(self, faixa): return [self.frame] * (48 * 27)
 
     def status(self):
         return {"cpm_na_frente": self.frente}
 
     def gesto(self, *args):
         self.gestos.append(args)
+        self.frame += 8
         return self.resultado
 
 
 def test_desliza_para_esquerda_dentro_do_catalogo_inferior():
     d = Driver()
     r = deslizar_catalogo(d, [0.08, 0.72, 0.92, 0.91], "esquerda")
-    assert r["ok"] is True
+    assert r["ok"] is True and r["validacao_visual"]["mudou"]
     x1, y1, x2, y2, ms = d.gestos[0]
     assert x1 > x2
     assert y1 == y2
