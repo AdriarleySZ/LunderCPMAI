@@ -10,6 +10,8 @@ from .telas import PALAVRAS, Reconhecedor, assinatura, semelhanca
 from .templates import Templates
 from ..motor import MotorPlotagem
 from ..veiculos import adaptar_plot as adaptar_veiculo_plot
+from ..vinyls import deslizar_catalogo
+
 
 ultimo = {}
 ocupado = threading.Lock()   # uma análise por vez
@@ -47,7 +49,7 @@ def _carroceria(gemini, img):
     antes = vista_anterior.get("v")
     mudou = None if antes is None else (antes[0] != r["vista"] or semelhanca(antes[1], sig) < .85)
     vista_anterior["v"] = (r["vista"], sig)
-    return {**r, "perspectiva_mudou": mudou}   # True: descarte posições anteriores
+    return {**r, "perspectiva_mudou": mudou}
 
 
 def _depois(driver):
@@ -55,7 +57,7 @@ def _depois(driver):
         if not driver.status()["cpm_na_frente"]:
             raise ValueError("O Car Parking não estava na frente.")
         ultimo.update(resultado=_analisar(_imagem({}, driver), driver))
-    except Exception as e:   # roda em segundo plano: a falha vira resultado
+    except Exception as e:
         ultimo.update(resultado=selo({"erro": str(e)}, 0))
 
 
@@ -90,6 +92,12 @@ def _acao(nome, corpo, driver, gemini):
         img = _imagem(corpo, driver)
         Reconhecedor(pasta_dados() / "cpm-telas.json").calibrar(corpo.get("rotulo"), img, ocr(jpg(img), driver))
         return {"ok": True, "calibrado": corpo.get("rotulo")}
+    if nome == "deslizar_catalogo_vinyls":
+        if corpo.get("confirmar_tela_vinyls") is not True:
+            raise ValueError("Confirme que o editor Vinyls está aberto antes de deslizar.")
+        return deslizar_catalogo(driver, corpo.get("faixa_catalogo"),
+                                 corpo.get("direcao", "esquerda"),
+                                 corpo.get("duracao_ms", 420))
     if nome == "preparar_plot":
         global motor_plotagem, ultima_referencia_plot
         if corpo.get("permitir_nuvem") is not True:
