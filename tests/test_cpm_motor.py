@@ -59,6 +59,12 @@ class TesteMotorPlotagem(unittest.TestCase):
         self.assertEqual(estado["atual"], "e1")
         self.assertEqual(motor.historico[-1]["motivo"], "calibracao_editor_ausente")
 
+    def test_pausa_e_retomada_do_plano(self):
+        motor = MotorPlotagem(referencia(camada()))
+        self.assertEqual(motor.iniciar()["estado"], "bloqueado")
+        self.assertEqual(motor.pausar()["estado"], "pausado")
+        self.assertEqual(motor.iniciar()["estado"], "bloqueado")
+
     def test_cancelamento_e_idempotente(self):
         motor = MotorPlotagem(referencia(camada()))
         self.assertEqual(motor.cancelar()["estado"], "cancelado")
