@@ -8,10 +8,13 @@ from . import nuvem
 from .base import abrir, jpg, ocr, selo
 from .telas import PALAVRAS, Reconhecedor, assinatura, semelhanca
 from .templates import Templates
+from ..motor import MotorPlotagem
 
 ultimo = {}
 ocupado = threading.Lock()   # uma análise por vez
 vista_anterior = {}
+motor_plotagem = None
+trava_plotagem = threading.RLock()
 
 
 def _imagem(corpo, driver):
@@ -85,6 +88,30 @@ def _acao(nome, corpo, driver, gemini):
         img = _imagem(corpo, driver)
         Reconhecedor(pasta_dados() / "cpm-telas.json").calibrar(corpo.get("rotulo"), img, ocr(jpg(img), driver))
         return {"ok": True, "calibrado": corpo.get("rotulo")}
+    if nome == "preparar_plot":
+        global motor_plotagem
+        if corpo.get("permitir_nuvem") is not True:
+            raise ValueError("Marque a permissão para enviar a imagem ao Gemini.")
+        if not corpo.get("imagem"):
+            raise ValueError("Escolha a imagem de referência do plot.")
+        referencia = nuvem.analisar_referencia(gemini, _imagem(corpo, driver))
+        with trava_plotagem:
+            motor_plotagem = MotorPlotagem(referencia)
+            estado = motor_plotagem.status()
+        return {"referencia": referencia, "plot": estado}
+    if nome in ("status_plot", "comecar_plot", "pausar_plot", "cancelar_plot"):
+        with trava_plotagem:
+            if motor_plotagem is None:
+                raise ValueError("Nenhum plano foi preparado. Gere primeiro o plano do plot.")
+            if nome == "comecar_plot":
+                estado = motor_plotagem.iniciar()
+            elif nome == "pausar_plot":
+                estado = motor_plotagem.pausar()
+            elif nome == "cancelar_plot":
+                estado = motor_plotagem.cancelar()
+            else:
+                estado = motor_plotagem.status()
+            return {"plot": estado}
     if nome in ("carroceria", "referencia"):
         if corpo.get("permitir_nuvem") is not True:
             raise ValueError("Marque a permissão para enviar a imagem ao Gemini.")
