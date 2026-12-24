@@ -55,3 +55,12 @@ O fluxo de adaptação é:
 A adaptação é recusada quando não há região identificada, quando a vista é desconhecida ou quando uma camada não tem região compatível. Não há dimensões fixas presumidas para o S12 ou R35: as caixas vêm da análise da imagem enviada. Perspectiva, curvatura da carroceria e proporção de cada adesivo ainda exigem validação visual no jogo.
 
 A interface oferece origem/destino e imagem do veículo de destino. A imagem é enviada ao Gemini somente após a permissão explícita já usada pelo fluxo de análise.
+
+## Escopo de personalização no CPM
+
+O agente deve limitar a personalização do veículo a duas áreas do jogo:
+
+- **Pintura:** identificar a cor base da carroceria na referência e preparar a cor HEX para a etapa de pintura.
+- **VINYLS:** escolher adesivos, aplicar cor HEX e posicionar, redimensionar (horizontal/vertical), girar e confirmar as camadas na ordem correta.
+
+Não navegar nem executar alterações em rodas, suspensão, motor, tuning, body kit ou outras categorias. As capturas fornecidas mostram os controles do editor Vinyls: catálogo, seleção de camada, movimento, escala, rotação, seletor de cor e confirmação. Os gestos e coordenadas reais desses controles ainda precisam ser calibrados no dispositivo antes de habilitar execução automática. Qualquer botão que possa gastar dinheiro/moeda do jogo deve exigir aprovação manual explícita.
