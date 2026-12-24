@@ -3,6 +3,8 @@ package one.lunder.app.cpm
 import android.app.Activity
 import android.content.Intent
 import android.media.projection.MediaProjectionManager
+import android.media.projection.MediaProjectionConfig
+import android.os.Build
 import android.os.Bundle
 import androidx.core.content.ContextCompat
 
@@ -13,7 +15,12 @@ class ConsentimentoActivity : Activity() {
         if (savedInstanceState == null) {
             val m = getSystemService(MediaProjectionManager::class.java)
             @Suppress("DEPRECATION")
-            startActivityForResult(m.createScreenCaptureIntent(), 1)
+            val pedido = if (Build.VERSION.SDK_INT >= 34) {
+                m.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
+            } else {
+                m.createScreenCaptureIntent()
+            }
+            startActivityForResult(pedido, 1)
         }
     }
 
