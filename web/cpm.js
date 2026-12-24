@@ -55,6 +55,7 @@ async function api(corpo){
     saida.textContent=JSON.stringify(d,null,2);
     if(d.plot)mostrarPlot(d.plot);
   if(d.preview_image&&!d.calibracao)mostrarPreviewLado(d);
+  if(d.preview_image&&d.calibracao)mostrarCapturaEditor(d);
     if(d.estado)statusEl.textContent=JSON.stringify(d,null,2);
     if(d.erro){plotStatus.textContent='Atenção: '+d.erro;if(calStatus)calStatus.textContent=d.erro;}
     const visual=d.validacao_visual||d.movimento?.validacao_visual||d.ajuste_zoom?.historico?.at(-1)?.gesto?.validacao_visual;
