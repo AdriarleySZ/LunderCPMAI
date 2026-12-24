@@ -105,3 +105,19 @@ A API valida limites, separação entre as duas faixas, dimensões da captura e 
 O ajuste da segunda lateral não é mais apenas o espelhamento geométrico inicial: ele usa a caixa detectada na captura da nova perspectiva. Se a lateral ou a confiança não forem reconhecidas, a atualização é recusada.
 
 **Ainda não habilita o motor de execução completa.** A calibração da câmera e do catálogo não substitui a identificação dos controles internos de pintura, seleção de Vinyl, cor HEX, escala, rotação, posição e confirmação. Esses controles precisam de capturas reais e testes por etapa no Moto G54. O workflow `Testes CPM AI` executa os testes Python focados no motor, visão, bilateralidade e calibração.
+
+
+## Zoom automático e reenquadramento para precisão
+
+Foi adicionado gesto multitouch real de pinça no Android (dois dedos simultâneos), exposto ao Python como `driver.pinch`. A função `lundercode/cpm/zoom.py`:
+- detecta a caixa da lateral na captura atual;
+- calcula quanto da área calibrada a carroceria ocupa;
+- amplia se o carro estiver pequeno e reduz se estiver grande;
+- executa uma pinça limitada dentro da área central da câmera;
+- captura novamente e pede nova análise visual após cada ajuste;
+- para quando a ocupação entra na faixa-alvo ou interrompe após no máximo quatro ajustes;
+- recusa lateral inesperada, baixa confiança, carro fora da área e falha do gesto Android.
+
+A ação `ajustar_zoom_enquadramento` permite testar o enquadramento isoladamente. A ação `validar_lado_oposto` agora aplica esse reenquadramento automaticamente antes de recalcular as posições das camadas clonadas. A interface tem o botão **AJUSTAR ZOOM AUTOMATICAMENTE** e exibe a captura resultante.
+
+A pinça não move nem redimensiona adesivos diretamente. Ela melhora a visualização da carroceria; em seguida, a visão detecta novamente os limites e a projeção das camadas é recalculada. O APK precisa incluir a nova ponte multitouch e o gesto ainda deve ser testado no CPM real antes de liberar a execução dos Vinyls.
