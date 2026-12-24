@@ -9,11 +9,12 @@ def ref(side="left"):
 
 def test_cria_segundo_lado_espelhando_posicao_sem_inverter_texto():
     r=criar_plano_dois_lados(ref())
-    e=r["elements"][1]
-    assert e["region"]=="lateral_direita"
-    assert e["position"]["x"]==0.8
-    assert e["content"]=="logo"
-    assert e["bilateral"] if "bilateral" in e else r["bilateral"]["requires_second_side_capture"]
+    assert len(r["elements"])==2
+    original,copia=r["elements"]
+    assert original["region"]=="lateral_esquerda"
+    assert copia["region"]=="lateral_direita"
+    assert copia["position"]["x"]==0.8 and copia["content"]=="logo"
+    assert r["bilateral"]["requires_second_side_capture"]
 
 def test_origem_direita_gera_esquerda():
     r=criar_plano_dois_lados(ref("right"))
