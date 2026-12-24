@@ -25,6 +25,7 @@ def mover_camera_lateral(driver, faixa, direcao="esquerda", duracao_ms=650):
         raise ErroCamera("A faixa precisa ficar na área central do carro, fora do catálogo inferior.")
     if not driver.status().get("cpm_na_frente"):
         raise ErroCamera("O Car Parking precisa estar em primeiro plano.")
+    antes = capturar_assinatura(driver, faixa)
     y = (y1+y2)/2
     margem = min(0.05, (x2-x1)*0.15)
     esquerda, direita = x1+margem, x2-margem
@@ -32,6 +33,7 @@ def mover_camera_lateral(driver, faixa, direcao="esquerda", duracao_ms=650):
     ok = driver.gesto(inicio, y, fim, y, duracao_ms)
     if not ok:
         raise ErroCamera("O Android não confirmou o movimento da câmera; execução interrompida.")
-    return {"ok": True, "acao": "mover_camera_lateral", "direcao": direcao,
-            "faixa": [x1,y1,x2,y2], "duracao_ms": duracao_ms,
-            "requer_confirmacao_visual": True}
+    visual = validar_mudanca_visual(driver, faixa, antes)
+    return {"ok": bool(visual["verificado"] and visual["mudou"]), "acao": "mover_camera_lateral",
+            "direcao": direcao, "faixa": [x1,y1,x2,y2], "duracao_ms": duracao_ms,
+            "validacao_visual": visual}
