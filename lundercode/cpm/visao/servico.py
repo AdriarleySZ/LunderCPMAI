@@ -174,7 +174,6 @@ def _acao(nome, corpo, driver, gemini):
         return {"referencia": ajustada, "carroceria_lado_oposto": carroceria,
                 "plot": estado, "execucao_habilitada": False}
     if nome == "adaptar_plot":
-        global motor_plotagem, ultima_referencia_plot
         if corpo.get("permitir_nuvem") is not True:
             raise ValueError("Marque a permissão para enviar a imagem do veículo ao Gemini.")
         if not corpo.get("imagem_destino"):
