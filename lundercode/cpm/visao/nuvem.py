@@ -79,24 +79,65 @@ def _01(v):
     return v
 
 
+def _alias_vista(valor):
+    aliases = {'left':'lateral_esquerda','left_side':'lateral_esquerda','side_left':'lateral_esquerda',
+               'right':'lateral_direita','right_side':'lateral_direita','side_right':'lateral_direita',
+               'front':'frente','rear':'traseira','back':'traseira','top':'topo',
+               'unknown':'desconhecida','unknown_view':'desconhecida'}
+    chave = str(valor or '').strip().lower().replace('-', '_').replace(' ', '_')
+    return aliases.get(chave, chave)
+
+def _alias_regiao(valor):
+    aliases = {'left':'lateral_esquerda','left_side':'lateral_esquerda','side_left':'lateral_esquerda',
+               'right':'lateral_direita','right_side':'lateral_direita','side_right':'lateral_direita',
+               'hood':'capo','bonnet':'capo','roof':'teto','trunk':'porta_malas','boot':'porta_malas',
+               'front_bumper':'para_choque_dianteiro','rear_bumper':'para_choque_traseiro'}
+    chave = str(valor or '').strip().lower().replace('-', '_').replace(' ', '_')
+    return aliases.get(chave, chave)
+
+def _caixa_regiao(regiao):
+    caixa = regiao.get('caixa', regiao.get('bbox', regiao.get('bounding_box')))
+    if isinstance(caixa, dict):
+        caixa = [caixa.get(k) for k in ('x1','y1','x2','y2')]
+    if not isinstance(caixa, (list, tuple)) or len(caixa) != 4:
+        raise ValueError
+    valores = [float(v) for v in caixa]
+    if max(valores) > 1 and min(valores) >= 0 and max(valores) <= 100:
+        valores = [v / 100 for v in valores]
+    x1, y1, x2, y2 = valores
+    if not (0 <= x1 < x2 <= 1 and 0 <= y1 < y2 <= 1):
+        raise ValueError
+    if (x2-x1) * (y2-y1) < 0.0005:
+        raise ValueError
+    return [x1, y1, x2, y2]
+
 def carroceria(texto):
     d, regioes = extrair(texto), []
-    vista = d.get("vista") if d.get("vista") in VISTAS else "desconhecida"
-    for r in d.get("regioes") or []:
+    vista = _alias_vista(d.get('vista', d.get('view', d.get('vehicle_side', d.get('side')))))
+    if vista not in VISTAS:
+        vista = 'desconhecida'
+    entradas = d.get('regioes', d.get('regions', d.get('body_regions', []))) or []
+    if isinstance(entradas, dict):
+        entradas = [{'nome': nome, **(valor if isinstance(valor, dict) else {'caixa': valor})} for nome, valor in entradas.items()]
+    for r in entradas:
         try:
-            x1, y1, x2, y2 = map(_01, r["caixa"])
-            nome = r["nome"]
-            if nome in VISTAS.get(vista, ()) and x1 < x2 and y1 < y2:
-                regioes.append(selo({"nome": nome, "caixa": [x1, y1, x2, y2],
-                                     "visibilidade": "parcial" if r.get("parcial") else "visivel"},
-                                    min(TETO, _01(r["confianca"]))))
-        except (KeyError, TypeError, ValueError):
+            nome = _alias_regiao(r.get('nome', r.get('name', r.get('region', ''))))
+            caixa = _caixa_regiao(r)
+            confianca = _01(r.get('confianca', r.get('confidence', r.get('score', 0.5))))
+            parcial = r.get('parcial', r.get('partial', False)) is True
+            if nome in VISTAS.get(vista, ()) and confianca >= 0.35:
+                regioes.append(selo({'nome': nome, 'caixa': caixa, 'visibilidade': 'parcial' if parcial else 'visivel'}, min(TETO, confianca)))
+        except (AttributeError, KeyError, TypeError, ValueError):
             continue
-    vistas = {r["nome"] for r in regioes}
-    return selo({"vista": vista, "regioes": regioes,
-                 "nao_visiveis": [n for n in REGIOES if n not in vistas]},
-                min((r["confianca"] for r in regioes), default=0))
-
+    unicas = {}
+    for r in regioes:
+        anterior = unicas.get(r['nome'])
+        if anterior is None or r['confianca'] > anterior['confianca']:
+            unicas[r['nome']] = r
+    regioes = list(unicas.values())
+    vistas = {r['nome'] for r in regioes}
+    return selo({'vista': vista, 'regioes': regioes, 'nao_visiveis': [n for n in REGIOES if n not in vistas]},
+                min((r['confianca'] for r in regioes), default=0))
 
 def _cruza(a, b):
     return all(abs(a["position"][p] - b["position"][p]) * 2 < a["size"][s] + b["size"][s]
