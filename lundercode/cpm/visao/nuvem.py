@@ -214,7 +214,7 @@ def editor(texto):
     except (TypeError, ValueError):
         raise ValueError("O Gemini não conseguiu localizar as duas áreas do editor.") from None
     if confianca_camera < 0.85 or confianca_catalogo < 0.85:
-        raise ValueError("Confiança mínima de 0,85 não atingida para câmera e catálogo. Nenhuma calibração foi salva.")
+        raise ValueError("Confiança insuficiente: câmera e catálogo precisam atingir confiança mínima de 0,85. Nenhuma calibração foi salva.")
     return {"faixa_camera": camera, "faixa_catalogo": catalogo,
             "confianca_camera": confianca_camera, "confianca_catalogo": confianca_catalogo}
 
