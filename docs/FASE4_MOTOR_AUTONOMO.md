@@ -83,3 +83,25 @@ O gesto Android já usa a API de acessibilidade `dispatchGesture`. A navegação
 Por padrão, `preparar_plot` cria camadas para os dois lados quando a imagem identifica claramente uma lateral. A posição horizontal é espelhada para a lateral oposta, mas texto e logotipos não têm seus caracteres invertidos para permanecerem legíveis. O segundo lado exige captura e revisão da câmera real antes da execução, pois perspectiva, curvas e diferenças de carroceria podem exigir ajuste.
 
 A ação `mover_camera_lateral` usa um gesto calibrado na área central do carro, separado do gesto horizontal da faixa inferior de Vinyls. A faixa deve ser calibrada com captura real; o sentido da rotação precisa ser confirmado no aparelho. Após mover a câmera, o sistema deve capturar e reconhecer a nova vista antes de prosseguir. A execução de plotagem permanece bloqueada até essa validação.
+
+
+## Calibração guiada e validação bilateral (implementação)
+
+A interface agora permite carregar uma captura do editor CPM e marcar separadamente:
+- a área central usada para girar a câmera;
+- a faixa inferior usada para navegar no catálogo Vinyls.
+
+A API valida limites, separação entre as duas faixas, dimensões da captura e confirmação explícita. A calibração é salva em `cpm-calibracao-editor.json`, mas permanece com `gestos_liberados=false` até os testes no aparelho.
+
+### Testes no dispositivo
+
+1. Abra o editor do carro e carregue uma captura real nessa seção.
+2. Marque a área da câmera e a faixa inferior Vinyls, sem sobreposição.
+3. Salve a calibração e confira o estado.
+4. Teste o deslize de Vinyls com a tela Vinyls aberta.
+5. Teste o giro horizontal com a lateral atual informada. A API captura a nova tela e o Gemini precisa reconhecer a lateral oposta com confiança mínima de 0,75.
+6. Com a lateral oposta visível, use **CAPTURAR E AJUSTAR O SEGUNDO LADO**. A visão delimita a carroceria na nova perspectiva e reposiciona as camadas clonadas dentro dessa região. A revisão visual continua obrigatória.
+
+O ajuste da segunda lateral não é mais apenas o espelhamento geométrico inicial: ele usa a caixa detectada na captura da nova perspectiva. Se a lateral ou a confiança não forem reconhecidas, a atualização é recusada.
+
+**Ainda não habilita o motor de execução completa.** A calibração da câmera e do catálogo não substitui a identificação dos controles internos de pintura, seleção de Vinyl, cor HEX, escala, rotação, posição e confirmação. Esses controles precisam de capturas reais e testes por etapa no Moto G54. O workflow `Testes CPM AI` executa os testes Python focados no motor, visão, bilateralidade e calibração.
