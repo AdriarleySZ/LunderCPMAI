@@ -130,6 +130,9 @@ def _acao(nome, corpo, driver, gemini):
         faixa = corpo.get("faixa_camera") or (calibracao or {}).get("faixa_camera")
         movimento = mover_camera_lateral(driver, faixa, corpo.get("direcao", "esquerda"),
                                          corpo.get("duracao_ms", 650))
+        if not movimento.get("validacao_visual", {}).get("mudou"):
+            detalhe = movimento.get("validacao_visual", {}).get("motivo", "Mudança visual não confirmada.")
+            raise ValueError("CÂMERA NÃO VALIDADA: " + detalhe + " Ajuste a área azul para cobrir somente a visualização do carro e repita.")
         time.sleep(1.0)
         img = _imagem({}, driver)
         vista = nuvem.analisar_carroceria(gemini, img)
@@ -143,8 +146,12 @@ def _acao(nome, corpo, driver, gemini):
             raise ValueError("Confirme que o editor Vinyls está aberto antes de deslizar.")
         calibracao = carregar_calibracao(pasta_dados() / "cpm-calibracao-editor.json")
         faixa = corpo.get("faixa_catalogo") or (calibracao or {}).get("faixa_catalogo")
-        return deslizar_catalogo(driver, faixa, corpo.get("direcao", "esquerda"),
-                                 corpo.get("duracao_ms", 420))
+        resultado = deslizar_catalogo(driver, faixa, corpo.get("direcao", "esquerda"),
+                                     corpo.get("duracao_ms", 420))
+        if not resultado.get("validacao_visual", {}).get("mudou"):
+            detalhe = resultado.get("validacao_visual", {}).get("motivo", "Mudança visual não confirmada.")
+            raise ValueError("CATÁLOGO VINYLS NÃO VALIDADO: " + detalhe + " Refaça a marcação roxa sobre os itens do catálogo.")
+        return resultado
     if nome == "preparar_plot":
         if corpo.get("permitir_nuvem") is not True:
             raise ValueError("Marque a permissão para enviar a imagem ao Gemini.")
