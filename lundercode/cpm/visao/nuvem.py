@@ -27,7 +27,7 @@ PEDIDO_CARRO = (
     'Valores permitidos para nome: lateral_esquerda, lateral_direita, capo, teto, porta_malas, '
     'para_choque_dianteiro ou para_choque_traseiro. Exemplo válido: '
     '{"vista":"lateral_esquerda","regioes":[{"nome":"lateral_esquerda","parcial":false,'
-    '"caixa":[0.1,0.2,0.8,0.7],"confianca":0.0}]}. '
+    '"caixa":[0.1,0.2,0.8,0.7],"confianca":0.9}]}. '
     "Caixas normalizadas em relação à imagem inteira. Omita regiões encobertas. "
     "Não adivinhe a lateral; use desconhecida se não tiver certeza."
 )
