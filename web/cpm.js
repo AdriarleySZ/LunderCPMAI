@@ -89,3 +89,82 @@ tela.addEventListener('pointermove',e=>{
 tela.addEventListener('pointerup',()=>{inicio=null;});
 tela.addEventListener('pointercancel',()=>{inicio=null;});
 api();
+
+
+// Calibração geométrica baseada em captura real do editor.
+const calCanvas=document.getElementById('cal-canvas');
+const calCtx=calCanvas?.getContext('2d');
+const calFile=document.getElementById('img-calibracao');
+const calModo=document.getElementById('cal-modo');
+const calStatus=document.getElementById('cal-status');
+let calFoto=null,calInicio=null,calCaixa=null;
+const calCaixas={camera:null,catalogo:null};
+function desenharCal(){
+  if(!calFoto||!calCtx)return;
+  calCtx.drawImage(calFoto,0,0);
+  for(const [nome,cor] of [['camera','#60a5fa'],['catalogo','#c084fc']]){
+    const b=calCaixas[nome];if(!b)continue;
+    calCtx.strokeStyle=cor;calCtx.lineWidth=Math.max(3,calCanvas.width/300);
+    calCtx.strokeRect(b[0]*calCanvas.width,b[1]*calCanvas.height,(b[2]-b[0])*calCanvas.width,(b[3]-b[1])*calCanvas.height);
+    calCtx.fillStyle=cor;calCtx.font='bold '+Math.max(16,calCanvas.width/45)+'px system-ui';
+    calCtx.fillText(nome==='camera'?'CÂMERA':'VINYLS',b[0]*calCanvas.width+5,b[1]*calCanvas.height+22);
+  }
+}
+calFile?.addEventListener('change',async e=>{
+  calCaixas.camera=null;calCaixas.catalogo=null;calInicio=null;
+  if(!e.target.files[0])return;
+  calFoto=await createImageBitmap(e.target.files[0]);
+  calCanvas.width=calFoto.width;calCanvas.height=calFoto.height;desenharCal();
+  calStatus.textContent='Captura carregada ('+calFoto.width+'×'+calFoto.height+'). Marque as duas áreas.';
+});
+function pontoCal(e){
+  const r=calCanvas.getBoundingClientRect();
+  return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))];
+}
+calCanvas?.addEventListener('pointerdown',e=>{
+  if(!calFoto)return;calInicio=pontoCal(e);calCanvas.setPointerCapture(e.pointerId);
+});
+calCanvas?.addEventListener('pointermove',e=>{
+  if(!calInicio)return;
+  const [x,y]=pontoCal(e),[a,b]=calInicio;
+  calCaixa=[Math.min(a,x),Math.min(b,y),Math.max(a,x),Math.max(b,y)];
+  desenharCal();calCtx.strokeStyle='#facc15';calCtx.lineWidth=Math.max(3,calCanvas.width/250);
+  calCtx.strokeRect(calCaixa[0]*calCanvas.width,calCaixa[1]*calCanvas.height,(calCaixa[2]-calCaixa[0])*calCanvas.width,(calCaixa[3]-calCaixa[1])*calCanvas.height);
+});
+calCanvas?.addEventListener('pointerup',()=>{
+  if(!calInicio||!calCaixa)return;
+  const nome=calModo.value;calCaixas[nome]=calCaixa.slice();calInicio=null;calCaixa=null;desenharCal();
+  calStatus.textContent='Área '+nome+' marcada. '+(calCaixas.camera&&calCaixas.catalogo?'As duas áreas estão marcadas.':'Marque a outra área.');
+});
+calCanvas?.addEventListener('pointercancel',()=>{calInicio=null;calCaixa=null;});
+document.querySelectorAll('button[data-cal]').forEach(b=>b.addEventListener('click',async()=>{
+  const acao=b.dataset.cal;
+  if(acao==='limpar'){
+    calCaixas[calModo.value]=null;desenharCal();calStatus.textContent='Marcação removida: '+calModo.value;return;
+  }
+  if(acao==='salvar'){
+    if(!calFoto||!calCaixas.camera||!calCaixas.catalogo){calStatus.textContent='Envie a captura e marque as duas áreas.';return;}
+    if(!document.getElementById('cal-confirmo').checked){calStatus.textContent='Confirme que as áreas estão corretas.';return;}
+    const f=calFile.files[0],imagem=await new Promise((ok,fail)=>{
+      const rd=new FileReader();rd.onload=()=>ok(rd.result.split(',')[1]);rd.onerror=fail;rd.readAsDataURL(f);
+    });
+    await api({acao:'calibrar_faixas_editor',imagem,faixa_camera:calCaixas.camera,faixa_catalogo:calCaixas.catalogo,confirmar_calibracao:true});
+    return;
+  }
+  if(acao==='status'){await api({acao:'status_calibracao_editor'});return;}
+  if(acao==='camera'){
+    if(!document.getElementById('nuvem').checked){calStatus.textContent='Autorize o envio da captura ao Gemini na seção Referência.';return;}
+    if(!confirm('Confirma que o editor do carro está aberto e que posso fazer um movimento horizontal de teste?'))return;
+    await api({acao:'girar_camera_e_reconhecer',confirmar_tela_editor:true,permitir_nuvem:true,lado_atual:document.getElementById('lado-atual').value,direcao:'esquerda',duracao_ms:650});
+    return;
+  }
+  if(acao==='vinyls'){
+    if(!confirm('Confirma que a tela Vinyls está aberta? Será feito um deslize horizontal de teste no catálogo.'))return;
+    await api({acao:'deslizar_catalogo_vinyls',confirmar_tela_vinyls:true,direcao:'esquerda',duracao_ms:420});
+    return;
+  }
+  if(acao==='validar'){
+    if(!document.getElementById('nuvem').checked){calStatus.textContent='Autorize o envio da captura ao Gemini.';return;}
+    await api({acao:'validar_lado_oposto',permitir_nuvem:true});
+  }
+}));
