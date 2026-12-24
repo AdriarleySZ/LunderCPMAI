@@ -46,7 +46,7 @@ class GestosService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         val pacote = event?.packageName?.toString().orEmpty()
-        if (pacote.isNotBlank()) ultimoPacoteDeJanela = pacote
+        if (pacote.isNotBlank() && (event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || pacote == PonteCpm.PACOTE_CPM)) ultimoPacoteDeJanela = pacote
     }
 
     override fun onInterrupt() { PonteCpm.parar() }
@@ -80,9 +80,14 @@ class GestosService : AccessibilityService() {
         val lista = janelasVisiveis()
         if (lista.isEmpty()) return ""
         val apps = lista.filter { it.tipo == AccessibilityWindowInfo.TYPE_APPLICATION }
-        val cpm = apps.firstOrNull { it.pacote == PonteCpm.PACOTE_CPM } ?: return ""
-        val topoApp = apps.firstOrNull()
-        if (topoApp != null && topoApp.pacote != PonteCpm.PACOTE_CPM) return topoApp.pacote
+        if (apps.isEmpty()) return ""
+        val topoApp = apps.first()
+        if (topoApp.pacote.isNotBlank() && topoApp.pacote != PonteCpm.PACOTE_CPM) return topoApp.pacote
+        // Alguns jogos expõem uma janela sem nó raiz (SurfaceView). Nesse caso,
+        // o evento de estado da janela confirma o pacote, mas a janela ainda precisa existir.
+        if (topoApp.pacote.isBlank() && ultimoPacoteDeJanela != PonteCpm.PACOTE_CPM) return ""
+        val cpm = apps.firstOrNull { it.pacote == PonteCpm.PACOTE_CPM } ?: topoApp
+        if (cpm.pacote.isNotBlank() && cpm.pacote != PonteCpm.PACOTE_CPM) return ""
 
         val janelaCpm = cpm.limites
         val overlayEstranho = lista.any { w ->
