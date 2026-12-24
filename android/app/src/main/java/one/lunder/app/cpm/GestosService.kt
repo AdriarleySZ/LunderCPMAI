@@ -72,6 +72,30 @@ class GestosService : AccessibilityService() {
     }
 
     /**
+     * Ignora apenas a janela pequena do próprio LunderCode que flutua sobre o CPM.
+     * Uma janela própria que ocupe mais de 60% da área do jogo continua sendo
+     * considerada a primeira aplicação e, portanto, bloqueia a execução.
+     */
+    private fun primeiraJanelaAplicacao(lista: List<Janela>, cpm: Janela): Janela? {
+        val areaCpm = cpm.limites.width().toLong() * cpm.limites.height().toLong()
+        if (areaCpm <= 0L) return null
+
+        return lista.firstOrNull { janela ->
+            if (janela.tipo != AccessibilityWindowInfo.TYPE_APPLICATION) {
+                false
+            } else {
+                val areaPropria = janela.limites.width().toLong() *
+                    janela.limites.height().toLong()
+                val overlayPequenoDoLunderCode =
+                    janela.pacote == packageName &&
+                    janela.ordem != cpm.ordem &&
+                    areaPropria * 100L <= areaCpm * 60L
+                !overlayPequenoDoLunderCode
+            }
+        }
+    }
+
+    /**
      * A janela de aplicação do CPM precisa ser a primeira janela de aplicação.
      * O overlay de acessibilidade do próprio LunderCode pode ficar acima dela;
      * overlays de terceiros/identidade desconhecida que a cubram são rejeitados.
@@ -85,9 +109,7 @@ class GestosService : AccessibilityService() {
                     (it.pacote.isBlank() && ultimoPacoteDeJanela == PonteCpm.PACOTE_CPM))
         } ?: return ""
 
-        val primeiraApp = lista.firstOrNull {
-            it.tipo == AccessibilityWindowInfo.TYPE_APPLICATION
-        } ?: return ""
+        val primeiraApp = primeiraJanelaAplicacao(lista, cpm) ?: return ""
         if (primeiraApp.ordem != cpm.ordem) return primeiraApp.pacote
 
         val pacotesSistema = setOf("android", "com.android.systemui")
