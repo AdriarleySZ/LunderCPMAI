@@ -48,3 +48,10 @@ def test_carroceria_reconhece_lateral_e_caixa_visivel():
     assert r["vista"] == "lateral_direita"
     assert r["regioes"][0]["caixa"] == [0.1, 0.2, 0.9, 0.8]
     assert r["confianca"] == 0.8
+
+
+def test_prompt_aceita_carro_de_perfil_pequeno_na_imagem():
+    prompt = nuvem.PEDIDO_CARRO.lower()
+    assert "não exija zoom" in prompt
+    assert "ocupe uma parte pequena" in prompt
+    assert "parcial apenas porque o carro está distante" in prompt
