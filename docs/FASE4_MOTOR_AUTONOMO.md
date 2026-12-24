@@ -64,3 +64,15 @@ O agente deve limitar a personalização do veículo a duas áreas do jogo:
 - **VINYLS:** escolher adesivos, aplicar cor HEX e posicionar, redimensionar (horizontal/vertical), girar e confirmar as camadas na ordem correta.
 
 Não navegar nem executar alterações em rodas, suspensão, motor, tuning, body kit ou outras categorias. As capturas fornecidas mostram os controles do editor Vinyls: catálogo, seleção de camada, movimento, escala, rotação, seletor de cor e confirmação. Os gestos e coordenadas reais desses controles ainda precisam ser calibrados no dispositivo antes de habilitar execução automática. Qualquer botão que possa gastar dinheiro/moeda do jogo deve exigir aprovação manual explícita.
+
+
+## Navegação do catálogo inferior de Vinyls
+
+O módulo `lundercode/cpm/vinyls.py` implementa o gesto horizontal dedicado ao catálogo:
+- deslize para a esquerda (dedo da direita para a esquerda) para revelar os próximos adesivos;
+- deslize para a direita para retornar aos adesivos anteriores;
+- o gesto fica restrito a uma faixa normalizada calibrada na região inferior da tela;
+- recusa coordenadas fora da faixa, CPM fora de primeiro plano, falha do Android e durações fora do limite;
+- a API oferece a ação `deslizar_catalogo_vinyls`, que exige confirmação explícita de que a tela Vinyls está aberta.
+
+O gesto Android já usa a API de acessibilidade `dispatchGesture`. A navegação automática completa ainda precisa receber a faixa do catálogo calibrada a partir de uma captura real do editor no Moto G54. Não há coordenadas presumidas nem deslizes cegos; sem essa calibração, o motor de plotagem continua bloqueado.
