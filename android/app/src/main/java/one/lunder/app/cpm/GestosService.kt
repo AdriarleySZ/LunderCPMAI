@@ -15,6 +15,7 @@ import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
 import android.widget.Button
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
@@ -33,6 +34,8 @@ class GestosService : AccessibilityService() {
     private val principal = Handler(Looper.getMainLooper())
     private var botao: Button? = null
     @Volatile private var ultimoPacoteDeJanela: String = ""
+    // pacote de cada janela, para quando o jogo não expõe a árvore (root nulo)
+    private val pacotesPorJanela = ConcurrentHashMap<Int, String>()
 
     override fun onServiceConnected() {
         instancia = this
@@ -45,6 +48,10 @@ class GestosService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         val pacote = event?.packageName?.toString().orEmpty()
+        if (pacote.isNotBlank() && event != null && event.windowId >= 0 &&
+            event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+            pacotesPorJanela[event.windowId] = pacote
+        }
         if (pacote.isNotBlank() && (event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || pacote == PonteCpm.PACOTE_CPM)) ultimoPacoteDeJanela = pacote
     }
 
@@ -63,7 +70,8 @@ class GestosService : AccessibilityService() {
                 val limites = Rect()
                 w.getBoundsInScreen(limites)
                 if (limites.isEmpty) return@mapIndexedNotNull null
-                val pacote = try { w.root?.packageName?.toString().orEmpty() } catch (_: Exception) { "" }
+                val raiz = try { w.root?.packageName?.toString().orEmpty() } catch (_: Exception) { "" }
+                val pacote = raiz.ifBlank { pacotesPorJanela[w.id].orEmpty() }
                 Janela(ordem, pacote, w.type, limites)
             }
         } catch (_: Exception) {
@@ -122,6 +130,21 @@ class GestosService : AccessibilityService() {
         }
         if (sobreposicaoDeTerceiro) return ""
         return PonteCpm.PACOTE_CPM
+    }
+
+    /** Texto para a tela do CPM AI: o que o serviço enxerga agora. */
+    fun diagnostico(): String {
+        val t = Point()
+        @Suppress("DEPRECATION")
+        getSystemService(WindowManager::class.java).defaultDisplay.getRealSize(t)
+        val tela = (t.x.toLong() * t.y).coerceAtLeast(1L)
+        val linhas = janelasVisiveis().map {
+            val tipo = if (it.tipo == AccessibilityWindowInfo.TYPE_APPLICATION) "app" else "tipo ${it.tipo}"
+            val area = it.limites.width().toLong() * it.limites.height() * 100 / tela
+            "${it.ordem}. ${it.pacote.ifBlank { "desconhecido" }} ($tipo, $area% da tela)"
+        }
+        return (listOf("Resultado: ${pacoteNaFrente().ifBlank { "nada reconhecido" }}",
+            "Esperado: ${PonteCpm.PACOTE_CPM}", "Último app: $ultimoPacoteDeJanela") + linhas).joinToString("\n")
     }
 
     private fun cruzaRetangulo(x1: Float, y1: Float, x2: Float, y2: Float, r: Rect): Boolean {
