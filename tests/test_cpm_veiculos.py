@@ -45,6 +45,19 @@ class TesteAdaptacaoParaImagem(unittest.TestCase):
         with self.assertRaises(ErroAdaptacao):
             adaptar_plot(self.plot, {"regioes": []})
 
+    def test_rodas_espelham_carro_virado_ao_contrario(self):
+        plot = {"source": {"width": 736, "height": 235},
+                "rodas": {"dianteira": [155 / 736, 165 / 235], "traseira": [553 / 736, 165 / 235]},
+                "elements": [dict(camada("n45", "lateral_esquerda"), rotation=20,
+                                  image_box=[329 / 736, 105 / 235, 393 / 736, 169 / 235])]}
+        carro_direita = {"vista": "lateral_direita", "source": {"width": 1444, "height": 527},
+                         "rodas": {"dianteira": [1107 / 1444, 412 / 527], "traseira": [422 / 1444, 412 / 527]}}
+        e = adaptar_plot(plot, carro_direita)["elements"][0]
+        self.assertAlmostEqual(e["position"]["x"] * 1444, 752, delta=3)
+        self.assertAlmostEqual(e["position"]["y"] * 527, 364, delta=3)
+        self.assertAlmostEqual(e["size"]["w"] * 1444, e["size"]["h"] * 527, delta=1)
+        self.assertEqual(e["rotation"], 340)
+
 
 if __name__ == "__main__":
     unittest.main()
