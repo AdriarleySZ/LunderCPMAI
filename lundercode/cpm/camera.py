@@ -1,4 +1,5 @@
 """Movimento horizontal calibrado da câmera do CPM, separado dos Vinyls."""
+from .calibracao import ErroCalibracao, _faixa
 from .diagnostico_gestos import capturar_assinatura, validar_mudanca_visual
 
 
@@ -21,8 +22,10 @@ def mover_camera_lateral(driver, faixa, direcao="esquerda", duracao_ms=650):
         raise ErroCamera("Calibre a área de visualização do carro.") from None
     if not (0 <= x1 < x2 <= 1 and 0 <= y1 < y2 <= 1):
         raise ErroCamera("Área de câmera inválida.")
-    if y1 < 0.12 or y2 > 0.78 or x2-x1 < 0.30 or y2-y1 < 0.18:
-        raise ErroCamera("A faixa precisa ficar na área central do carro, fora do catálogo inferior.")
+    try:
+        _faixa(faixa, "câmera", "camera")
+    except ErroCalibracao as e:
+        raise ErroCamera(str(e)) from None
     if not driver.status().get("cpm_na_frente"):
         raise ErroCamera("O Car Parking precisa estar em primeiro plano.")
     antes = capturar_assinatura(driver, faixa)
