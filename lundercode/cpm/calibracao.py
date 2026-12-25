@@ -17,10 +17,13 @@ def _faixa(valor, nome, tipo):
     if not (0 <= x1 < x2 <= 1 and 0 <= y1 < y2 <= 1):
         raise ErroCalibracao(f"Coordenadas de {nome} fora da tela.")
     largura, altura = x2 - x1, y2 - y1
-    if tipo == "camera" and (y1 < 0.12 or y2 > 0.78 or largura < 0.30 or altura < 0.18):
-        raise ErroCalibracao("Marque a área central do carro, sem incluir a faixa inferior.")
-    if tipo == "catalogo" and (y1 < 0.55 or y2 > 0.98 or largura < 0.30 or altura > 0.30):
-        raise ErroCalibracao("Marque somente a faixa inferior do catálogo Vinyls.")
+    if tipo == "camera" and (y1 < 0.03 or y2 > 0.82 or largura < 0.30 or altura < 0.18):
+        raise ErroCalibracao("Marque a área central do carro, sem incluir a faixa inferior. "
+                             f"Seu quadrado vai de {y1:.0%} a {y2:.0%} da altura (permitido: 3% a 82%).")
+    if tipo == "catalogo" and (y1 < 0.50 or largura < 0.30 or altura < 0.05 or altura > 0.45):
+        raise ErroCalibracao("Marque somente a faixa inferior do catálogo Vinyls. "
+                             f"Seu quadrado vai de {y1:.0%} a {y2:.0%} da altura, com {largura:.0%} da largura "
+                             "(o topo precisa estar na metade de baixo; altura de 5% a 45%; largura mínima de 30%).")
     return [round(x1, 6), round(y1, 6), round(x2, 6), round(y2, 6)]
 
 
