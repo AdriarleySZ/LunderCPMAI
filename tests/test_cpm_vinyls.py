@@ -37,7 +37,7 @@ def test_direita_retorna_no_catalogo():
 
 @pytest.mark.parametrize("faixa", [
     [0.1, 0.2, 0.9, 0.4], [0.1, 0.72, 0.2, 0.9],
-    [0.1, 0.72, 0.9, 0.99], [0.9, 0.72, 0.1, 0.9],
+    [0.1, 0.45, 0.9, 0.7], [0.9, 0.72, 0.1, 0.9],
 ])
 def test_recusa_faixa_que_nao_e_catalogo_inferior(faixa):
     with pytest.raises(ErroVinyls):
