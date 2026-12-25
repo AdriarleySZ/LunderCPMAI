@@ -33,6 +33,45 @@ def _caixas(carroceria):
     return achadas
 
 
+def _pelas_rodas(referencia, carroceria):
+    """Usa as duas rodas como régua: vale para carros de formatos diferentes e virados ao contrário.
+
+    Devolve None quando faltam rodas, tamanhos de imagem ou caixas dos elementos.
+    """
+    try:
+        originais = [e for e in referencia["elements"] if not str(e.get("id", "")).endswith("_lado_oposto")]
+        caixas = [e["image_box"] for e in originais]
+        lados = []
+        for d in (referencia, carroceria):
+            w, h = d["source"]["width"], d["source"]["height"]
+            (fx, fy), (tx, ty) = ([p[0] * w, p[1] * h] for p in (d["rodas"]["dianteira"], d["rodas"]["traseira"]))
+            lados.append((w, h, tx, (fy + ty) / 2, fx - tx))
+    except (KeyError, TypeError):
+        return None
+    (ow, oh, ox, oy, oeixo), (dw, dh, dx, dy, deixo) = lados
+    if not originais or not oeixo or not deixo:
+        return None
+    escala = abs(deixo / oeixo)
+    espelhado = (oeixo > 0) != (deixo > 0)
+    novos, omitidas = [], []
+    for elemento, (x1, y1, x2, y2) in zip(deepcopy(originais), caixas):
+        u = ((x1 + x2) / 2 * ow - ox) / oeixo
+        v = ((y1 + y2) / 2 * oh - oy) / abs(oeixo)
+        x, y = (dx + u * deixo) / dw, (dy + v * abs(deixo)) / dh
+        w, h = (x2 - x1) * ow * escala / dw, (y2 - y1) * oh * escala / dh
+        if x - w / 2 < 0 or x + w / 2 > 1 or y - h / 2 < 0 or y + h / 2 > 1:
+            omitidas.append(elemento.get("id", "?"))
+            continue
+        elemento["position"] = {"x": round(x, 6), "y": round(y, 6)}
+        elemento["size"] = {"w": round(w, 6), "h": round(h, 6)}
+        if espelhado:
+            elemento["rotation"] = (360 - float(elemento.get("rotation", 0))) % 360
+        if elemento.get("region") in OPOSTA and carroceria.get("vista") in OPOSTA:
+            elemento["region"] = carroceria["vista"]
+        novos.append(elemento)
+    return (novos, omitidas) if novos else None
+
+
 def adaptar_plot(referencia, carroceria):
     """Reposiciona as camadas nas partes visíveis do carro da imagem."""
     # readaptar sempre parte do plot original, nunca de coordenadas já convertidas
@@ -41,6 +80,9 @@ def adaptar_plot(referencia, carroceria):
     elementos = referencia.get("elements") if isinstance(referencia, dict) else None
     if not isinstance(elementos, list) or not elementos:
         raise ErroAdaptacao("A referência não contém camadas.")
+    exato = _pelas_rodas(referencia, carroceria)
+    if exato:
+        return _resultado(referencia, *exato, ["Encaixe calculado pelas rodas. Confira na prévia."])
     regioes = _caixas(carroceria) if isinstance(carroceria, dict) else {}
     if not regioes:
         raise ErroAdaptacao("Não encontrei o carro nessa imagem. Envie uma foto nítida, de lado, "
@@ -58,6 +100,7 @@ def adaptar_plot(referencia, carroceria):
         # a foto mostra só o outro lado: espelha a posição (textos continuam legíveis)
         if regiao not in regioes and OPOSTA.get(regiao) in regioes and OPOSTA[regiao] not in tem_camadas_do_lado:
             regiao, x = OPOSTA[regiao], 1 - x
+            elemento["rotation"] = (360 - float(elemento.get("rotation", 0))) % 360
         if regiao not in regioes:
             omitidas.append(elemento.get("id", "?"))
             continue
@@ -70,16 +113,21 @@ def adaptar_plot(referencia, carroceria):
         novos.append(elemento)
     if not novos:
         raise ErroAdaptacao("Nenhuma camada do plot cabe na parte do carro que aparece nessa imagem.")
-    ids = {e.get("id") for e in novos}
-    for e in novos:
-        if "overlaps" in e:
-            e["overlaps"] = [i for i in e["overlaps"] if i in ids]
-    saida["elements"] = novos
-    avisos = ["Confira escala e perspectiva na prévia."]
+    avisos = ["Não identifiquei as rodas nas duas imagens: o encaixe é só aproximado."]
     if omitidas:
         avisos.append(f"{len(omitidas)} camada(s) ficaram de fora porque a parte do carro não aparece na foto.")
     if parciais:
         avisos.append("Parte do carro aparece cortada; o encaixe pode ficar impreciso.")
+    return _resultado(referencia, novos, omitidas, avisos)
+
+
+def _resultado(referencia, novos, omitidas, avisos):
+    ids = {e.get("id") for e in novos}
+    for e in novos:
+        if "overlaps" in e:
+            e["overlaps"] = [i for i in e["overlaps"] if i in ids]
+    saida = deepcopy(referencia)
+    saida["elements"] = novos
     saida["adaptation"] = {"source": deepcopy(referencia), "omitted_elements": omitidas,
                            "requires_visual_review": True, "warning": " ".join(avisos)}
     return saida
