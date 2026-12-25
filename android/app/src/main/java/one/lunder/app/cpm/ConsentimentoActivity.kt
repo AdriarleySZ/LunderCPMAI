@@ -12,8 +12,10 @@ class ConsentimentoActivity : Activity() {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) {
             val m = getSystemService(MediaProjectionManager::class.java)
-            @Suppress("DEPRECATION")
-            startActivityForResult(m.createScreenCaptureIntent(), 1)
+            // Android 14+ deixa escolher "um único app" (o Car Parking) ou a tela inteira.
+            // Os gestos continuam protegidos pela checagem de janelas, não pela captura.
+            val pedido = m.createScreenCaptureIntent()
+            startActivityForResult(pedido, 1)
         }
     }
 

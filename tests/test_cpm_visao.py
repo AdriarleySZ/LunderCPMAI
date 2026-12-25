@@ -2,6 +2,7 @@ import json
 import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -63,6 +64,83 @@ class TesteVisao(unittest.TestCase):
     def test_carroceria_sem_invencao(self):
         r = nuvem.carroceria('{"regioes":[{"nome":"asa","caixa":[0,0,1,1],"confianca":1}]}')
         self.assertEqual((r["regioes"], r["decisao"]), ([], "pedir_ajuda"))
+
+
+    def test_editor_detecta_areas_com_confianca_e_recusa_chute(self):
+        dados = {"editor_reconhecido": True, "camera_area": [.08, .15, .92, .62],
+                 "camera_confidence": .91, "catalog_area": [.08, .70, .92, .91],
+                 "catalog_confidence": .88}
+        r = nuvem.editor(json.dumps(dados))
+        self.assertEqual(r["faixa_camera"], dados["camera_area"])
+        self.assertEqual(r["faixa_catalogo"], dados["catalog_area"])
+        dados["catalog_confidence"] = .4
+        with self.assertRaisesRegex(ValueError, "Confiança insuficiente"):
+            nuvem.editor(json.dumps(dados))
+        with self.assertRaisesRegex(ValueError, "não reconheceu"):
+            nuvem.editor('{"editor_reconhecido":false}')
+
+    def test_editor_exige_minimo_de_085(self):
+        dados = {"editor_reconhecido": True, "camera_area": [.08, .15, .92, .62],
+                 "camera_confidence": .84, "catalog_area": [.08, .70, .92, .91],
+                 "catalog_confidence": .99}
+        with self.assertRaisesRegex(ValueError, "0,85"):
+            nuvem.editor(json.dumps(dados))
+
+    def test_editor_recusa_caixas_fora_dos_limites_fisicos(self):
+        dados = {"editor_reconhecido": True, "camera_area": [.08, .15, .92, .85],
+                 "camera_confidence": .99, "catalog_area": [.08, .70, .92, .91],
+                 "catalog_confidence": .99}
+        with self.assertRaisesRegex(ValueError, "área central"):
+            nuvem.editor(json.dumps(dados))
+        diagnostico = nuvem.diagnosticar_editor(json.dumps(dados))
+        self.assertFalse(diagnostico["ok"])
+        self.assertIn("área central", diagnostico["motivo_rejeicao"])
+        self.assertEqual(diagnostico["diagnostico"]["faixa_camera"], dados["camera_area"])
+
+    def test_diagnostico_preserva_caixas_quando_rejeita(self):
+        dados = {"editor_reconhecido": True, "camera_area": [.08, .15, .92, .62],
+                 "camera_confidence": .84, "catalog_area": [.08, .70, .92, .91],
+                 "catalog_confidence": .99}
+        r = nuvem.diagnosticar_editor(json.dumps(dados))
+        self.assertFalse(r["ok"])
+        self.assertEqual(r["diagnostico"]["faixa_camera"], dados["camera_area"])
+        self.assertEqual(r["diagnostico"]["faixa_catalogo"], dados["catalog_area"])
+        self.assertIn("0,85", r["motivo_rejeicao"])
+
+    def test_diagnostico_nao_quebra_com_json_invalido(self):
+        r = nuvem.diagnosticar_editor("resposta do Gemini sem JSON")
+        self.assertFalse(r["ok"])
+        self.assertIn("JSON válido", r["motivo_rejeicao"])
+        self.assertIsNone(r["diagnostico"]["faixa_camera"])
+        self.assertIsNone(r["diagnostico"]["faixa_catalogo"])
+
+    def test_calibracao_editor_rejeitada_nunca_e_persistida(self):
+        class Driver:
+            def status(self):
+                return {"cpm_na_frente": True}
+
+        imagem = tela("VINYLS")
+        diagnostico = {
+            "ok": False,
+            "motivo_rejeicao": "Confiança insuficiente: mínimo 0,85.",
+            "diagnostico": {"editor_reconhecido": True, "faixa_camera": [.08, .15, .92, .62],
+                            "faixa_catalogo": [.08, .70, .92, .91],
+                            "confianca_camera": .84, "confianca_catalogo": .99},
+        }
+        with tempfile.TemporaryDirectory() as pasta:
+            destino = Path(pasta) / "cpm-calibracao-editor.json"
+            with (
+                patch.object(servico, "pasta_dados", return_value=Path(pasta)),
+                patch.object(servico, "_imagem", return_value=imagem),
+                patch.object(servico.nuvem, "analisar_editor_diagnostico", return_value=diagnostico),
+            ):
+                resultado = servico._acao(
+                    "calibrar_faixas_editor_auto", {"permitir_nuvem": True}, Driver(), None
+                )
+            self.assertFalse(resultado["ok"])
+            self.assertFalse(resultado["calibracao_salva"])
+            self.assertIn("preview_image", resultado)
+            self.assertFalse(destino.exists())
 
     def test_falhas_e_permissao(self):
         class Sem:
