@@ -32,6 +32,7 @@ def criar_plano_dois_lados(referencia):
         copia["position"] = dict(copia["position"])
         copia["position"]["x"] = round(1.0 - float(copia["position"]["x"]), 6)
         copia["overlaps"] = []
+        copia["rotation"] = (360 - float(copia.get("rotation", 0))) % 360
         # Mantém letras e logotipos legíveis; espelha apenas a posição.
         novas.append(copia)
         duplicadas += 1
