@@ -15,8 +15,8 @@ PEDIDO_CONTROLES = (
     "Campos: editor_reconhecido (boolean), estado_tela (vinyls|teclado_hex|outro), "
     "carroceria, catalogo_vinyls, seletor_cor, campo_hex, confirmar_cor, "
     "controle_mover, controle_escala, controle_rotacao, aplicar, cancelar, "
-    "confianca_global. Cada controle é objeto {"caixa":[...],"confianca":0.0, "
-    ""rotulo":"texto curto"}; use null quando não estiver visível. "
+    'confianca_global. Cada controle é objeto {"caixa":[...],"confianca":0.0, '
+    '"rotulo":"texto curto"}; use null quando não estiver visível. '
     "carroceria/catalogo_vinyls/seletor_cor são áreas; os demais são alvos de toque. "
     "Em estado_tela=teclado_hex, identifique o campo hexadecimal e o botão OK se visíveis; "
     "não confunda a tecla Enter do teclado com o OK do diálogo. "
@@ -54,6 +54,8 @@ def validar(texto):
         confianca = 0
     if not 0 <= confianca <= 1:
         confianca = 0
+    if confianca < 0.85:
+        raise ValueError("Confiança global abaixo de 0,85; nenhum controle será usado.")
     saida = {"editor_reconhecido": True, "estado_tela": d["estado_tela"],
              "confianca_global": round(confianca, 2), "controles": {}}
     nomes = ("carroceria", "catalogo_vinyls", "seletor_cor", "campo_hex",
@@ -68,6 +70,8 @@ def validar(texto):
             caixa = _caixa(item)
             c = float(item.get("confianca", 0))
             if not 0 <= c <= 1:
+                raise ValueError
+            if c < 0.85:
                 raise ValueError
             saida["controles"][nome] = {
                 "caixa": caixa, "confianca": round(c, 2),
