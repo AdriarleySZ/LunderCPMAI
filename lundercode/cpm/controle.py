@@ -27,7 +27,9 @@ class DriverAndroid:
 
     def status(self):
         p = self._ponte()
-        return {"acessibilidade": bool(p.acessibilidadeAtiva()), "captura": bool(p.capturaAtiva()),
+        diagnostico = getattr(p, "diagnostico", None)
+        janelas = {"janelas": str(diagnostico()).splitlines()} if diagnostico else {}
+        return {**janelas, "acessibilidade": bool(p.acessibilidadeAtiva()), "captura": bool(p.capturaAtiva()),
                 "cpm_na_frente": bool(p.cpmNaFrente()), "parada_pedida": bool(p.paradaPedida())}
 
     def abrir_acessibilidade(self):
