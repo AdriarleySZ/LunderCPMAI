@@ -27,3 +27,16 @@ def test_recusa_cpm_fora_de_primeiro_plano():
 def test_interrompe_se_android_nao_confirmar():
     with pytest.raises(ErroCamera,match="não confirmou"):
         mover_camera_lateral(Driver(ok=False),FAIXA)
+
+def test_desvia_de_janela_sobre_o_meio_do_carro():
+    class ComJanela(Driver):
+        def gesto(self, x1, y1, x2, y2, ms):
+            self.ultimo = y1
+            return y1 > 0.45 and super().gesto(x1, y1, x2, y2, ms) is not False
+
+    d = ComJanela()
+    try:
+        mover_camera_lateral(d, [0.1, 0.2, 0.9, 0.6])
+    except ErroCamera as e:
+        assert "janela" not in str(e)
+    assert d.ultimo > 0.45
