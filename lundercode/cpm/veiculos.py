@@ -1,7 +1,6 @@
-"""Biblioteca e adaptação de plots entre veículos.
+"""Adapta o plot ao carro da imagem enviada, qualquer que seja o modelo.
 
-As identidades dos modelos são conhecidas, mas as caixas geométricas não são
-inventadas: vêm da análise da carroceria de destino ou de calibração do usuário.
+As caixas não são inventadas: vêm da análise da carroceria na própria imagem.
 """
 from __future__ import annotations
 
@@ -11,101 +10,76 @@ REGIOES = {
     "lateral_esquerda", "lateral_direita", "capo", "teto", "porta_malas",
     "para_choque_dianteiro", "para_choque_traseiro",
 }
-
-VEICULOS = {
-    "nissan_silvia_s12": {
-        "nome": "Nissan Silvia S12",
-        "aliases": ["silvia s12", "nissan s12", "s12"],
-        "perfil_geometrico": "requer_analise_ou_calibracao",
-    },
-    "nissan_gtr_r35": {
-        "nome": "Nissan GT-R R35",
-        "aliases": ["gtr r35", "gt-r r35", "nissan r35", "r35"],
-        "perfil_geometrico": "requer_analise_ou_calibracao",
-    },
-}
+OPOSTA = {"lateral_esquerda": "lateral_direita", "lateral_direita": "lateral_esquerda"}
+DO_LADO = {"left": "lateral_esquerda", "right": "lateral_direita",
+           "hood": "capo", "roof": "teto", "rear": "porta_malas"}
 
 
 class ErroAdaptacao(ValueError):
     """Não há geometria suficiente para adaptar com segurança."""
 
 
-def identificar_veiculo(nome):
-    chave = str(nome or "").strip().lower().replace("-", " ")
-    for ident, perfil in VEICULOS.items():
-        if chave == ident or chave == perfil["nome"].lower() or chave in perfil["aliases"]:
-            return ident
-    raise ErroAdaptacao("Veículo não cadastrado. Escolha um modelo da biblioteca.")
+def _caixas(carroceria):
+    achadas = {}
+    # as inteiras por último, para terem prioridade sobre as parciais
+    for item in sorted(carroceria.get("regioes", []), key=lambda r: r.get("visibilidade") == "visivel"):
+        try:
+            x1, y1, x2, y2 = map(float, item["caixa"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if (item.get("nome") in REGIOES and item.get("visibilidade") in ("visivel", "parcial")
+                and 0 <= x1 < x2 <= 1 and 0 <= y1 < y2 <= 1):
+            achadas[item["nome"]] = (x1, y1, x2, y2, item["visibilidade"])
+    return achadas
 
 
-def _caixa(regiao):
-    caixa = regiao.get("caixa") if isinstance(regiao, dict) else None
-    if not isinstance(caixa, (list, tuple)) or len(caixa) != 4:
-        return None
-    try:
-        x1, y1, x2, y2 = map(float, caixa)
-    except (TypeError, ValueError):
-        return None
-    if not (0 <= x1 < x2 <= 1 and 0 <= y1 < y2 <= 1):
-        return None
-    return x1, y1, x2, y2
-
-
-def adaptar_plot(referencia, carroceria_destino, veiculo_origem, veiculo_destino):
-    """Reposiciona camadas nas caixas observadas do veículo de destino.
-
-    A posição original é interpretada como coordenada relativa à região indicada.
-    Não altera o desenho, cor ou ordem. Sem região confiável, a adaptação é recusada.
-    """
-    origem = identificar_veiculo(veiculo_origem)
-    destino = identificar_veiculo(veiculo_destino)
-    if origem == destino:
-        raise ErroAdaptacao("Origem e destino são iguais; não há adaptação entre veículos.")
-    if not isinstance(carroceria_destino, dict) or carroceria_destino.get("vista") == "desconhecida":
-        raise ErroAdaptacao("A vista do veículo de destino não foi identificada.")
-    regioes = {}
-    for item in carroceria_destino.get("regioes", []):
-        nome = item.get("nome")
-        caixa = _caixa(item)
-        if nome in REGIOES and caixa and item.get("visibilidade") == "visivel":
-            regioes[nome] = caixa
-    if not regioes:
-        raise ErroAdaptacao("Nenhuma região visível e calibrável foi identificada no veículo de destino.")
-
+def adaptar_plot(referencia, carroceria):
+    """Reposiciona as camadas nas partes visíveis do carro da imagem."""
+    # readaptar sempre parte do plot original, nunca de coordenadas já convertidas
+    if isinstance(referencia, dict) and "adaptation" in referencia:
+        referencia = referencia["adaptation"]["source"]
     elementos = referencia.get("elements") if isinstance(referencia, dict) else None
     if not isinstance(elementos, list) or not elementos:
         raise ErroAdaptacao("A referência não contém camadas.")
+    regioes = _caixas(carroceria) if isinstance(carroceria, dict) else {}
+    if not regioes:
+        raise ErroAdaptacao("Não encontrei o carro nessa imagem. Envie uma foto nítida, de lado, "
+                            "com o carro inteiro.")
+
+    def regiao_de(e):
+        return e.get("region") if e.get("region") in REGIOES else DO_LADO.get(referencia.get("vehicle_side"))
+
+    tem_camadas_do_lado = {regiao_de(e) for e in elementos} & set(regioes)
     saida = deepcopy(referencia)
-    avisos, adaptados = [], []
+    novos, omitidas, parciais = [], [], False
     for elemento in saida["elements"]:
-        regiao = elemento.get("region")
-        if regiao not in REGIOES:
-            lado = referencia.get("vehicle_side", "unknown")
-            regiao = {
-                "left": "lateral_esquerda", "right": "lateral_direita",
-                "hood": "capo", "roof": "teto", "rear": "porta_malas",
-            }.get(lado)
+        regiao = regiao_de(elemento)
+        x, y = float(elemento["position"]["x"]), float(elemento["position"]["y"])
+        # a foto mostra só o outro lado: espelha a posição (textos continuam legíveis)
+        if regiao not in regioes and OPOSTA.get(regiao) in regioes and OPOSTA[regiao] not in tem_camadas_do_lado:
+            regiao, x = OPOSTA[regiao], 1 - x
         if regiao not in regioes:
-            raise ErroAdaptacao(
-                f"A camada {elemento.get('id', '?')} não tem região de origem compatível "
-                "com uma região visível do veículo de destino. Reanalise a referência em uma vista identificável."
-            )
-        x1, y1, x2, y2 = regioes[regiao]
-        pos, tam = elemento.get("position", {}), elemento.get("size", {})
-        x, y = float(pos["x"]), float(pos["y"])
-        w, h = float(tam["w"]), float(tam["h"])
-        # Coordenadas relativas normalizadas dentro da região da imagem de origem.
-        elemento["position"] = {"x": round(x1 + x * (x2 - x1), 6),
-                                "y": round(y1 + y * (y2 - y1), 6)}
-        elemento["size"] = {"w": round(min(1, w * (x2 - x1)), 6),
-                            "h": round(min(1, h * (y2 - y1)), 6)}
-        elemento["adapted_region"] = regiao
-        adaptados.append(elemento.get("id"))
-    saida["adaptation"] = {
-        "source_vehicle": origem, "target_vehicle": destino,
-        "method": "region_normalized_mapping",
-        "adapted_elements": adaptados,
-        "requires_visual_review": True,
-        "warning": "Mapeamento geométrico inicial; revisar escala, perspectiva e encaixe antes de plotar.",
-    }
+            omitidas.append(elemento.get("id", "?"))
+            continue
+        x1, y1, x2, y2, visibilidade = regioes[regiao]
+        parciais = parciais or visibilidade == "parcial"
+        w, h = float(elemento["size"]["w"]), float(elemento["size"]["h"])
+        elemento["position"] = {"x": round(x1 + x * (x2 - x1), 6), "y": round(y1 + y * (y2 - y1), 6)}
+        elemento["size"] = {"w": round(min(1, w * (x2 - x1)), 6), "h": round(min(1, h * (y2 - y1)), 6)}
+        elemento["region"] = elemento["adapted_region"] = regiao
+        novos.append(elemento)
+    if not novos:
+        raise ErroAdaptacao("Nenhuma camada do plot cabe na parte do carro que aparece nessa imagem.")
+    ids = {e.get("id") for e in novos}
+    for e in novos:
+        if "overlaps" in e:
+            e["overlaps"] = [i for i in e["overlaps"] if i in ids]
+    saida["elements"] = novos
+    avisos = ["Confira escala e perspectiva na prévia."]
+    if omitidas:
+        avisos.append(f"{len(omitidas)} camada(s) ficaram de fora porque a parte do carro não aparece na foto.")
+    if parciais:
+        avisos.append("Parte do carro aparece cortada; o encaixe pode ficar impreciso.")
+    saida["adaptation"] = {"source": deepcopy(referencia), "omitted_elements": omitidas,
+                           "requires_visual_review": True, "warning": " ".join(avisos)}
     return saida
