@@ -266,16 +266,14 @@ def _acao(nome, corpo, driver, gemini):
             raise ValueError("Analise primeiro a imagem do plot de origem.")
         imagem_destino = _imagem({"imagem": corpo["imagem_destino"]}, driver)
         carroceria = nuvem.analisar_carroceria(gemini, imagem_destino)
-        adaptada = adaptar_veiculo_plot(
-            referencia, carroceria,
-            corpo.get("veiculo_origem", "nissan_gtr_r35"),
-            corpo.get("veiculo_destino", "nissan_silvia_s12"),
-        )
+        adaptada = adaptar_veiculo_plot(referencia, carroceria)
         with trava_plotagem:
             ultima_referencia_plot = adaptada
             motor_plotagem = MotorPlotagem(adaptada)
             estado = motor_plotagem.status()
-        return {"referencia": adaptada, "carroceria_destino": carroceria, "plot": estado}
+        return {"referencia": adaptada, "carroceria_destino": carroceria, "plot": estado,
+                "aviso": adaptada["adaptation"]["warning"],
+                "foto_adaptada": base64.b64encode(jpg(imagem_destino)).decode("ascii")}
     if nome in ("status_plot", "comecar_plot", "pausar_plot", "cancelar_plot"):
         with trava_plotagem:
             if motor_plotagem is None:
