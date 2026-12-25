@@ -62,7 +62,8 @@ def gesto_zoom(driver, faixa, caixa, direcao="aproximar", duracao_ms=420):
     if not callable(pinch):
         raise ErroZoom("Esta versão do APK ainda não oferece gesto multitouch de zoom.")
     if not pinch(*args):
-        raise ErroZoom("O Android não confirmou a pinça de zoom; operação interrompida.")
+        raise ErroZoom("O Android não confirmou a pinça de zoom. Arraste a janela do LunderCode para fora do carro "
+                       "e confira se o controle está autorizado.")
     visual = validar_mudanca_visual(driver, faixa, antes)
     if not visual["verificado"] or not visual["mudou"]:
         raise ErroZoom((visual["motivo"] or "O zoom não produziu mudança visual confirmada.") + " Refaça a marcação azul para incluir somente a área do carro e tente novamente.")
