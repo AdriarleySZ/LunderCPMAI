@@ -3,8 +3,6 @@ package one.lunder.app.cpm
 import android.app.Activity
 import android.content.Intent
 import android.media.projection.MediaProjectionManager
-import android.media.projection.MediaProjectionConfig
-import android.os.Build
 import android.os.Bundle
 import androidx.core.content.ContextCompat
 
@@ -14,12 +12,9 @@ class ConsentimentoActivity : Activity() {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) {
             val m = getSystemService(MediaProjectionManager::class.java)
-            @Suppress("DEPRECATION")
-            val pedido = if (Build.VERSION.SDK_INT >= 34) {
-                m.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
-            } else {
-                m.createScreenCaptureIntent()
-            }
+            // Android 14+ deixa escolher "um único app" (o Car Parking) ou a tela inteira.
+            // Os gestos continuam protegidos pela checagem de janelas, não pela captura.
+            val pedido = m.createScreenCaptureIntent()
             startActivityForResult(pedido, 1)
         }
     }
