@@ -75,3 +75,15 @@ def test_camera_exige_reconhecimento_da_lateral(tmp_path):
 def test_aceita_catalogo_encostado_na_borda_inferior():
     faixa = [0.0, 0.62, 1.0, 1.0]
     assert validar_faixas(CAMERA, faixa)["faixa_catalogo"] == faixa
+
+ 
+
+def test_faixa_salva_tambem_serve_para_deslizar():
+    from lundercode.cpm.vinyls import ErroVinyls, deslizar_catalogo
+
+    class SemJogo:
+        def status(self):
+            return {"cpm_na_frente": False}
+
+    with pytest.raises(ErroVinyls, match="primeiro plano"):
+        deslizar_catalogo(SemJogo(), [0.0, 0.62, 1.0, 1.0])
