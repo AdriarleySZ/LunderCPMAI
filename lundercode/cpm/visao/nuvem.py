@@ -42,6 +42,8 @@ PEDIDO_CARRO = (
     "Caixas normalizadas em relação à imagem inteira. Informe somente regiões visíveis. "
     "Use vista=desconhecida apenas se a orientação do carro realmente não puder ser determinada "
     "ou se não houver carro identificável na imagem."
+    ' Em vista lateral, informe também "rodas":{"dianteira":[x,y],"traseira":[x,y]} com o centro '
+    'de cada roda, relativo à imagem inteira.'
 )
 
 PEDIDO_EDITOR = (
@@ -69,6 +71,9 @@ PEDIDO_PLOT = (
     '"elements":[{"type":"sticker","content":"descrição","region":"lateral_esquerda",'
     '"color":"#RRGGBB","position":{"x":0.5,"y":0.5},'
     '"size":{"w":0.2,"h":0.1},"rotation":0,"confidence":0.8}]}'
+    ' Se for vista lateral, informe também "rodas":{"dianteira":[x,y],"traseira":[x,y]} com o centro '
+    'de cada roda, e em cada elemento "imagem_caixa":[x1,y1,x2,y2]. Esses dois campos são '
+    'relativos à IMAGEM INTEIRA, entre 0 e 1.'
 )
 
 
@@ -90,6 +95,16 @@ def _01(v):
     if not 0 <= v <= 1:
         raise ValueError
     return v
+
+
+def _rodas(d):
+    """Centros das rodas na imagem inteira, ou None se não forem plausíveis."""
+    try:
+        r = {k: [_01(v) for v in d["rodas"][k]] for k in ("dianteira", "traseira")}
+        (ax, ay), (bx, by) = r["dianteira"], r["traseira"]
+    except (KeyError, TypeError, ValueError):
+        return None
+    return r if abs(ax - bx) >= 0.2 and abs(ay - by) < 0.15 else None
 
 
 def _alias_vista(valor):
@@ -149,7 +164,7 @@ def carroceria(texto):
             unicas[r['nome']] = r
     regioes = list(unicas.values())
     vistas = {r['nome'] for r in regioes}
-    return selo({'vista': vista, 'regioes': regioes, 'nao_visiveis': [n for n in REGIOES if n not in vistas]},
+    return selo({'rodas': _rodas(d), 'vista': vista, 'regioes': regioes, 'nao_visiveis': [n for n in REGIOES if n not in vistas]},
                 min((r['confianca'] for r in regioes), default=0))
 
 def _cruza(a, b):
@@ -174,6 +189,12 @@ def referencia(texto):
                 "region": regiao, "rotation": float(e.get("rotation", 0)) % 360,
                 "confidence": min(TETO, _01(e["confidence"])),
             })
+            try:
+                x1, y1, x2, y2 = [_01(v) for v in e["imagem_caixa"]]
+                if x1 < x2 and y1 < y2:
+                    itens[-1]["image_box"] = [x1, y1, x2, y2]
+            except (KeyError, TypeError, ValueError):
+                pass
         except (KeyError, TypeError, ValueError):
             descartados += 1
     lado = d.get("vehicle_side") if d.get("vehicle_side") in LADOS else "unknown"
@@ -184,7 +205,7 @@ def referencia(texto):
     if not isinstance(paint, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", paint):
         paint = None
     c = 0 if descartados else min((i["confidence"] for i in itens), default=0)
-    return selo({"schema": "lundercode.plot/1", "vehicle_side": lado, "paint_color": paint,
+    return selo({"rodas": _rodas(d), "schema": "lundercode.plot/1", "vehicle_side": lado, "paint_color": paint,
                  "elements": itens, "descartados": descartados}, c)
 
 
@@ -199,7 +220,8 @@ def analisar_referencia(gemini, img):
 
 
 def analisar_carroceria(gemini, img):
-    return carroceria(consultar(gemini, img, PEDIDO_CARRO))
+    return {**carroceria(consultar(gemini, img, PEDIDO_CARRO)),
+            "source": {"width": img.width, "height": img.height}}
 
 
 def editor(texto):
