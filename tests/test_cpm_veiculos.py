@@ -1,53 +1,49 @@
 import unittest
 
-from lundercode.cpm.veiculos import ErroAdaptacao, adaptar_plot, identificar_veiculo
+from lundercode.cpm.veiculos import ErroAdaptacao, adaptar_plot
 
 
-class TesteAdaptacaoVeiculos(unittest.TestCase):
+def camada(ident, regiao, x=.5):
+    return {"id": ident, "region": regiao, "position": {"x": x, "y": .4},
+            "size": {"w": .3, "h": .2}, "overlaps": []}
+
+
+def carro(nome="lateral_esquerda", visibilidade="visivel"):
+    return {"regioes": [{"nome": nome, "caixa": [.1, .2, .9, .8], "visibilidade": visibilidade}]}
+
+
+class TesteAdaptacaoParaImagem(unittest.TestCase):
     def setUp(self):
-        self.plot = {
-            "schema": "lundercode.plot/1", "vehicle_side": "left",
-            "elements": [{
-                "id": "e1", "type": "shape", "content": "faixa", "color": "#112233",
-                "position": {"x": .5, "y": .4}, "size": {"w": .3, "h": .2},
-                "rotation": 12, "confidence": .8, "region": "lateral_esquerda",
-            }],
-        }
-        self.carroceria = {
-            "vista": "lateral_esquerda",
-            "regioes": [{
-                "nome": "lateral_esquerda", "caixa": [.1, .2, .9, .8],
-                "visibilidade": "visivel",
-            }],
-        }
+        self.plot = {"vehicle_side": "left", "elements": [camada("e1", "lateral_esquerda")]}
 
-    def test_identifica_aliases(self):
-        self.assertEqual(identificar_veiculo("R35"), "nissan_gtr_r35")
-        self.assertEqual(identificar_veiculo("Silvia S12"), "nissan_silvia_s12")
+    def test_encaixa_na_caixa_sem_pedir_veiculo(self):
+        e = adaptar_plot(self.plot, carro())["elements"][0]
+        self.assertEqual(e["position"], {"x": .5, "y": .44})
+        self.assertEqual(e["size"], {"w": .24, "h": .12})
+        self.assertEqual(self.plot["elements"][0]["position"], {"x": .5, "y": .4})
 
-    def test_adapta_posicao_e_tamanho_para_regiao_destino(self):
-        resultado = adaptar_plot(self.plot, self.carroceria, "R35", "S12")
-        elemento = resultado["elements"][0]
-        self.assertEqual(elemento["position"], {"x": .5, "y": .44})
-        self.assertEqual(elemento["size"], {"w": .24, "h": .12})
-        self.assertEqual(elemento["adapted_region"], "lateral_esquerda")
-        self.assertTrue(resultado["adaptation"]["requires_visual_review"])
+    def test_readaptar_nao_acumula(self):
+        uma = adaptar_plot(self.plot, carro())
+        self.assertEqual(adaptar_plot(uma, carro())["elements"], uma["elements"])
 
-    def test_nao_inventa_geometria_quando_regiao_nao_existe(self):
-        carroceria = {"vista": "frente", "regioes": []}
+    def test_outro_lado_espelha_posicao(self):
+        self.plot["elements"] = [camada("e1", "lateral_esquerda", .25)]
+        e = adaptar_plot(self.plot, carro("lateral_direita"))["elements"][0]
+        self.assertAlmostEqual(e["position"]["x"], .7)
+
+    def test_plot_dos_dois_lados_usa_so_o_da_foto(self):
+        self.plot["elements"].append(camada("e1_lado_oposto", "lateral_direita"))
+        r = adaptar_plot(self.plot, carro())
+        self.assertEqual([e["id"] for e in r["elements"]], ["e1"])
+        self.assertEqual(r["adaptation"]["omitted_elements"], ["e1_lado_oposto"])
+
+    def test_aceita_parte_cortada_com_aviso(self):
+        r = adaptar_plot(self.plot, carro(visibilidade="parcial"))
+        self.assertIn("cortada", r["adaptation"]["warning"])
+
+    def test_sem_carro_recusa(self):
         with self.assertRaises(ErroAdaptacao):
-            adaptar_plot(self.plot, carroceria, "R35", "S12")
-
-    def test_rejeita_veiculo_desconhecido_ou_mesmo(self):
-        with self.assertRaises(ErroAdaptacao):
-            identificar_veiculo("carro inventado")
-        with self.assertRaises(ErroAdaptacao):
-            adaptar_plot(self.plot, self.carroceria, "R35", "R35")
-
-    def test_nao_modifica_referencia_original(self):
-        original = self.plot["elements"][0]["position"].copy()
-        adaptar_plot(self.plot, self.carroceria, "R35", "S12")
-        self.assertEqual(self.plot["elements"][0]["position"], original)
+            adaptar_plot(self.plot, {"regioes": []})
 
 
 if __name__ == "__main__":
