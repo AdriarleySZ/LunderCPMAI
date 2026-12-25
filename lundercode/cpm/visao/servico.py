@@ -5,7 +5,7 @@ import threading
 import time
 
 from ...config import pasta_dados
-from . import nuvem
+from . import nuvem, controles_editor
 from .base import abrir, jpg, ocr, selo
 from .telas import PALAVRAS, Reconhecedor, assinatura, semelhanca
 from .templates import Templates
@@ -141,6 +141,20 @@ def _acao(nome, corpo, driver, gemini):
                 "diagnostico": diagnostico,
                 "preview_image": preview,
                 "aviso": "Captura analisada. As áreas foram salvas; os gestos continuam bloqueados até os testes visuais reais."}
+    if nome == "analisar_controles_editor":
+        if corpo.get("permitir_nuvem") is not True:
+            raise ValueError("Autorize o envio da captura atual ao Gemini para reconhecer os controles.")
+        if not driver.status().get("cpm_na_frente"):
+            raise ValueError("Abra o Car Parking Multiplayer e deixe o editor de Vinyls visível.")
+        img = _imagem({}, driver)
+        try:
+            controles = controles_editor.analisar(gemini, img)
+        except ValueError as exc:
+            return {"ok": False, "motivo_rejeicao": str(exc),
+                    "preview_image": base64.b64encode(jpg(img)).decode("ascii")}
+        return {"ok": True, "controles": controles,
+                "preview_image": base64.b64encode(jpg(img)).decode("ascii"),
+                "aviso": "Mapa visual somente para diagnóstico. Nenhum toque foi executado e a plotagem continua bloqueada até validar cada ação no CPM real."}
     if nome == "status_calibracao_editor":
         dados = carregar_calibracao(pasta_dados() / "cpm-calibracao-editor.json")
         testes = (dados or {}).get("testes") or {}
