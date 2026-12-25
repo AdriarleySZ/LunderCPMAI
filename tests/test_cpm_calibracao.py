@@ -71,3 +71,7 @@ def test_camera_exige_reconhecimento_da_lateral(tmp_path):
     salvar_calibracao(path, CAMERA, CATALOGO, 960, 432, confirmar=True)
     with pytest.raises(ErroCalibracao, match="nova lateral"):
         registrar_teste_gesto(path, "camera", {"verificado": True, "mudou": True}, reconhecido=False)
+
+def test_aceita_catalogo_encostado_na_borda_inferior():
+    faixa = [0.0, 0.62, 1.0, 1.0]
+    assert validar_faixas(CAMERA, faixa)["faixa_catalogo"] == faixa
