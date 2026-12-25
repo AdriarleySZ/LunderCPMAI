@@ -80,6 +80,14 @@ class GestosService : AccessibilityService() {
     }
 
     /**
+     * Barras e alças pequenas do sistema (ex.: a da janela flutuante e a do modo jogo da Motorola)
+     * não tiram o CPM da frente. Os gestos continuam proibidos de atravessá-las.
+     */
+    private fun acessorioPequeno(janela: Janela, areaCpm: Long): Boolean =
+        janela.pacote in setOf("android", "com.android.systemui", "com.motorola.gamemode") &&
+            janela.limites.width().toLong() * janela.limites.height() * 100L <= areaCpm * 10L
+
+    /**
      * Ignora apenas a janela pequena do próprio LunderCode que flutua sobre o CPM.
      * Uma janela própria que ocupe mais de 60% da área do jogo continua sendo
      * considerada a primeira aplicação e, portanto, bloqueia a execução.
@@ -98,7 +106,7 @@ class GestosService : AccessibilityService() {
                     janela.pacote == packageName &&
                     janela.ordem != cpm.ordem &&
                     areaPropria * 100L <= areaCpm * 60L
-                !overlayPequenoDoLunderCode
+                !overlayPequenoDoLunderCode && !acessorioPequeno(janela, areaCpm)
             }
         }
     }
@@ -126,6 +134,7 @@ class GestosService : AccessibilityService() {
                 w.tipo != AccessibilityWindowInfo.TYPE_APPLICATION &&
                 Rect.intersects(w.limites, cpm.limites) &&
                 w.pacote != packageName &&
+                !acessorioPequeno(w, cpm.limites.width().toLong() * cpm.limites.height()) &&
                 !(w.tipo == AccessibilityWindowInfo.TYPE_SYSTEM && w.pacote in pacotesSistema)
         }
         if (sobreposicaoDeTerceiro) return ""
