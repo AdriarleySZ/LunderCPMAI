@@ -88,3 +88,15 @@ def test_autozoom_interrompe_com_confianca_baixa():
         ajustar_enquadramento(Driver(), FAIXA, lambda: object(),
                               lambda _: visao([0.3, 0.2, 0.7, 0.6], confianca=0.5),
                               "lateral_direita", dormir=lambda _: None)
+
+
+def test_zoom_recorta_caixa_com_maioria_dentro_da_area():
+    d = Driver()
+    resultado = gesto_zoom(d, FAIXA, [0.05, 0.2, 0.7, 0.6])
+    assert resultado["ok"] is True
+    assert len(d.pins) == 1
+
+
+def test_zoom_recusa_caixa_com_menos_de_60_por_cento_dentro():
+    with pytest.raises(ErroZoom, match="fora"):
+        gesto_zoom(Driver(), FAIXA, [-0.5, 0.2, 0.4, 0.6])
