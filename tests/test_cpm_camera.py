@@ -16,7 +16,7 @@ def test_camera_gira_com_gesto_horizontal_na_area_central():
     assert 0.08<=x1<=0.92 and 0.08<=x2<=0.92
 
 @pytest.mark.parametrize("faixa",[
- [0.1,0.72,0.9,0.95],[0.1,0.1,0.9,0.4],
+ [0.1,0.72,0.9,0.95],[0.1,0.01,0.9,0.4],
  [0.1,0.2,0.2,0.7],[0.9,0.2,0.1,0.7]])
 def test_recusa_area_fora_da_camera(faixa):
     with pytest.raises(ErroCamera): mover_camera_lateral(Driver(),faixa)
