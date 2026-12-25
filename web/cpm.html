@@ -28,6 +28,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#b8c9e8;font-size:12px}.la
 <button data-a="teste">Teste de toque (8 segundos)</button>
 <button data-a="pausar">Pausar controle</button><button data-a="retomar">Retomar controle</button>
 <button class="danger" data-a="cancelar">Cancelar controle</button>
+<button id="ver-janelas">Ver o que o app está enxergando</button>
 <pre id="status"></pre>
 </section>
 
@@ -63,8 +64,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#b8c9e8;font-size:12px}.la
 <p class="muted">O zoom usa pinça de dois dedos: amplia quando o carro está pequeno e reduz quando está grande. Após cada ajuste, a IA captura e reconhece a carroceria novamente. O processo para após quatro tentativas ou quando o enquadramento fica dentro da faixa-alvo. Salvar a calibração não libera o plot sozinho.</p>
 </section>
 
-<section class="panel">
-<h2>Ferramentas de calibração e diagnóstico</h2>
+<details class="panel">
+<summary>Avançado (não é preciso para calibrar)</summary>
 <label>Tela para calibrar <select id="rotulo"></select></label>
 <label>Nome do ícone <input id="nome" placeholder="ex.: camadas"></label>
 <button data-v="calibrar_icone">Calibrar ícone marcado</button>
@@ -74,7 +75,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#b8c9e8;font-size:12px}.la
 <button data-v="resultado">Ver último resultado</button>
 <button data-v="carroceria">Identificar carroceria (Gemini)</button>
 <button data-v="referencia">Analisar referência (Gemini)</button>
-</section>
+</details>
 
 <section class="panel">
 <section class="panel">
