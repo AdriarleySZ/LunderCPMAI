@@ -22,6 +22,8 @@ object PonteCpm {
     @JvmStatic fun acessibilidadeAtiva() = GestosService.instancia != null
     @JvmStatic fun capturaAtiva() = CapturaService.ativo
     @JvmStatic fun cpmNaFrente() = GestosService.instancia?.pacoteNaFrente() == PACOTE_CPM
+    @JvmStatic fun diagnostico(): String =
+        GestosService.instancia?.diagnostico() ?: "Acessibilidade desativada."
     @JvmStatic fun paradaPedida() = parada
     @JvmStatic fun miniatura(): ByteArray? = CapturaService.miniatura
 
