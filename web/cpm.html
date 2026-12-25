@@ -79,12 +79,11 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#b8c9e8;font-size:12px}.la
 
 <section class="panel">
 <section class="panel">
-<h2>3. Adaptação entre veículos</h2>
-<p class="muted">Use o plot analisado como origem e envie uma imagem do carro de destino. A IA identifica as regiões visíveis e adapta as camadas para elas.</p>
-<label>Veículo de origem <select id="veiculo-origem"><option value="nissan_gtr_r35">Nissan GT-R R35</option><option value="nissan_silvia_s12">Nissan Silvia S12</option></select></label>
-<label>Veículo de destino <select id="veiculo-destino"><option value="nissan_silvia_s12">Nissan Silvia S12</option><option value="nissan_gtr_r35">Nissan GT-R R35</option></select></label>
-<label>Imagem do veículo de destino <input type="file" id="img-destino" accept="image/*"></label>
-<button class="primary" data-v="adaptar_plot">ADAPTAR PLOT PARA ESTE VEÍCULO</button>
+<h2>3. Adaptar o plot ao seu carro</h2>
+<p class="muted">Analise o plot e depois envie a imagem do carro que vai receber. Use uma foto de lado, com o carro inteiro.</p>
+<label>Imagem do seu carro <input type="file" id="img-destino" accept="image/*"></label>
+<button class="primary" data-v="adaptar_plot">ADAPTAR PLOT A ESTA IMAGEM</button>
+<canvas id="preview-adaptado"></canvas>
 <p class="muted">A adaptação exige uma vista identificável e regiões de carroceria reconhecidas. Confira o resultado antes de plotar.</p>
 </section>
 
