@@ -27,6 +27,21 @@ function mostrarPlot(p){
     el.append(titulo,detalhe);camadasEl.append(el);
   }
 }
+function mostrarAdaptado(d){
+  const canvas=document.getElementById('preview-adaptado'),img=new Image();
+  img.onload=()=>{
+    canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+    const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);
+    ctx.lineWidth=Math.max(2,canvas.width/400);ctx.strokeStyle=ctx.fillStyle='#c084fc';
+    ctx.font='bold '+Math.max(14,canvas.width/60)+'px system-ui';
+    for(const x of d.referencia.elements){
+      const w=x.size.w*canvas.width,h=x.size.h*canvas.height;
+      const px=x.position.x*canvas.width-w/2,py=x.position.y*canvas.height-h/2;
+      ctx.strokeRect(px,py,w,h);ctx.fillText(x.content||x.id,px,Math.max(14,py-4));
+    }
+  };
+  img.src='data:image/jpeg;base64,'+d.foto_adaptada;
+}
 function mostrarPreviewLado(d){
   const canvas=document.getElementById('preview-lado');
   if(!canvas)return;
@@ -54,6 +69,7 @@ async function api(corpo){
     const d=await r.json();ultimoResultado=d;
     saida.textContent=JSON.stringify(d,null,2);
     if(d.plot)mostrarPlot(d.plot);
+    if(d.foto_adaptada)mostrarAdaptado(d);
   if(d.preview_image&&!d.calibracao)mostrarPreviewLado(d);
   if(d.preview_image&&(d.calibracao||d.diagnostico))mostrarCapturaEditor(d);
     if(d.estado)statusEl.textContent=JSON.stringify(d,null,2);
@@ -81,8 +97,6 @@ document.querySelectorAll('button[data-v]').forEach(b=>b.addEventListener('click
     corpo.imagem_destino=await new Promise((ok,fail)=>{
       const l=new FileReader();l.onload=()=>ok(l.result.split(',')[1]);l.onerror=fail;l.readAsDataURL(arquivo);
     });
-    corpo.veiculo_origem=document.getElementById('veiculo-origem').value;
-    corpo.veiculo_destino=document.getElementById('veiculo-destino').value;
   }
   if(acao==='preparar_plot'||acao==='carroceria'||acao==='referencia'||acao==='adaptar_plot'){
     if(!document.getElementById('nuvem').checked){plotStatus.textContent='Autorize o envio da imagem ao Gemini antes de analisar.';return;}
