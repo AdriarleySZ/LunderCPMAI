@@ -148,6 +148,7 @@ const calModo=document.getElementById('cal-modo');
 const calStatus=document.getElementById('cal-status');
 let calFoto=null,calInicio=null,calCaixa=null,calibracaoSalva=false,editarCalibracao=false;
 const calCaixas={camera:null,catalogo:null};
+document.getElementById('ver-janelas')?.addEventListener('click',()=>api());
 function desenharCal(){
   if(!calFoto||!calCtx)return;
   calCtx.drawImage(calFoto,0,0);
@@ -185,7 +186,9 @@ calCanvas?.addEventListener('pointermove',e=>{
 calCanvas?.addEventListener('pointerup',()=>{
   if(!calInicio||!calCaixa)return;
   const nome=calModo.value;calCaixas[nome]=calCaixa.slice();calInicio=null;calCaixa=null;desenharCal();
-  calStatus.textContent='Área '+nome+' marcada. '+(calCaixas.camera&&calCaixas.catalogo?'As duas áreas estão marcadas.':'Marque a outra área.');
+  const falta=!calCaixas.camera?'camera':!calCaixas.catalogo?'catalogo':null;
+  if(falta)calModo.value=falta;
+  calStatus.textContent='Área '+nome+' marcada. '+(falta?'Agora marque a outra: '+(falta==='camera'?'o carro':'a faixa de Vinyls')+'.':'As duas áreas estão marcadas.');
 });
 calCanvas?.addEventListener('pointercancel',()=>{calInicio=null;calCaixa=null;});
 document.querySelectorAll('button[data-cal]').forEach(b=>b.addEventListener('click',async()=>{
@@ -206,9 +209,9 @@ document.querySelectorAll('button[data-cal]').forEach(b=>b.addEventListener('cli
   if(acao==='salvar'){
     if(!calFoto||!calCaixas.camera||!calCaixas.catalogo){calStatus.textContent='Envie a captura e marque as duas áreas.';return;}
     if(!document.getElementById('cal-confirmo').checked){calStatus.textContent='Confirme que as áreas estão corretas.';return;}
-    const f=calFile.files[0],imagem=await new Promise((ok,fail)=>{
-      const rd=new FileReader();rd.onload=()=>ok(rd.result.split(',')[1]);rd.onerror=fail;rd.readAsDataURL(f);
-    });
+    calCtx.drawImage(calFoto,0,0); // remove as marcações antes de serializar, seja captura automática ou arquivo
+    const imagem=calCanvas.toDataURL('image/jpeg',0.9).split(',')[1];
+    desenharCal();
     const salvo=await api({acao:'calibrar_faixas_editor',imagem,faixa_camera:calCaixas.camera,faixa_catalogo:calCaixas.catalogo,confirmar_calibracao:true});
     if(salvo?.ok){calibracaoSalva=true;editarCalibracao=false;calStatus.textContent='Calibração salva. As duas áreas foram preservadas e não precisam ser marcadas novamente.';}
     return;
