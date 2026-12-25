@@ -2,6 +2,7 @@
 import time
 
 
+from .calibracao import ErroCalibracao, _faixa
 from .diagnostico_gestos import capturar_assinatura, validar_mudanca_visual
 
 
@@ -16,8 +17,10 @@ def _validar_faixa(faixa):
         raise ErroZoom("Calibre primeiro a área central da câmera.") from None
     if not (0 <= x1 < x2 <= 1 and 0 <= y1 < y2 <= 1):
         raise ErroZoom("Área de zoom inválida.")
-    if y1 < 0.12 or y2 > 0.78 or x2 - x1 < 0.30 or y2 - y1 < 0.18:
-        raise ErroZoom("O zoom só pode ocorrer na área central do carro.")
+    try:
+        _faixa(faixa, "câmera", "camera")
+    except ErroCalibracao as e:
+        raise ErroZoom(str(e)) from None
     return x1, y1, x2, y2
 
 
@@ -32,7 +35,10 @@ def gesto_zoom(driver, faixa, caixa, direcao="aproximar", duracao_ms=420):
         a, b, c, d = map(float, caixa)
     except (TypeError, ValueError):
         raise ErroZoom("A IA não forneceu uma caixa de carroceria válida.") from None
-    if not (x1 <= a < c <= x2 and y1 <= b < d <= y2):
+    # Usa somente a interseção da caixa com a área marcada; exige 60% dentro.
+    area = max(0, c - a) * max(0, d - b)
+    a, b, c, d = max(a, x1), max(b, y1), min(c, x2), min(d, y2)
+    if not (a < c and b < d) or (c - a) * (d - b) < area * 0.6:
         raise ErroZoom("A caixa detectada está fora da área calibrada da câmera.")
     cx, cy = (a + c) / 2, (b + d) / 2
     max_span = 2 * min(cx - x1, x2 - cx) * 0.82
